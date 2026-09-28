@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { generateFullNumerology, FullNumerologyReport } from './utils/numerology';
 import { calculateTuViChart, TuViChartReport } from './utils/tuvi';
 import { TuViChart } from './components/TuViChart';
 import { NumerologyChart } from './components/NumerologyChart';
 import { PyramidPeakChart } from './components/PyramidPeakChart';
+import { SummarySynthesis } from './components/SummarySynthesis';
+import { PrintableReport } from './components/PrintableReport';
+import { ProgressBar } from './components/ProgressBar';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
   Sparkles,
@@ -19,9 +22,24 @@ import {
   Loader2,
   TrendingUp,
   RefreshCw,
+  Layers,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 export default function App() {
+  // Trạng thái Giao diện Sáng / Tối
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('than_so_hoc_theme');
+    return (saved as 'dark' | 'light') || 'dark';
+  });
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    localStorage.setItem('than_so_hoc_theme', nextTheme);
+  };
+
   // Trạng thái Form nhập liệu
   const [fullName, setFullName] = useState('Nguyễn Văn An');
   const [aliasName, setAliasName] = useState('');
@@ -36,8 +54,9 @@ export default function App() {
 
   // Trạng thái kết quả tính toán
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources'
-  >('overview');
+    'summary' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources'
+  >('summary');
+
   const [report, setReport] = useState<{
     numerology: FullNumerologyReport;
     tuvi: TuViChartReport;
@@ -48,7 +67,8 @@ export default function App() {
     return { numerology: numReport, tuvi: tvReport };
   });
 
-  // Trạng thái AI Diễn giải (Gemini)
+  // Trạng thái tiến trình tính toán & AI
+  const [isCalculating, setIsCalculating] = useState<boolean>(false);
   const [aiInterpretation, setAiInterpretation] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -56,7 +76,7 @@ export default function App() {
   // Form validation errors
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Xử lý kiểm tra ngày tồn tại thật (Tầng 1 - Kiểm soát đầu vào)
+  // Xử lý kiểm tra ngày tồn tại thật
   const validateInputs = (): boolean => {
     if (!fullName.trim() || fullName.trim().length < 2) {
       setFormError('Vui lòng nhập họ và tên khai sinh đầy đủ (ít nhất 2 ký tự).');
@@ -73,7 +93,6 @@ export default function App() {
       return false;
     }
 
-    // Kiểm tra số ngày trong tháng
     const daysInMonth = new Date(birthYear, birthMonth, 0).getDate();
     if (birthDay < 1 || birthDay > daysInMonth) {
       setFormError(`Tháng ${birthMonth} năm ${birthYear} chỉ có tối đa ${daysInMonth} ngày.`);
@@ -84,23 +103,37 @@ export default function App() {
     return true;
   };
 
-  const handleCalculate = (e?: React.FormEvent) => {
+  const handleCalculate = (e?: React.FormEvent, targetTab: 'summary' | 'overview' = 'overview') => {
     if (e) e.preventDefault();
     if (!validateInputs()) return;
 
-    const numReport = generateFullNumerology(fullName, birthDay, birthMonth, birthYear, aliasName);
-    const tvReport = calculateTuViChart(
-      fullName,
-      birthDay,
-      birthMonth,
-      birthYear,
-      unknownHour ? undefined : birthHour,
-      gender
-    );
+    setIsCalculating(true);
+    setTimeout(() => {
+      const numReport = generateFullNumerology(fullName, birthDay, birthMonth, birthYear, aliasName);
+      const tvReport = calculateTuViChart(
+        fullName,
+        birthDay,
+        birthMonth,
+        birthYear,
+        unknownHour ? undefined : birthHour,
+        gender
+      );
 
-    setReport({ numerology: numReport, tuvi: tvReport });
-    setAiInterpretation(null);
-    setAiError(null);
+      setReport({ numerology: numReport, tuvi: tvReport });
+      setActiveTab(targetTab);
+      setAiInterpretation(null);
+      setAiError(null);
+      setIsCalculating(false);
+    }, 350);
+  };
+
+  // Nút hành động: "Tổng Hợp"
+  const handleQuickSummary = () => {
+    handleCalculate(undefined, 'summary');
+    const resultsElement = document.getElementById('results-section');
+    if (resultsElement) {
+      resultsElement.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   // Gọi Gemini diễn giải qua server-side endpoint
@@ -137,65 +170,167 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0d0c] text-stone-200 antialiased selection:bg-amber-500/30 selection:text-amber-200 font-sans">
-      {/* Header */}
-      <header className="border-b border-stone-800/80 bg-[#141211]/90 backdrop-blur-md sticky top-0 z-40">
+    <div
+      className={`min-h-screen transition-colors duration-200 antialiased font-sans ${
+        theme === 'dark'
+          ? 'bg-[#0e0d0c] text-stone-200 selection:bg-amber-500/30 selection:text-amber-200'
+          : 'bg-[#faf8f5] text-stone-800 selection:bg-amber-200 selection:text-amber-900'
+      }`}
+    >
+      {/* 1. THANH TIẾN TRÌNH TRÊN ĐỈNH MÀN HÌNH */}
+      <ProgressBar
+        isLoading={isAiLoading || isCalculating}
+        message={
+          isAiLoading
+            ? 'Gemini AI đang diễn giải tích hợp chuyên sâu...'
+            : 'Đang tổng hợp dữ liệu Thần số học & Bát tự Tử Vi...'
+        }
+        theme={theme}
+      />
+
+      {/* 2. HEADER ĐIỀU HƯỚNG */}
+      <header
+        className={`border-b sticky top-0 z-40 backdrop-blur-md no-print transition-colors duration-200 ${
+          theme === 'dark'
+            ? 'bg-[#141211]/90 border-stone-800/80'
+            : 'bg-white/95 border-stone-200 shadow-xs'
+        }`}
+      >
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-stone-950 font-bold shadow-md shadow-amber-900/30">
               <Compass className="w-5 h-5 text-stone-950" />
             </div>
             <div>
-              <h1 className="font-serif font-bold text-lg text-amber-200 tracking-wide flex items-center gap-2">
+              <h1
+                className={`font-serif font-bold text-lg tracking-wide flex items-center gap-2 ${
+                  theme === 'dark' ? 'text-amber-200' : 'text-amber-950'
+                }`}
+              >
                 Than-so-hoc
-                <span className="text-[10px] font-sans font-medium text-stone-400 bg-stone-800/80 px-2 py-0.5 rounded border border-stone-700">
+                <span
+                  className={`text-[10px] font-sans font-medium px-2 py-0.5 rounded border ${
+                    theme === 'dark'
+                      ? 'text-stone-400 bg-stone-800/80 border-stone-700'
+                      : 'text-stone-600 bg-stone-100 border-stone-300'
+                  }`}
+                >
                   Pythagoras & Tử Vi Đẩu Số
                 </span>
               </h1>
-              <p className="text-[11px] text-stone-400 hidden sm:block">
-                Hệ thống tính toán chuẩn xác theo sách gốc của TS. David A. Phillips & Lê Đỗ Quỳnh Hương
+              <p
+                className={`text-[11px] hidden sm:block ${
+                  theme === 'dark' ? 'text-stone-400' : 'text-stone-500'
+                }`}
+              >
+                Hệ thống tính toán chuẩn xác theo TS. David A. Phillips & TS. Hồ Ngọc Đức
               </p>
             </div>
           </div>
 
+          {/* Các nút công cụ Header */}
           <div className="flex items-center gap-2">
+            {/* Nút Tổng Hợp Nhanh */}
+            <button
+              onClick={handleQuickSummary}
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-lg shadow-sm shadow-amber-500/20 transition-all cursor-pointer"
+              title="Tổng hợp phân tích đa chiều Đông - Tây"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">Tổng Hợp</span>
+            </button>
+
+            {/* Nút Chuyển Giao Diện Sáng / Tối */}
+            <button
+              onClick={toggleTheme}
+              type="button"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                theme === 'dark'
+                  ? 'text-stone-300 hover:text-amber-300 bg-stone-900 border-stone-700 hover:border-amber-600/50'
+                  : 'text-stone-700 hover:text-amber-900 bg-stone-100 border-stone-300 hover:border-amber-400'
+              }`}
+              title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="hidden md:inline">Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-stone-700" />
+                  <span className="hidden md:inline">Tối</span>
+                </>
+              )}
+            </button>
+
+            {/* Nút In Báo Cáo */}
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-300 hover:text-amber-200 bg-stone-900 border border-stone-700 hover:border-amber-600/50 rounded-lg transition-colors cursor-pointer"
+              type="button"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                theme === 'dark'
+                  ? 'text-stone-300 hover:text-amber-200 bg-stone-900 border-stone-700 hover:border-amber-600/50'
+                  : 'text-stone-700 hover:text-amber-950 bg-white border-stone-300 hover:border-amber-500'
+              }`}
+              title="In hoặc xuất báo cáo ra file PDF"
             >
-              <Printer className="w-3.5 h-3.5" />
-              In Báo Cáo
+              <Printer className="w-3.5 h-3.5 text-amber-500" />
+              <span>In Báo Cáo</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+      {/* 3. NỘI DUNG CHÍNH (WEB VIEW - NO PRINT) */}
+      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8 no-print">
         {/* Banner giới thiệu */}
-        <section className="bg-gradient-to-r from-stone-900 via-[#1c1917] to-stone-900 p-6 rounded-2xl border border-amber-900/30 shadow-2xl relative overflow-hidden">
+        <section
+          className={`p-6 rounded-2xl border shadow-2xl relative overflow-hidden transition-colors ${
+            theme === 'dark'
+              ? 'bg-gradient-to-r from-stone-900 via-[#1c1917] to-stone-900 border-amber-900/30'
+              : 'bg-gradient-to-r from-amber-50 via-white to-amber-50/70 border-amber-200'
+          }`}
+        >
           <div className="relative z-10 max-w-3xl space-y-2">
-            <div className="text-xs uppercase tracking-widest text-amber-400 font-semibold font-mono">
+            <div className="text-xs uppercase tracking-widest text-amber-500 font-semibold font-mono">
               Khoa Học Khám Phá Bản Thân · Thuật Toán Cố Định 100%
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-100 font-serif leading-snug">
-              Thấu hiểu bản thân qua lăng kính Thần số học Pythagoras và Lá số Tử Vi Phương Đông
+            <h2
+              className={`text-xl sm:text-2xl font-bold font-serif leading-snug ${
+                theme === 'dark' ? 'text-stone-100' : 'text-stone-900'
+              }`}
+            >
+              Thấu hiểu bản thân qua Thần số học Pythagoras và Lá số Tử Vi Phương Đông
             </h2>
-            <p className="text-xs sm:text-sm text-stone-400 leading-relaxed">
-              Mọi phép tính (rút gọn số, số chủ đạo, 15 mũi tên, 4 đỉnh cao, âm lịch, Can Chi, an sao) đều do code tính toán cố định. Trích xuất tri thức nguyên bản từ sách PDF, gắn nhãn nguồn minh bạch và bảo mật dữ liệu tuyệt đối trên trình duyệt của bạn.
+            <p
+              className={`text-xs sm:text-sm leading-relaxed ${
+                theme === 'dark' ? 'text-stone-400' : 'text-stone-600'
+              }`}
+            >
+              Mọi phép tính (rút gọn số, số chủ đạo, 15 mũi tên, 4 đỉnh cao kim tự tháp, âm lịch, Can Chi, an sao) đều do code tính toán cố định. Trích xuất tri thức nguyên bản từ sách, minh bạch và bảo mật dữ liệu tuyệt đối.
             </p>
           </div>
         </section>
 
-        {/* Form nhập liệu (Tầng 1 - Kiểm soát đầu vào) */}
-        <section className="bg-[#181615] p-5 sm:p-7 rounded-2xl border border-stone-800 shadow-xl space-y-6">
-          <div className="border-b border-stone-800 pb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-amber-300 font-serif flex items-center gap-2">
-              <User className="w-4 h-4 text-amber-400" />
+        {/* Form nhập liệu */}
+        <section
+          className={`p-5 sm:p-7 rounded-2xl border shadow-xl space-y-6 transition-colors ${
+            theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200'
+          }`}
+        >
+          <div className="border-b pb-3 flex items-center justify-between border-stone-700/50">
+            <h3
+              className={`text-base font-bold font-serif flex items-center gap-2 ${
+                theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+              }`}
+            >
+              <User className="w-4 h-4 text-amber-500" />
               Thông Tin Tra Cứu
             </h3>
             <span className="text-xs text-stone-400">
-              * Dữ liệu chỉ xử lý tại chỗ, không lưu vào cơ sở dữ liệu
+              * Dữ liệu chỉ xử lý tại chỗ, không lưu vào máy chủ
             </span>
           </div>
 
@@ -206,10 +341,14 @@ export default function App() {
             </div>
           )}
 
-          <form onSubmit={handleCalculate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <form onSubmit={(e) => handleCalculate(e, 'overview')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* Họ tên khai sinh */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                className={`text-xs font-semibold ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 Họ và tên khai sinh <span className="text-rose-400">*</span>
               </label>
               <input
@@ -217,7 +356,11 @@ export default function App() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="VD: Nguyễn Văn An"
-                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 transition-colors ${
+                  theme === 'dark'
+                    ? 'bg-stone-900 border-stone-700 text-stone-100 placeholder:text-stone-600'
+                    : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+                }`}
                 required
               />
               <span className="text-[10px] text-stone-500">Dùng tính Số Sứ Mệnh, Linh Hồn, Nhân Cách</span>
@@ -225,7 +368,11 @@ export default function App() {
 
             {/* Tên thường gọi / Biệt danh */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                className={`text-xs font-semibold ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 Tên thường gọi / Biệt hiệu (Tùy chọn)
               </label>
               <input
@@ -233,14 +380,22 @@ export default function App() {
                 value={aliasName}
                 onChange={(e) => setAliasName(e.target.value)}
                 placeholder="VD: Quỳnh, Win, An..."
-                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 transition-colors ${
+                  theme === 'dark'
+                    ? 'bg-stone-900 border-stone-700 text-stone-100 placeholder:text-stone-600'
+                    : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+                }`}
               />
               <span className="text-[10px] text-stone-500">Giúp điền "con số ảo" phá các thế mũi tên trống</span>
             </div>
 
             {/* Giới tính */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                className={`text-xs font-semibold ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 Giới tính <span className="text-rose-400">*</span>
               </label>
               <div className="flex gap-2">
@@ -249,8 +404,10 @@ export default function App() {
                   onClick={() => setGender('Nam')}
                   className={`flex-1 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                     gender === 'Nam'
-                      ? 'bg-amber-600/20 border-amber-500 text-amber-300'
-                      : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                      ? 'bg-amber-600/20 border-amber-500 text-amber-500 font-bold'
+                      : theme === 'dark'
+                      ? 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                      : 'bg-stone-100 border-stone-300 text-stone-600 hover:text-stone-900'
                   }`}
                 >
                   Nam
@@ -260,8 +417,10 @@ export default function App() {
                   onClick={() => setGender('Nữ')}
                   className={`flex-1 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                     gender === 'Nữ'
-                      ? 'bg-pink-600/20 border-pink-500 text-pink-300'
-                      : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                      ? 'bg-pink-600/20 border-pink-500 text-pink-500 font-bold'
+                      : theme === 'dark'
+                      ? 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                      : 'bg-stone-100 border-stone-300 text-stone-600 hover:text-stone-900'
                   }`}
                 >
                   Nữ
@@ -272,15 +431,23 @@ export default function App() {
 
             {/* Ngày tháng năm sinh (Dương lịch) */}
             <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
-              <label className="text-xs font-semibold text-stone-300 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+              <label
+                className={`text-xs font-semibold flex items-center gap-1.5 ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5 text-amber-500" />
                 Ngày, tháng, năm sinh (Dương lịch) <span className="text-rose-400">*</span>
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <select
                   value={birthDay}
                   onChange={(e) => setBirthDay(Number(e.target.value))}
-                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                  className={`px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                    theme === 'dark'
+                      ? 'bg-stone-900 border-stone-700 text-stone-100'
+                      : 'bg-stone-50 border-stone-300 text-stone-900'
+                  }`}
                 >
                   {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>
@@ -292,7 +459,11 @@ export default function App() {
                 <select
                   value={birthMonth}
                   onChange={(e) => setBirthMonth(Number(e.target.value))}
-                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                  className={`px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                    theme === 'dark'
+                      ? 'bg-stone-900 border-stone-700 text-stone-100'
+                      : 'bg-stone-50 border-stone-300 text-stone-900'
+                  }`}
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                     <option key={m} value={m}>
@@ -308,7 +479,11 @@ export default function App() {
                   min={1900}
                   max={2030}
                   placeholder="Năm"
-                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                  className={`px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                    theme === 'dark'
+                      ? 'bg-stone-900 border-stone-700 text-stone-100'
+                      : 'bg-stone-50 border-stone-300 text-stone-900'
+                  }`}
                 />
               </div>
             </div>
@@ -316,8 +491,12 @@ export default function App() {
             {/* Giờ sinh */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-stone-300 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                <label
+                  className={`text-xs font-semibold flex items-center gap-1.5 ${
+                    theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                  }`}
+                >
+                  <Clock className="w-3.5 h-3.5 text-amber-500" />
                   Giờ sinh
                 </label>
                 <label className="flex items-center gap-1 text-[11px] text-stone-400 cursor-pointer">
@@ -335,9 +514,11 @@ export default function App() {
                 disabled={unknownHour}
                 value={birthHour}
                 onChange={(e) => setBirthHour(Number(e.target.value))}
-                className={`w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 ${
-                  unknownHour ? 'opacity-40 cursor-not-allowed' : ''
-                }`}
+                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                  theme === 'dark'
+                    ? 'bg-stone-900 border-stone-700 text-stone-100'
+                    : 'bg-stone-50 border-stone-300 text-stone-900'
+                } ${unknownHour ? 'opacity-40 cursor-not-allowed' : ''}`}
               >
                 <option value={0}>Giờ Tý (23:00 - 00:59)</option>
                 <option value={2}>Giờ Sửu (01:00 - 02:59)</option>
@@ -357,7 +538,11 @@ export default function App() {
 
             {/* Nơi sinh */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                className={`text-xs font-semibold ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 Nơi sinh (Tỉnh / Thành phố)
               </label>
               <input
@@ -365,19 +550,31 @@ export default function App() {
                 value={birthPlace}
                 onChange={(e) => setBirthPlace(e.target.value)}
                 placeholder="VD: Hà Nội, TP.HCM..."
-                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                  theme === 'dark'
+                    ? 'bg-stone-900 border-stone-700 text-stone-100 placeholder:text-stone-600'
+                    : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+                }`}
               />
             </div>
 
             {/* Trọng tâm quan tâm */}
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                className={`text-xs font-semibold ${
+                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 Định hướng người dùng quan tâm (Dành cho AI Diễn giải)
               </label>
               <select
                 value={focusArea}
                 onChange={(e) => setFocusArea(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
+                  theme === 'dark'
+                    ? 'bg-stone-900 border-stone-700 text-stone-100'
+                    : 'bg-stone-50 border-stone-300 text-stone-900'
+                }`}
               >
                 <option value="Toàn diện cuộc sống & Sự nghiệp">Toàn diện cuộc sống & Sự nghiệp</option>
                 <option value="Tài chính, Kinh doanh & Đầu tư">Tài chính, Kinh doanh & Đầu tư</option>
@@ -387,101 +584,156 @@ export default function App() {
               </select>
             </div>
 
-            {/* Nút submit */}
-            <div className="sm:col-span-2 lg:col-span-3 pt-2">
+            {/* Hàng nút submit: "Tra cứu" & "Tổng hợp" */}
+            <div className="sm:col-span-2 lg:col-span-3 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="submit"
-                className="w-full py-3 px-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/30 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+                className="py-3 px-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
               >
                 <Compass className="w-4 h-4 text-stone-950" />
-                Tra Cứu & Luận Giải Bản Mệnh (Code Thuần 100%)
+                Tra Cứu & Luận Giải Bản Mệnh
+              </button>
+
+              <button
+                type="button"
+                onClick={handleQuickSummary}
+                className={`py-3 px-6 font-bold rounded-xl border transition-all flex items-center justify-center gap-2 cursor-pointer text-sm ${
+                  theme === 'dark'
+                    ? 'bg-stone-800 hover:bg-stone-700 text-amber-300 border-amber-600/40 hover:border-amber-500'
+                    : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'
+                }`}
+              >
+                <Layers className="w-4 h-4 text-amber-500" />
+                Tổng Hợp Đa Chiều (Đông - Tây)
               </button>
             </div>
           </form>
         </section>
 
-        {/* Phần hiển thị kết quả */}
+        {/* 4. PHẦN KẾT QUẢ HIỂN THỊ */}
         {report && (
-          <section className="space-y-6">
+          <section id="results-section" className="space-y-6">
             {/* Thanh điều hướng Tab */}
-            <div className="flex items-center gap-1.5 p-1 bg-[#181615] rounded-xl border border-stone-800 overflow-x-auto text-xs">
+            <div
+              className={`flex items-center gap-1.5 p-1 rounded-xl border overflow-x-auto text-xs transition-colors ${
+                theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200 shadow-xs'
+              }`}
+            >
+              {/* Tab Tổng Hợp Mới */}
+              <button
+                onClick={() => setActiveTab('summary')}
+                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'summary'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                Tổng Hợp
+              </button>
+
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'overview'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Tổng Quan
               </button>
+
               <button
                 onClick={() => setActiveTab('numerology')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'numerology'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Thần Số Học Pythagoras
               </button>
+
               <button
                 onClick={() => setActiveTab('peaks')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'peaks'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Đỉnh Cao Cuộc Đời
               </button>
+
               <button
                 onClick={() => setActiveTab('karma')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'karma'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Nợ Nghiệp & Cải Thiện
               </button>
+
               <button
                 onClick={() => setActiveTab('timeline')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'timeline'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Chỉ Số Thời Gian
               </button>
+
               <button
                 onClick={() => setActiveTab('tuvi')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'tuvi'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 Lá Số Tử Vi
               </button>
+
               <button
                 onClick={() => setActiveTab('ai')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'ai'
-                    ? 'bg-purple-600/25 text-purple-200 border border-purple-500/50 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-purple-600/25 text-purple-400 border border-purple-500/50 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 Diễn Giải AI (Gemini)
               </button>
+
               <button
                 onClick={() => setActiveTab('sources')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'sources'
-                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -489,18 +741,40 @@ export default function App() {
               </button>
             </div>
 
+            {/* TAB 0: TỔNG HỢP ĐÔNG - TÂY */}
+            {activeTab === 'summary' && (
+              <SummarySynthesis
+                numerology={report.numerology}
+                tuvi={report.tuvi}
+                onOpenAiTab={() => setActiveTab('ai')}
+                onRequestAi={handleRequestAi}
+                isAiLoading={isAiLoading}
+                theme={theme}
+              />
+            )}
+
             {/* TAB 1: TỔNG QUAN */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 {/* Thẻ vinh danh số chủ đạo & Bản Mệnh */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Số chủ đạo */}
-                  <div className="bg-gradient-to-br from-amber-950/30 to-[#181615] p-6 rounded-2xl border border-amber-700/40 shadow-xl flex flex-col justify-between text-center relative overflow-hidden">
-                    <div className="text-xs uppercase tracking-widest text-amber-400 font-medium">
+                  <div
+                    className={`p-6 rounded-2xl border shadow-xl flex flex-col justify-between text-center relative overflow-hidden ${
+                      theme === 'dark'
+                        ? 'bg-gradient-to-br from-amber-950/30 to-[#181615] border-amber-700/40'
+                        : 'bg-amber-50/70 border-amber-300'
+                    }`}
+                  >
+                    <div className="text-xs uppercase tracking-widest text-amber-500 font-medium">
                       Con Số Chủ Đạo (Life Path)
                     </div>
                     <div className="my-4">
-                      <div className="text-6xl font-extrabold text-amber-200 font-serif">
+                      <div
+                        className={`text-6xl font-extrabold font-serif ${
+                          theme === 'dark' ? 'text-amber-200' : 'text-amber-950'
+                        }`}
+                      >
                         {report.numerology.lifePath.formatted}
                       </div>
                       <div className="text-xs text-stone-400 mt-2">
@@ -509,22 +783,34 @@ export default function App() {
                           : 'Con số trục chính dẫn lối cuộc đời'}
                       </div>
                     </div>
-                    <div className="text-[11px] text-amber-300/80 bg-amber-950/40 py-1.5 px-3 rounded-lg border border-amber-800/40">
+                    <div
+                      className={`text-[11px] py-1.5 px-3 rounded-lg border ${
+                        theme === 'dark'
+                          ? 'text-amber-300/80 bg-amber-950/40 border-amber-800/40'
+                          : 'text-amber-900 bg-amber-100 border-amber-300'
+                      }`}
+                    >
                       Rút gọn riêng Ngày ({report.numerology.input.day}) + Tháng ({report.numerology.input.month}) + Năm ({report.numerology.input.year})
                     </div>
                   </div>
 
                   {/* Bản Mệnh & Tứ Trụ Tử Vi */}
-                  <div className="bg-gradient-to-br from-stone-900 to-[#181615] p-6 rounded-2xl border border-stone-800 shadow-xl flex flex-col justify-between">
+                  <div
+                    className={`p-6 rounded-2xl border shadow-xl flex flex-col justify-between ${
+                      theme === 'dark'
+                        ? 'bg-gradient-to-br from-stone-900 to-[#181615] border-stone-800'
+                        : 'bg-white border-stone-200'
+                    }`}
+                  >
                     <div>
                       <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
                         Bản Mệnh & Cục (Tử Vi)
                       </div>
                       <div className="my-3 space-y-1.5">
-                        <div className="text-xl font-bold text-emerald-300 font-serif">
+                        <div className="text-xl font-bold text-emerald-400 font-serif">
                           {report.tuvi.info.banMenh}
                         </div>
-                        <div className="text-sm font-semibold text-amber-300">
+                        <div className="text-sm font-semibold text-amber-500">
                           {report.tuvi.info.cuc}
                         </div>
                         <div className="text-xs text-stone-400 pt-1">
@@ -532,25 +818,31 @@ export default function App() {
                         </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-stone-800">
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-stone-700/50">
                       <div>
-                        <span className="text-stone-500">Chủ Mệnh:</span>{' '}
-                        <span className="text-stone-200">{report.tuvi.info.chuMenh}</span>
+                        <span className="text-stone-400">Chủ Mệnh:</span>{' '}
+                        <span className="font-semibold text-stone-200">{report.tuvi.info.chuMenh}</span>
                       </div>
                       <div>
-                        <span className="text-stone-500">Chủ Thân:</span>{' '}
-                        <span className="text-stone-200">{report.tuvi.info.chuThan}</span>
+                        <span className="text-stone-400">Chủ Thân:</span>{' '}
+                        <span className="font-semibold text-stone-200">{report.tuvi.info.chuThan}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Năm Cá Nhân Hiện Tại */}
-                  <div className="bg-gradient-to-br from-stone-900 to-[#181615] p-6 rounded-2xl border border-stone-800 shadow-xl flex flex-col justify-between text-center">
+                  <div
+                    className={`p-6 rounded-2xl border shadow-xl flex flex-col justify-between text-center ${
+                      theme === 'dark'
+                        ? 'bg-gradient-to-br from-stone-900 to-[#181615] border-stone-800'
+                        : 'bg-white border-stone-200'
+                    }`}
+                  >
                     <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
                       Năm Cá Nhân Hiện Tại (PYN)
                     </div>
                     <div className="my-4">
-                      <div className="text-5xl font-extrabold text-amber-300 font-serif">
+                      <div className="text-5xl font-extrabold text-amber-500 font-serif">
                         Số {report.numerology.timeNumbers.personalYearNumber}
                       </div>
                       <div className="text-xs text-stone-300 mt-2 font-medium">
@@ -569,30 +861,54 @@ export default function App() {
                   const lpInfo = (numerologyKnowledge.lifePathNumbers as any)[lpKey];
                   if (!lpInfo) return null;
                   return (
-                    <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-4">
-                      <div className="flex items-center justify-between border-b border-stone-800 pb-3">
-                        <h4 className="font-serif font-bold text-amber-300 text-base">
+                    <div
+                      className={`p-6 rounded-2xl border shadow-xl space-y-4 ${
+                        theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between border-b pb-3 border-stone-700/50">
+                        <h4
+                          className={`font-serif font-bold text-base ${
+                            theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                          }`}
+                        >
                           {lpInfo.name} - Đặc Trưng Cốt Lõi (Sách trang {lpInfo.pages})
                         </h4>
-                        <span className="text-xs text-stone-500 italic">Trích xuất nguyên bản</span>
+                        <span className="text-xs text-stone-400 italic">Trích xuất nguyên bản</span>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
-                          <span className="font-bold text-amber-400">Đặc điểm nổi bật:</span>
-                          <p className="text-stone-300 leading-relaxed">{lpInfo.traits}</p>
+                        <div
+                          className={`space-y-1.5 p-3 rounded-xl border ${
+                            theme === 'dark' ? 'bg-stone-900/50 border-stone-800' : 'bg-stone-50 border-stone-200'
+                          }`}
+                        >
+                          <span className="font-bold text-amber-500">Đặc điểm nổi bật:</span>
+                          <p className="leading-relaxed text-stone-300">{lpInfo.traits}</p>
                         </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
-                          <span className="font-bold text-amber-400">Mục đích sống:</span>
-                          <p className="text-stone-300 leading-relaxed">{lpInfo.mission}</p>
+                        <div
+                          className={`space-y-1.5 p-3 rounded-xl border ${
+                            theme === 'dark' ? 'bg-stone-900/50 border-stone-800' : 'bg-stone-50 border-stone-200'
+                          }`}
+                        >
+                          <span className="font-bold text-amber-500">Mục đích sống:</span>
+                          <p className="leading-relaxed text-stone-300">{lpInfo.mission}</p>
                         </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
-                          <span className="font-bold text-amber-400">Khuynh hướng cần khắc phục:</span>
-                          <p className="text-stone-300 leading-relaxed">{lpInfo.remedies}</p>
+                        <div
+                          className={`space-y-1.5 p-3 rounded-xl border ${
+                            theme === 'dark' ? 'bg-stone-900/50 border-stone-800' : 'bg-stone-50 border-stone-200'
+                          }`}
+                        >
+                          <span className="font-bold text-amber-500">Khuynh hướng cần khắc phục:</span>
+                          <p className="leading-relaxed text-stone-300">{lpInfo.remedies}</p>
                         </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
-                          <span className="font-bold text-amber-400">Nghề nghiệp phù hợp:</span>
-                          <p className="text-stone-300 leading-relaxed">{lpInfo.careers}</p>
+                        <div
+                          className={`space-y-1.5 p-3 rounded-xl border ${
+                            theme === 'dark' ? 'bg-stone-900/50 border-stone-800' : 'bg-stone-50 border-stone-200'
+                          }`}
+                        >
+                          <span className="font-bold text-amber-500">Nghề nghiệp phù hợp:</span>
+                          <p className="leading-relaxed text-stone-300">{lpInfo.careers}</p>
                         </div>
                       </div>
                     </div>
@@ -601,42 +917,24 @@ export default function App() {
 
                 {/* Các chỉ số Thần số học cốt lõi */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Ngày Sinh</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.dayNumber.formatted}
+                  {[
+                    { label: 'Số Ngày Sinh', val: report.numerology.dayNumber.formatted },
+                    { label: 'Số Linh Hồn', val: report.numerology.nameAnalysis.soulNumber.formatted },
+                    { label: 'Số Biểu Đạt', val: report.numerology.nameAnalysis.personalityNumber.formatted },
+                    { label: 'Số Sứ Mệnh', val: report.numerology.nameAnalysis.destinyNumber.formatted },
+                    { label: 'Số Thái Độ', val: report.numerology.attitudeNumber.formatted },
+                    { label: 'Số Trưởng Thành', val: report.numerology.maturityNumber.formatted },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className={`p-3 rounded-xl border text-center ${
+                        theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200 shadow-xs'
+                      }`}
+                    >
+                      <span className="text-[10px] text-stone-400 uppercase">{item.label}</span>
+                      <div className="text-xl font-bold text-amber-500 font-mono mt-1">{item.val}</div>
                     </div>
-                  </div>
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Linh Hồn</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.nameAnalysis.soulNumber.formatted}
-                    </div>
-                  </div>
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Biểu Đạt</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.nameAnalysis.personalityNumber.formatted}
-                    </div>
-                  </div>
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Sứ Mệnh</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.nameAnalysis.destinyNumber.formatted}
-                    </div>
-                  </div>
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Thái Độ</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.attitudeNumber.formatted}
-                    </div>
-                  </div>
-                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
-                    <span className="text-[10px] text-stone-400 uppercase">Số Trưởng Thành</span>
-                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
-                      {report.numerology.maturityNumber.formatted}
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -644,16 +942,24 @@ export default function App() {
             {/* TAB 2: THẦN SỐ HỌC PYTHAGORAS CHI TIẾT */}
             {activeTab === 'numerology' && <NumerologyChart report={report.numerology} />}
 
-            {/* TAB: ĐỈNH CAO CUỘC ĐỜI (KIM TỰ THÁP PYTHAGORAS) */}
+            {/* TAB 3: ĐỈNH CAO CUỘC ĐỜI (KIM TỰ THÁP PYTHAGORAS) */}
             {activeTab === 'peaks' && <PyramidPeakChart report={report.numerology} />}
 
-            {/* TAB 3: NỢ NGHIỆP & CẢI THIỆN */}
+            {/* TAB 4: NỢ NGHIỆP & CẢI THIỆN */}
             {activeTab === 'karma' && (
               <div className="space-y-6">
-                <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-stone-800 pb-3">
-                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
-                      <ShieldCheck className="w-5 h-5 text-amber-400" />
+                <div
+                  className={`p-6 rounded-2xl border shadow-xl space-y-4 ${
+                    theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between border-b pb-3 border-stone-700/50">
+                    <h4
+                      className={`font-serif font-bold text-base flex items-center gap-2 ${
+                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                      }`}
+                    >
+                      <ShieldCheck className="w-5 h-5 text-amber-500" />
                       Nhận Diện Nợ Nghiệp (Karmic Debt 13/4, 14/5, 16/7, 19/1)
                     </h4>
                     <span className="text-xs text-stone-400 font-mono">
@@ -696,9 +1002,13 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Bài học nghiệp quả (Karmic Lessons) */}
-                  <div className="mt-6 pt-4 border-t border-stone-800 space-y-3">
-                    <h5 className="font-serif font-bold text-amber-300 text-sm">
+                  {/* Bài học nghiệp quả */}
+                  <div className="mt-6 pt-4 border-t border-stone-700/50 space-y-3">
+                    <h5
+                      className={`font-serif font-bold text-sm ${
+                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                      }`}
+                    >
                       Bài Học Nghiệp Quả (Các con số vắng mặt từ 1 đến 9 trong họ tên)
                     </h5>
                     {report.numerology.nameAnalysis.karmicLessons.length === 0 ? (
@@ -710,9 +1020,11 @@ export default function App() {
                         {report.numerology.nameAnalysis.karmicLessons.map((num) => (
                           <div
                             key={num}
-                            className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 space-y-1"
+                            className={`p-3 rounded-xl border space-y-1 ${
+                              theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                            }`}
                           >
-                            <div className="font-bold text-amber-300">Bài học số {num}:</div>
+                            <div className="font-bold text-amber-500">Bài học số {num}:</div>
                             <p className="text-stone-300 text-[11px] leading-relaxed">
                               {num === 1 && 'Học cách độc lập, tự chủ và tin tưởng vào khả năng của chính mình.'}
                               {num === 2 && 'Học cách lắng nghe, kiên nhẫn, hợp tác và thấu cảm với người khác.'}
@@ -733,13 +1045,21 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 4: CHỈ SỐ THỜI GIAN DYNAMIC */}
+            {/* TAB 5: CHỈ SỐ THỜI GIAN */}
             {activeTab === 'timeline' && (
-              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+              <div
+                className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
+                  theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
                   <div>
-                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-amber-400" />
+                    <h4
+                      className={`font-serif font-bold text-base flex items-center gap-2 ${
+                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                      }`}
+                    >
+                      <TrendingUp className="w-5 h-5 text-amber-500" />
                       Chu Kỳ 9 Năm Thay Đổi & Chỉ Số Thời Gian
                     </h4>
                     <span className="text-xs text-stone-400">
@@ -752,60 +1072,56 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
-                    <span className="text-xs text-stone-400">Năm Cá Nhân (PYN)</span>
-                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
-                      {report.numerology.timeNumbers.personalYearNumber}
+                  {[
+                    { label: 'Năm Cá Nhân (PYN)', val: report.numerology.timeNumbers.personalYearNumber },
+                    { label: 'Tháng Cá Nhân', val: report.numerology.timeNumbers.personalMonthNumber },
+                    { label: 'Ngày Cá Nhân', val: report.numerology.timeNumbers.personalDayNumber },
+                    { label: 'Tuần Cá Nhân', val: report.numerology.timeNumbers.personalWeekNumber },
+                  ].map((t) => (
+                    <div
+                      key={t.label}
+                      className={`p-4 rounded-xl border ${
+                        theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                      }`}
+                    >
+                      <span className="text-xs text-stone-400">{t.label}</span>
+                      <div className="text-3xl font-extrabold text-amber-500 font-mono mt-1">{t.val}</div>
                     </div>
-                  </div>
-                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
-                    <span className="text-xs text-stone-400">Tháng Cá Nhân</span>
-                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
-                      {report.numerology.timeNumbers.personalMonthNumber}
-                    </div>
-                  </div>
-                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
-                    <span className="text-xs text-stone-400">Ngày Cá Nhân</span>
-                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
-                      {report.numerology.timeNumbers.personalDayNumber}
-                    </div>
-                  </div>
-                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
-                    <span className="text-xs text-stone-400">Tuần Cá Nhân</span>
-                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
-                      {report.numerology.timeNumbers.personalWeekNumber}
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
-                <div className="p-4 rounded-xl bg-stone-900/40 border border-stone-800 text-xs space-y-2">
-                  <div className="font-bold text-amber-300 text-sm">
+                <div
+                  className={`p-4 rounded-xl border text-xs space-y-2 ${
+                    theme === 'dark' ? 'bg-stone-900/40 border-stone-800' : 'bg-stone-50 border-stone-200'
+                  }`}
+                >
+                  <div className="font-bold text-amber-500 text-sm">
                     Ý nghĩa Năm Cá Nhân Số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
                   </div>
-                  <p className="text-stone-300 leading-relaxed">
+                  <p className="leading-relaxed text-stone-300">
                     {report.numerology.timeNumbers.yearDescription}
-                  </p>
-                </div>
-
-                {/* Các khúc giao thời */}
-                <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-800/40 text-xs space-y-2">
-                  <span className="font-bold text-amber-400">Khúc giao thời giữa các năm cá nhân:</span>
-                  <p className="text-stone-300 leading-relaxed">
-                    Theo TS. David A. Phillips (trang 276-278), các năm cá nhân có đoạn giao thoa từ 2 đến 5 tháng. Sóng năng lượng của năm kế tiếp thường bắt đầu nhen nhóm từ tháng 9 hoặc tháng 10 năm hiện tại và kéo dài đến tháng 2 năm sau. Hãy lưu ý để chủ động điều chỉnh kế hoạch lớn, tránh lao vào dự án mạo hiểm trong những năm củng cố nội lực (như năm số 4 và năm số 7).
                   </p>
                 </div>
               </div>
             )}
 
-            {/* TAB 5: LÁ SỐ TỬ VI */}
+            {/* TAB 6: LÁ SỐ TỬ VI */}
             {activeTab === 'tuvi' && <TuViChart chart={report.tuvi} />}
 
-            {/* TAB 6: DIỄN GIẢI GEMINI AI */}
+            {/* TAB 7: DIỄN GIẢI GEMINI AI */}
             {activeTab === 'ai' && (
-              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+              <div
+                className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
+                  theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
                   <div>
-                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
+                    <h4
+                      className={`font-serif font-bold text-base flex items-center gap-2 ${
+                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                      }`}
+                    >
                       <Sparkles className="w-5 h-5 text-purple-400" />
                       Luận Giải Chuyên Sâu Tích Hợp (Google Gemini AI)
                     </h4>
@@ -841,7 +1157,11 @@ export default function App() {
                 )}
 
                 {aiInterpretation ? (
-                  <div className="prose prose-invert max-w-none text-stone-200 text-xs sm:text-sm leading-relaxed space-y-4 whitespace-pre-line bg-stone-900/60 p-5 rounded-xl border border-stone-800">
+                  <div
+                    className={`prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 whitespace-pre-line p-5 rounded-xl border ${
+                      theme === 'dark' ? 'bg-stone-900/60 border-stone-800 text-stone-200' : 'bg-stone-50 border-stone-200 text-stone-800'
+                    }`}
+                  >
                     {aiInterpretation}
                   </div>
                 ) : (
@@ -849,7 +1169,11 @@ export default function App() {
                     <div className="w-12 h-12 rounded-full bg-purple-900/20 border border-purple-600/30 flex items-center justify-center mx-auto text-purple-400">
                       <Sparkles className="w-6 h-6" />
                     </div>
-                    <h5 className="font-serif font-bold text-stone-300">
+                    <h5
+                      className={`font-serif font-bold ${
+                        theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                      }`}
+                    >
                       Sẵn Sàng Luận Giải Toàn Diện Với AI
                     </h5>
                     <p className="text-xs text-stone-400 max-w-md mx-auto">
@@ -860,12 +1184,20 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 7: KHO NGUỒN TRI THỨC */}
+            {/* TAB 8: KHO NGUỒN TRI THỨC */}
             {activeTab === 'sources' && (
-              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
-                <div className="border-b border-stone-800 pb-3">
-                  <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-amber-400" />
+              <div
+                className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
+                  theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                }`}
+              >
+                <div className="border-b pb-3 border-stone-700/50">
+                  <h4
+                    className={`font-serif font-bold text-base flex items-center gap-2 ${
+                      theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                    }`}
+                  >
+                    <BookOpen className="w-5 h-5 text-amber-500" />
                     Bảng Tra Cứu Nguồn Tri Thức Minh Bạch
                   </h4>
                   <p className="text-xs text-stone-400">
@@ -874,15 +1206,19 @@ export default function App() {
                 </div>
 
                 <div className="space-y-4 text-xs">
-                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
-                    <div className="font-bold text-amber-300 text-sm">
+                  <div
+                    className={`p-4 rounded-xl border space-y-2 ${
+                      theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                    }`}
+                  >
+                    <div className="font-bold text-amber-500 text-sm">
                       1. Nguồn Gốc Chính: Sách "Thay đổi cuộc sống với Nhân số học"
                     </div>
                     <p className="text-stone-300">
                       Tác giả: Lê Đỗ Quỳnh Hương phát triển từ tác phẩm gốc "The Complete Book of Numerology" của TS. David A. Phillips (1992).
                       Nhà xuất bản Tổng Hợp TP. Hồ Chí Minh & First News (2020).
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-400 pt-2 border-t border-stone-800 text-[11px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-400 pt-2 border-t border-stone-700/50 text-[11px]">
                       <div>· Phần 5 (Trang 22-62): Con số chủ đạo từ 2 đến 11, 22/4</div>
                       <div>· Phần 6 (Trang 63-72): Biểu đồ ngày sinh 3x3</div>
                       <div>· Phần 7 (Trang 125-224): 15 Mũi tên chỉ đặc điểm & Điền số ảo</div>
@@ -893,8 +1229,12 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
-                    <div className="font-bold text-amber-300 text-sm">
+                  <div
+                    className={`p-4 rounded-xl border space-y-2 ${
+                      theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                    }`}
+                  >
+                    <div className="font-bold text-amber-500 text-sm">
                       2. Thuật toán Lịch Âm Việt Nam (Múi giờ UTC+7)
                     </div>
                     <p className="text-stone-300">
@@ -905,15 +1245,19 @@ export default function App() {
                         href="http://www.informatik.uni-leipzig.de/~duc/amlich/"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-amber-400 underline hover:text-amber-300"
+                        className="text-amber-500 underline hover:text-amber-400"
                       >
                         http://www.informatik.uni-leipzig.de/~duc/amlich/
                       </a>
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
-                    <div className="font-bold text-amber-300 text-sm">
+                  <div
+                    className={`p-4 rounded-xl border space-y-2 ${
+                      theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                    }`}
+                  >
+                    <div className="font-bold text-amber-500 text-sm">
                       3. Học Thuyết Tử Vi Đẩu Số Phương Đông
                     </div>
                     <p className="text-stone-300">
@@ -927,12 +1271,27 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-stone-900 bg-[#0a0908] py-8 text-center text-xs text-stone-500 space-y-2">
+      {/* 5. GIAO DIỆN IN CHUYÊN NGHIỆP (CHỈ HIỂN THỊ KHI IN ẤN / XUẤT PDF) */}
+      {report && (
+        <PrintableReport
+          numerology={report.numerology}
+          tuvi={report.tuvi}
+          aiInterpretation={aiInterpretation}
+        />
+      )}
+
+      {/* 6. FOOTER (NO PRINT) */}
+      <footer
+        className={`border-t py-8 text-center text-xs space-y-2 no-print transition-colors ${
+          theme === 'dark'
+            ? 'border-stone-900 bg-[#0a0908] text-stone-500'
+            : 'border-stone-200 bg-white text-stone-500'
+        }`}
+      >
         <p className="max-w-xl mx-auto px-4">
           Ứng dụng Than-so-hoc · Tôn trọng tri thức nguyên bản · Thuật toán cố định chuẩn mực
         </p>
-        <p className="text-[11px] text-stone-600">
+        <p className="text-[11px] text-stone-400">
           Tuyên bố miễn trừ: Mọi thông tin cung cấp chỉ nhằm mục đích tham khảo, chiêm nghiệm và hoàn thiện bản thân, không thay thế các tư vấn y khoa, pháp luật hay tài chính chuyên nghiệp.
         </p>
       </footer>

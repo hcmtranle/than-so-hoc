@@ -16,12 +16,18 @@
 
 ---
 
-## 🛡️ Hệ Thống Kiểm Soát 4 Tầng
+## 🛡️ Hệ Thống Kiểm Soát 4 Tầng & Tính Năng Nổi Bật
 
 - **Tầng 1 - Kiểm soát đầu vào**: Chuẩn hóa họ tên tiếng Việt, loại bỏ ký tự lạ, kiểm tra ngày tồn tại thực (ngày trong tháng, năm nhuận).
-- **Tầng 2 - Kiểm soát thuật toán**: 100% phép tính (rút gọn số, số chủ đạo, nợ nghiệp, Can Chi, an sao) chạy bằng code thuần túy cố định; bảo chứng bởi bộ kiểm thử tự động Vitest 34/34 ca kiểm thử đạt 100%. Tuyệt đối không để AI đoán số.
+- **Tầng 2 - Kiểm soát thuật toán**: 100% phép tính (rút gọn số, số chủ đạo, nợ nghiệp, 4 đỉnh cao kim tự tháp, Can Chi, an sao) chạy bằng code thuần túy cố định; bảo chứng bởi bộ kiểm thử tự động Vitest 34/34 ca kiểm thử đạt 100%. Tuyệt đối không để AI đoán số.
 - **Tầng 3 - Kiểm soát tri thức**: Mọi ý nghĩa đều trích dẫn chính xác từ kho dữ liệu JSON có số trang cụ thể.
 - **Tầng 4 - Kiểm soát đầu ra**: AI Gemini (nhiệt độ 0.25) chỉ nhận các con số đã tính sẵn để viết diễn giải ấm áp, tích cực, không định mệnh hóa; kèm tuyên bố miễn trừ y tế, pháp lý và tài chính.
+
+### 💎 Các Tính Năng Mới Bổ Sung:
+- **Thanh tiến trình (Progress Bar)**: Thanh chạy viền trên cùng (top-0) kèm hiệu ứng ánh kim lấp lánh và thông báo trạng thái khi hệ thống đang xử lý dữ liệu hoặc khi Gemini AI đang phân tích.
+- **In Báo Cáo A4 Chuyên Nghiệp (Fix Lỗi In)**: Thiết kế định dạng `@media print` riêng biệt với nền trắng, mực đen sang trọng, phân bổ trang ngay ngắn, tự động tổng hợp đầy đủ Đương số, Số Chủ Đạo, 4 Đỉnh Cao, Biểu đồ ngày sinh, Nợ nghiệp, Lá số Tử Vi và Luận giải.
+- **Nút & Tab "Tổng Hợp" (Đa Chiều Đông - Tây)**: Khám phá bức tranh hợp nhất giữa Ngũ hành bản mệnh Tử Vi và Số chủ đạo Pythagoras, phân tích tương quan giữa Cung Thân và Số Linh Hồn, Lưu niên và Năm cá nhân.
+- **Chế Độ Giao Diện Sáng / Tối (Light / Dark Mode)**: Chuyển đổi linh hoạt giữa giao diện Huyền Bí (Dark) và Cổ Điển / Giấy Ngà (Light), ghi nhớ lựa chọn trên trình duyệt.
 
 ---
 
@@ -58,10 +64,4 @@ npm run build
 
 ## ☁️ Triển Khai Lên Vercel
 
-Dự án đã được cấu hình sẵn `vercel.json` và serverless function `/api/interpret.ts`:
-
-1. Đẩy mã nguồn lên kho lưu trữ GitHub của bạn.
-2. Đăng nhập Vercel và chọn **Import Project** từ GitHub repository vừa tạo.
-3. Tại phần **Environment Variables**, thêm biến môi trường:
-   - `GEMINI_API_KEY`: Khóa API Gemini của bạn từ Google AI Studio.
-4. Nhấn **Deploy**. Vercel sẽ tự động build frontend và kích hoạt Serverless API `/api/interpret`.
+Dự án đã có sẵn cấu hình `vercel.json` phục vụ cả Single Page Application (Vite) và serverless backend proxy `/api/interpret`.
