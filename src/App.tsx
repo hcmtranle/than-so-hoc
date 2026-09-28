@@ -1,0 +1,941 @@
+import React, { useState } from 'react';
+import { generateFullNumerology, FullNumerologyReport } from './utils/numerology';
+import { calculateTuViChart, TuViChartReport } from './utils/tuvi';
+import { TuViChart } from './components/TuViChart';
+import { NumerologyChart } from './components/NumerologyChart';
+import { PyramidPeakChart } from './components/PyramidPeakChart';
+import numerologyKnowledge from './data/numerologyKnowledge.json';
+import {
+  Sparkles,
+  Compass,
+  Calendar,
+  Clock,
+  User,
+  ShieldCheck,
+  AlertTriangle,
+  Printer,
+  BookOpen,
+  Send,
+  Loader2,
+  TrendingUp,
+  RefreshCw,
+} from 'lucide-react';
+
+export default function App() {
+  // Trạng thái Form nhập liệu
+  const [fullName, setFullName] = useState('Nguyễn Văn An');
+  const [aliasName, setAliasName] = useState('');
+  const [birthDay, setBirthDay] = useState<number>(10);
+  const [birthMonth, setBirthMonth] = useState<number>(3);
+  const [birthYear, setBirthYear] = useState<number>(1985);
+  const [birthHour, setBirthHour] = useState<number>(8);
+  const [unknownHour, setUnknownHour] = useState<boolean>(false);
+  const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nam');
+  const [birthPlace, setBirthPlace] = useState('Hà Nội');
+  const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
+
+  // Trạng thái kết quả tính toán
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources'
+  >('overview');
+  const [report, setReport] = useState<{
+    numerology: FullNumerologyReport;
+    tuvi: TuViChartReport;
+  } | null>(() => {
+    // Khởi tạo mặc định với dữ liệu ví dụ sinh 10/03/1985 (Số chủ đạo 9)
+    const numReport = generateFullNumerology('Nguyễn Văn An', 10, 3, 1985, '');
+    const tvReport = calculateTuViChart('Nguyễn Văn An', 10, 3, 1985, 8, 'Nam');
+    return { numerology: numReport, tuvi: tvReport };
+  });
+
+  // Trạng thái AI Diễn giải (Gemini)
+  const [aiInterpretation, setAiInterpretation] = useState<string | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  // Form validation errors
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Xử lý kiểm tra ngày tồn tại thật (Tầng 1 - Kiểm soát đầu vào)
+  const validateInputs = (): boolean => {
+    if (!fullName.trim() || fullName.trim().length < 2) {
+      setFormError('Vui lòng nhập họ và tên khai sinh đầy đủ (ít nhất 2 ký tự).');
+      return false;
+    }
+
+    if (birthYear < 1900 || birthYear > 2030) {
+      setFormError('Năm sinh phải nằm trong khoảng từ 1900 đến 2030.');
+      return false;
+    }
+
+    if (birthMonth < 1 || birthMonth > 12) {
+      setFormError('Tháng sinh không hợp lệ.');
+      return false;
+    }
+
+    // Kiểm tra số ngày trong tháng
+    const daysInMonth = new Date(birthYear, birthMonth, 0).getDate();
+    if (birthDay < 1 || birthDay > daysInMonth) {
+      setFormError(`Tháng ${birthMonth} năm ${birthYear} chỉ có tối đa ${daysInMonth} ngày.`);
+      return false;
+    }
+
+    setFormError(null);
+    return true;
+  };
+
+  const handleCalculate = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!validateInputs()) return;
+
+    const numReport = generateFullNumerology(fullName, birthDay, birthMonth, birthYear, aliasName);
+    const tvReport = calculateTuViChart(
+      fullName,
+      birthDay,
+      birthMonth,
+      birthYear,
+      unknownHour ? undefined : birthHour,
+      gender
+    );
+
+    setReport({ numerology: numReport, tuvi: tvReport });
+    setAiInterpretation(null);
+    setAiError(null);
+  };
+
+  // Gọi Gemini diễn giải qua server-side endpoint
+  const handleRequestAi = async () => {
+    if (!report) return;
+    setIsAiLoading(true);
+    setAiError(null);
+
+    try {
+      const res = await fetch('/api/interpret', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          numerologyData: report.numerology,
+          tuviData: report.tuvi,
+          focusArea,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Không thể kết nối với dịch vụ luận giải AI.');
+      }
+      setAiInterpretation(data.interpretation);
+    } catch (err: any) {
+      setAiError(err.message || 'Lỗi không xác định.');
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0e0d0c] text-stone-200 antialiased selection:bg-amber-500/30 selection:text-amber-200 font-sans">
+      {/* Header */}
+      <header className="border-b border-stone-800/80 bg-[#141211]/90 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-stone-950 font-bold shadow-md shadow-amber-900/30">
+              <Compass className="w-5 h-5 text-stone-950" />
+            </div>
+            <div>
+              <h1 className="font-serif font-bold text-lg text-amber-200 tracking-wide flex items-center gap-2">
+                Than-so-hoc
+                <span className="text-[10px] font-sans font-medium text-stone-400 bg-stone-800/80 px-2 py-0.5 rounded border border-stone-700">
+                  Pythagoras & Tử Vi Đẩu Số
+                </span>
+              </h1>
+              <p className="text-[11px] text-stone-400 hidden sm:block">
+                Hệ thống tính toán chuẩn xác theo sách gốc của TS. David A. Phillips & Lê Đỗ Quỳnh Hương
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-300 hover:text-amber-200 bg-stone-900 border border-stone-700 hover:border-amber-600/50 rounded-lg transition-colors cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              In Báo Cáo
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        {/* Banner giới thiệu */}
+        <section className="bg-gradient-to-r from-stone-900 via-[#1c1917] to-stone-900 p-6 rounded-2xl border border-amber-900/30 shadow-2xl relative overflow-hidden">
+          <div className="relative z-10 max-w-3xl space-y-2">
+            <div className="text-xs uppercase tracking-widest text-amber-400 font-semibold font-mono">
+              Khoa Học Khám Phá Bản Thân · Thuật Toán Cố Định 100%
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-100 font-serif leading-snug">
+              Thấu hiểu bản thân qua lăng kính Thần số học Pythagoras và Lá số Tử Vi Phương Đông
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-400 leading-relaxed">
+              Mọi phép tính (rút gọn số, số chủ đạo, 15 mũi tên, 4 đỉnh cao, âm lịch, Can Chi, an sao) đều do code tính toán cố định. Trích xuất tri thức nguyên bản từ sách PDF, gắn nhãn nguồn minh bạch và bảo mật dữ liệu tuyệt đối trên trình duyệt của bạn.
+            </p>
+          </div>
+        </section>
+
+        {/* Form nhập liệu (Tầng 1 - Kiểm soát đầu vào) */}
+        <section className="bg-[#181615] p-5 sm:p-7 rounded-2xl border border-stone-800 shadow-xl space-y-6">
+          <div className="border-b border-stone-800 pb-3 flex items-center justify-between">
+            <h3 className="text-base font-bold text-amber-300 font-serif flex items-center gap-2">
+              <User className="w-4 h-4 text-amber-400" />
+              Thông Tin Tra Cứu
+            </h3>
+            <span className="text-xs text-stone-400">
+              * Dữ liệu chỉ xử lý tại chỗ, không lưu vào cơ sở dữ liệu
+            </span>
+          </div>
+
+          {formError && (
+            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-600/50 text-rose-200 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleCalculate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* Họ tên khai sinh */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-stone-300">
+                Họ và tên khai sinh <span className="text-rose-400">*</span>
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="VD: Nguyễn Văn An"
+                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+                required
+              />
+              <span className="text-[10px] text-stone-500">Dùng tính Số Sứ Mệnh, Linh Hồn, Nhân Cách</span>
+            </div>
+
+            {/* Tên thường gọi / Biệt danh */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-stone-300">
+                Tên thường gọi / Biệt hiệu (Tùy chọn)
+              </label>
+              <input
+                type="text"
+                value={aliasName}
+                onChange={(e) => setAliasName(e.target.value)}
+                placeholder="VD: Quỳnh, Win, An..."
+                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+              />
+              <span className="text-[10px] text-stone-500">Giúp điền "con số ảo" phá các thế mũi tên trống</span>
+            </div>
+
+            {/* Giới tính */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-stone-300">
+                Giới tính <span className="text-rose-400">*</span>
+              </label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGender('Nam')}
+                  className={`flex-1 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                    gender === 'Nam'
+                      ? 'bg-amber-600/20 border-amber-500 text-amber-300'
+                      : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                  }`}
+                >
+                  Nam
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGender('Nữ')}
+                  className={`flex-1 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                    gender === 'Nữ'
+                      ? 'bg-pink-600/20 border-pink-500 text-pink-300'
+                      : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                  }`}
+                >
+                  Nữ
+                </button>
+              </div>
+              <span className="text-[10px] text-stone-500">Xác định Âm Dương thuận nghịch trong Tử Vi</span>
+            </div>
+
+            {/* Ngày tháng năm sinh (Dương lịch) */}
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
+              <label className="text-xs font-semibold text-stone-300 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                Ngày, tháng, năm sinh (Dương lịch) <span className="text-rose-400">*</span>
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  value={birthDay}
+                  onChange={(e) => setBirthDay(Number(e.target.value))}
+                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                >
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                    <option key={d} value={d}>
+                      Ngày {d}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={birthMonth}
+                  onChange={(e) => setBirthMonth(Number(e.target.value))}
+                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                >
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                    <option key={m} value={m}>
+                      Tháng {m}
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="number"
+                  value={birthYear}
+                  onChange={(e) => setBirthYear(Number(e.target.value))}
+                  min={1900}
+                  max={2030}
+                  placeholder="Năm"
+                  className="px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+                />
+              </div>
+            </div>
+
+            {/* Giờ sinh */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-stone-300 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  Giờ sinh
+                </label>
+                <label className="flex items-center gap-1 text-[11px] text-stone-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={unknownHour}
+                    onChange={(e) => setUnknownHour(e.target.checked)}
+                    className="rounded border-stone-700 text-amber-500 focus:ring-0"
+                  />
+                  Không rõ giờ sinh
+                </label>
+              </div>
+
+              <select
+                disabled={unknownHour}
+                value={birthHour}
+                onChange={(e) => setBirthHour(Number(e.target.value))}
+                className={`w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 ${
+                  unknownHour ? 'opacity-40 cursor-not-allowed' : ''
+                }`}
+              >
+                <option value={0}>Giờ Tý (23:00 - 00:59)</option>
+                <option value={2}>Giờ Sửu (01:00 - 02:59)</option>
+                <option value={4}>Giờ Dần (03:00 - 04:59)</option>
+                <option value={6}>Giờ Mão (05:00 - 06:59)</option>
+                <option value={8}>Giờ Thìn (07:00 - 08:59)</option>
+                <option value={10}>Giờ Tỵ (09:00 - 10:59)</option>
+                <option value={12}>Giờ Ngọ (11:00 - 12:59)</option>
+                <option value={14}>Giờ Mùi (13:00 - 14:59)</option>
+                <option value={16}>Giờ Thân (15:00 - 16:59)</option>
+                <option value={18}>Giờ Dậu (17:00 - 18:59)</option>
+                <option value={20}>Giờ Tuất (19:00 - 20:59)</option>
+                <option value={22}>Giờ Hợi (21:00 - 22:59)</option>
+              </select>
+              <span className="text-[10px] text-stone-500">Dùng an Cung Mệnh, Thân và 14 chính tinh</span>
+            </div>
+
+            {/* Nơi sinh */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-stone-300">
+                Nơi sinh (Tỉnh / Thành phố)
+              </label>
+              <input
+                type="text"
+                value={birthPlace}
+                onChange={(e) => setBirthPlace(e.target.value)}
+                placeholder="VD: Hà Nội, TP.HCM..."
+                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100 placeholder:text-stone-600"
+              />
+            </div>
+
+            {/* Trọng tâm quan tâm */}
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="text-xs font-semibold text-stone-300">
+                Định hướng người dùng quan tâm (Dành cho AI Diễn giải)
+              </label>
+              <select
+                value={focusArea}
+                onChange={(e) => setFocusArea(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:border-amber-500 text-stone-100"
+              >
+                <option value="Toàn diện cuộc sống & Sự nghiệp">Toàn diện cuộc sống & Sự nghiệp</option>
+                <option value="Tài chính, Kinh doanh & Đầu tư">Tài chính, Kinh doanh & Đầu tư</option>
+                <option value="Tình cảm, Hôn nhân & Gia đình">Tình cảm, Hôn nhân & Gia đình</option>
+                <option value="Sức khỏe, Bình an nội tâm & Tu tập">Sức khỏe, Bình an nội tâm & Tu tập</option>
+                <option value="Chuyển hóa Nợ nghiệp & Hóa giải thế trống">Chuyển hóa Nợ nghiệp & Hóa giải thế trống</option>
+              </select>
+            </div>
+
+            {/* Nút submit */}
+            <div className="sm:col-span-2 lg:col-span-3 pt-2">
+              <button
+                type="submit"
+                className="w-full py-3 px-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/30 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+              >
+                <Compass className="w-4 h-4 text-stone-950" />
+                Tra Cứu & Luận Giải Bản Mệnh (Code Thuần 100%)
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Phần hiển thị kết quả */}
+        {report && (
+          <section className="space-y-6">
+            {/* Thanh điều hướng Tab */}
+            <div className="flex items-center gap-1.5 p-1 bg-[#181615] rounded-xl border border-stone-800 overflow-x-auto text-xs">
+              <button
+                onClick={() => setActiveTab('overview')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'overview'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Tổng Quan
+              </button>
+              <button
+                onClick={() => setActiveTab('numerology')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'numerology'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Thần Số Học Pythagoras
+              </button>
+              <button
+                onClick={() => setActiveTab('peaks')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'peaks'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Đỉnh Cao Cuộc Đời
+              </button>
+              <button
+                onClick={() => setActiveTab('karma')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'karma'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Nợ Nghiệp & Cải Thiện
+              </button>
+              <button
+                onClick={() => setActiveTab('timeline')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'timeline'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Chỉ Số Thời Gian
+              </button>
+              <button
+                onClick={() => setActiveTab('tuvi')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === 'tuvi'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                Lá Số Tử Vi
+              </button>
+              <button
+                onClick={() => setActiveTab('ai')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'ai'
+                    ? 'bg-purple-600/25 text-purple-200 border border-purple-500/50 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                Diễn Giải AI (Gemini)
+              </button>
+              <button
+                onClick={() => setActiveTab('sources')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'sources'
+                    ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                Nguồn Tri Thức
+              </button>
+            </div>
+
+            {/* TAB 1: TỔNG QUAN */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                {/* Thẻ vinh danh số chủ đạo & Bản Mệnh */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Số chủ đạo */}
+                  <div className="bg-gradient-to-br from-amber-950/30 to-[#181615] p-6 rounded-2xl border border-amber-700/40 shadow-xl flex flex-col justify-between text-center relative overflow-hidden">
+                    <div className="text-xs uppercase tracking-widest text-amber-400 font-medium">
+                      Con Số Chủ Đạo (Life Path)
+                    </div>
+                    <div className="my-4">
+                      <div className="text-6xl font-extrabold text-amber-200 font-serif">
+                        {report.numerology.lifePath.formatted}
+                      </div>
+                      <div className="text-xs text-stone-400 mt-2">
+                        {report.numerology.lifePath.masterNumber
+                          ? 'Số Bậc Thầy (Master Number)'
+                          : 'Con số trục chính dẫn lối cuộc đời'}
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-amber-300/80 bg-amber-950/40 py-1.5 px-3 rounded-lg border border-amber-800/40">
+                      Rút gọn riêng Ngày ({report.numerology.input.day}) + Tháng ({report.numerology.input.month}) + Năm ({report.numerology.input.year})
+                    </div>
+                  </div>
+
+                  {/* Bản Mệnh & Tứ Trụ Tử Vi */}
+                  <div className="bg-gradient-to-br from-stone-900 to-[#181615] p-6 rounded-2xl border border-stone-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                      <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
+                        Bản Mệnh & Cục (Tử Vi)
+                      </div>
+                      <div className="my-3 space-y-1.5">
+                        <div className="text-xl font-bold text-emerald-300 font-serif">
+                          {report.tuvi.info.banMenh}
+                        </div>
+                        <div className="text-sm font-semibold text-amber-300">
+                          {report.tuvi.info.cuc}
+                        </div>
+                        <div className="text-xs text-stone-400 pt-1">
+                          {report.tuvi.info.amDuongNamNu} · Năm {report.tuvi.info.canChiYear}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-stone-800">
+                      <div>
+                        <span className="text-stone-500">Chủ Mệnh:</span>{' '}
+                        <span className="text-stone-200">{report.tuvi.info.chuMenh}</span>
+                      </div>
+                      <div>
+                        <span className="text-stone-500">Chủ Thân:</span>{' '}
+                        <span className="text-stone-200">{report.tuvi.info.chuThan}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Năm Cá Nhân Hiện Tại */}
+                  <div className="bg-gradient-to-br from-stone-900 to-[#181615] p-6 rounded-2xl border border-stone-800 shadow-xl flex flex-col justify-between text-center">
+                    <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
+                      Năm Cá Nhân Hiện Tại (PYN)
+                    </div>
+                    <div className="my-4">
+                      <div className="text-5xl font-extrabold text-amber-300 font-serif">
+                        Số {report.numerology.timeNumbers.personalYearNumber}
+                      </div>
+                      <div className="text-xs text-stone-300 mt-2 font-medium">
+                        {report.numerology.timeNumbers.yearDescription.split(':')[0]}
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-stone-400">
+                      Tháng cá nhân: {report.numerology.timeNumbers.personalMonthNumber} · Ngày cá nhân: {report.numerology.timeNumbers.personalDayNumber}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tóm tắt ý nghĩa Số chủ đạo theo PDF */}
+                {(() => {
+                  const lpKey = report.numerology.lifePath.formatted;
+                  const lpInfo = (numerologyKnowledge.lifePathNumbers as any)[lpKey];
+                  if (!lpInfo) return null;
+                  return (
+                    <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-4">
+                      <div className="flex items-center justify-between border-b border-stone-800 pb-3">
+                        <h4 className="font-serif font-bold text-amber-300 text-base">
+                          {lpInfo.name} - Đặc Trưng Cốt Lõi (Sách trang {lpInfo.pages})
+                        </h4>
+                        <span className="text-xs text-stone-500 italic">Trích xuất nguyên bản</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
+                          <span className="font-bold text-amber-400">Đặc điểm nổi bật:</span>
+                          <p className="text-stone-300 leading-relaxed">{lpInfo.traits}</p>
+                        </div>
+                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
+                          <span className="font-bold text-amber-400">Mục đích sống:</span>
+                          <p className="text-stone-300 leading-relaxed">{lpInfo.mission}</p>
+                        </div>
+                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
+                          <span className="font-bold text-amber-400">Khuynh hướng cần khắc phục:</span>
+                          <p className="text-stone-300 leading-relaxed">{lpInfo.remedies}</p>
+                        </div>
+                        <div className="space-y-1.5 p-3 rounded-xl bg-stone-900/50 border border-stone-800">
+                          <span className="font-bold text-amber-400">Nghề nghiệp phù hợp:</span>
+                          <p className="text-stone-300 leading-relaxed">{lpInfo.careers}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Các chỉ số Thần số học cốt lõi */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Ngày Sinh</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.dayNumber.formatted}
+                    </div>
+                  </div>
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Linh Hồn</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.nameAnalysis.soulNumber.formatted}
+                    </div>
+                  </div>
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Biểu Đạt</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.nameAnalysis.personalityNumber.formatted}
+                    </div>
+                  </div>
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Sứ Mệnh</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.nameAnalysis.destinyNumber.formatted}
+                    </div>
+                  </div>
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Thái Độ</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.attitudeNumber.formatted}
+                    </div>
+                  </div>
+                  <div className="bg-[#181615] p-3 rounded-xl border border-stone-800 text-center">
+                    <span className="text-[10px] text-stone-400 uppercase">Số Trưởng Thành</span>
+                    <div className="text-xl font-bold text-amber-300 font-mono mt-1">
+                      {report.numerology.maturityNumber.formatted}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: THẦN SỐ HỌC PYTHAGORAS CHI TIẾT */}
+            {activeTab === 'numerology' && <NumerologyChart report={report.numerology} />}
+
+            {/* TAB: ĐỈNH CAO CUỘC ĐỜI (KIM TỰ THÁP PYTHAGORAS) */}
+            {activeTab === 'peaks' && <PyramidPeakChart report={report.numerology} />}
+
+            {/* TAB 3: NỢ NGHIỆP & CẢI THIỆN */}
+            {activeTab === 'karma' && (
+              <div className="space-y-6">
+                <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-stone-800 pb-3">
+                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5 text-amber-400" />
+                      Nhận Diện Nợ Nghiệp (Karmic Debt 13/4, 14/5, 16/7, 19/1)
+                    </h4>
+                    <span className="text-xs text-stone-400 font-mono">
+                      Phát hiện qua các bước rút gọn trung gian
+                    </span>
+                  </div>
+
+                  {report.numerology.allKarmicDebts.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-600/30 text-emerald-300 text-xs flex items-center gap-3">
+                      <Sparkles className="w-5 h-5 text-emerald-400 shrink-0" />
+                      <div>
+                        <span className="font-bold">Không có Nợ nghiệp chính: </span>
+                        Các con số ngày sinh, số chủ đạo, sứ mệnh và linh hồn của bạn không mang các con số nợ nghiệp 13, 14, 16, 19. Năng lượng tiến hóa tương đối nhẹ nhàng và thông suốt.
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {report.numerology.allKarmicDebts.map((debtKey) => {
+                        const debtInfo = (numerologyKnowledge.karmicDebts as any)[debtKey];
+                        if (!debtInfo) return null;
+                        return (
+                          <div
+                            key={debtKey}
+                            className="p-4 rounded-xl bg-rose-950/20 border border-rose-600/40 space-y-2 text-xs"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-sm text-rose-300">{debtInfo.name}</span>
+                              <span className="px-2 py-0.5 rounded bg-rose-900/60 text-rose-200 font-mono">
+                                Nợ Nghiệp {debtKey}
+                              </span>
+                            </div>
+                            <p className="text-stone-300 leading-relaxed">{debtInfo.meaning}</p>
+                            <div className="mt-2 pt-2 border-t border-rose-900/40 text-stone-200">
+                              <span className="text-amber-300 font-semibold">Việc cần làm để chuyển hóa: </span>
+                              {debtInfo.remedies}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Bài học nghiệp quả (Karmic Lessons) */}
+                  <div className="mt-6 pt-4 border-t border-stone-800 space-y-3">
+                    <h5 className="font-serif font-bold text-amber-300 text-sm">
+                      Bài Học Nghiệp Quả (Các con số vắng mặt từ 1 đến 9 trong họ tên)
+                    </h5>
+                    {report.numerology.nameAnalysis.karmicLessons.length === 0 ? (
+                      <p className="text-xs text-stone-300">
+                        Bạn có đầy đủ các chữ số từ 1 đến 9 trong họ tên khai sinh.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        {report.numerology.nameAnalysis.karmicLessons.map((num) => (
+                          <div
+                            key={num}
+                            className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 space-y-1"
+                          >
+                            <div className="font-bold text-amber-300">Bài học số {num}:</div>
+                            <p className="text-stone-300 text-[11px] leading-relaxed">
+                              {num === 1 && 'Học cách độc lập, tự chủ và tin tưởng vào khả năng của chính mình.'}
+                              {num === 2 && 'Học cách lắng nghe, kiên nhẫn, hợp tác và thấu cảm với người khác.'}
+                              {num === 3 && 'Học cách diễn đạt cảm xúc, trau dồi óc hài hước và kỹ năng giao tiếp.'}
+                              {num === 4 && 'Rèn luyện tính kỷ luật, sự kiên nhẫn, ngăn nắp và thực tế trong công việc.'}
+                              {num === 5 && 'Học cách thích nghi với sự thay đổi, tự do trong khuôn khổ chừng mực.'}
+                              {num === 6 && 'Học cách chịu trách nhiệm với gia đình mà không can thiệp hay kiểm soát quá mức.'}
+                              {num === 7 && 'Học cách chủ động mở lòng, tin tưởng và đúc kết triết lý sống từ trải nghiệm.'}
+                              {num === 8 && 'Học cách quản lý tài chính, thời gian và sử dụng quyền lực một cách sáng suốt.'}
+                              {num === 9 && 'Học lòng bao dung, vị tha và tinh thần phụng sự cộng đồng không vị kỷ.'}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: CHỈ SỐ THỜI GIAN DYNAMIC */}
+            {activeTab === 'timeline' && (
+              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+                  <div>
+                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5 text-amber-400" />
+                      Chu Kỳ 9 Năm Thay Đổi & Chỉ Số Thời Gian
+                    </h4>
+                    <span className="text-xs text-stone-400">
+                      Tính toán theo ngày giờ hiện tại tại Việt Nam (Asia/Ho_Chi_Minh)
+                    </span>
+                  </div>
+                  <span className="text-xs text-stone-400 font-mono">
+                    Năm thế giới (WYN): {report.numerology.timeNumbers.worldYearNumber}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                    <span className="text-xs text-stone-400">Năm Cá Nhân (PYN)</span>
+                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
+                      {report.numerology.timeNumbers.personalYearNumber}
+                    </div>
+                  </div>
+                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                    <span className="text-xs text-stone-400">Tháng Cá Nhân</span>
+                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
+                      {report.numerology.timeNumbers.personalMonthNumber}
+                    </div>
+                  </div>
+                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                    <span className="text-xs text-stone-400">Ngày Cá Nhân</span>
+                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
+                      {report.numerology.timeNumbers.personalDayNumber}
+                    </div>
+                  </div>
+                  <div className="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                    <span className="text-xs text-stone-400">Tuần Cá Nhân</span>
+                    <div className="text-3xl font-extrabold text-amber-300 font-mono mt-1">
+                      {report.numerology.timeNumbers.personalWeekNumber}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-stone-900/40 border border-stone-800 text-xs space-y-2">
+                  <div className="font-bold text-amber-300 text-sm">
+                    Ý nghĩa Năm Cá Nhân Số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
+                  </div>
+                  <p className="text-stone-300 leading-relaxed">
+                    {report.numerology.timeNumbers.yearDescription}
+                  </p>
+                </div>
+
+                {/* Các khúc giao thời */}
+                <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-800/40 text-xs space-y-2">
+                  <span className="font-bold text-amber-400">Khúc giao thời giữa các năm cá nhân:</span>
+                  <p className="text-stone-300 leading-relaxed">
+                    Theo TS. David A. Phillips (trang 276-278), các năm cá nhân có đoạn giao thoa từ 2 đến 5 tháng. Sóng năng lượng của năm kế tiếp thường bắt đầu nhen nhóm từ tháng 9 hoặc tháng 10 năm hiện tại và kéo dài đến tháng 2 năm sau. Hãy lưu ý để chủ động điều chỉnh kế hoạch lớn, tránh lao vào dự án mạo hiểm trong những năm củng cố nội lực (như năm số 4 và năm số 7).
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: LÁ SỐ TỬ VI */}
+            {activeTab === 'tuvi' && <TuViChart chart={report.tuvi} />}
+
+            {/* TAB 6: DIỄN GIẢI GEMINI AI */}
+            {activeTab === 'ai' && (
+              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+                  <div>
+                    <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-purple-400" />
+                      Luận Giải Chuyên Sâu Tích Hợp (Google Gemini AI)
+                    </h4>
+                    <p className="text-xs text-stone-400">
+                      Tầng 4 Kiểm soát đầu ra: Giọng ấm áp, tích cực, không định mệnh hóa, bám sát các số đã tính
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleRequestAi}
+                    disabled={isAiLoading}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-700 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {isAiLoading ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Đang phân tích và kiểm soát 4 tầng...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        {aiInterpretation ? 'Tạo Lại Luận Giải Mới' : 'Tạo Luận Giải Chuyên Sâu'}
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {aiError && (
+                  <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-600/40 text-rose-300 text-xs">
+                    <span className="font-bold">Lỗi: </span>
+                    {aiError}
+                  </div>
+                )}
+
+                {aiInterpretation ? (
+                  <div className="prose prose-invert max-w-none text-stone-200 text-xs sm:text-sm leading-relaxed space-y-4 whitespace-pre-line bg-stone-900/60 p-5 rounded-xl border border-stone-800">
+                    {aiInterpretation}
+                  </div>
+                ) : (
+                  <div className="text-center py-12 space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-purple-900/20 border border-purple-600/30 flex items-center justify-center mx-auto text-purple-400">
+                      <Sparkles className="w-6 h-6" />
+                    </div>
+                    <h5 className="font-serif font-bold text-stone-300">
+                      Sẵn Sàng Luận Giải Toàn Diện Với AI
+                    </h5>
+                    <p className="text-xs text-stone-400 max-w-md mx-auto">
+                      Nhấn nút bên trên để Gemini tổng hợp toàn bộ các con số Pythagoras và lá số Tử Vi thành bản báo cáo hành động thực tiễn cho bạn.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 7: KHO NGUỒN TRI THỨC */}
+            {activeTab === 'sources' && (
+              <div className="bg-[#1c1917] p-6 rounded-2xl border border-stone-800 shadow-xl space-y-6">
+                <div className="border-b border-stone-800 pb-3">
+                  <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-amber-400" />
+                    Bảng Tra Cứu Nguồn Tri Thức Minh Bạch
+                  </h4>
+                  <p className="text-xs text-stone-400">
+                    Tầng 3 Kiểm soát tri thức: Mọi nội dung diễn giải đều có nhãn nguồn chính thống, không bịa ý nghĩa hay trích dẫn sai.
+                  </p>
+                </div>
+
+                <div className="space-y-4 text-xs">
+                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
+                    <div className="font-bold text-amber-300 text-sm">
+                      1. Nguồn Gốc Chính: Sách "Thay đổi cuộc sống với Nhân số học"
+                    </div>
+                    <p className="text-stone-300">
+                      Tác giả: Lê Đỗ Quỳnh Hương phát triển từ tác phẩm gốc "The Complete Book of Numerology" của TS. David A. Phillips (1992).
+                      Nhà xuất bản Tổng Hợp TP. Hồ Chí Minh & First News (2020).
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-400 pt-2 border-t border-stone-800 text-[11px]">
+                      <div>· Phần 5 (Trang 22-62): Con số chủ đạo từ 2 đến 11, 22/4</div>
+                      <div>· Phần 6 (Trang 63-72): Biểu đồ ngày sinh 3x3</div>
+                      <div>· Phần 7 (Trang 125-224): 15 Mũi tên chỉ đặc điểm & Điền số ảo</div>
+                      <div>· Phần 8 (Trang 225-253): Con số ngày sinh & Tương quan</div>
+                      <div>· Phần 9 (Trang 254-278): Chu kỳ 9 năm & Năm cá nhân</div>
+                      <div>· Phần 11 (Trang 284-309): 4 Đỉnh cao Kim tự tháp</div>
+                      <div>· Phần 12 (Trang 310-358): Sức mạnh của tên riêng & Biểu đồ tên</div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
+                    <div className="font-bold text-amber-300 text-sm">
+                      2. Thuật toán Lịch Âm Việt Nam (Múi giờ UTC+7)
+                    </div>
+                    <p className="text-stone-300">
+                      Tác giả: TS. Hồ Ngọc Đức (Viện Công nghệ Thông tin Leipzig, Đức).
+                      Thuật toán thiên văn tính toán vị trí Mặt Trăng và Mặt Trời, điểm Sóc và Tiết khí chính xác cho Việt Nam.
+                      Đường dẫn tham khảo:{' '}
+                      <a
+                        href="http://www.informatik.uni-leipzig.de/~duc/amlich/"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-amber-400 underline hover:text-amber-300"
+                      >
+                        http://www.informatik.uni-leipzig.de/~duc/amlich/
+                      </a>
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2">
+                    <div className="font-bold text-amber-300 text-sm">
+                      3. Học Thuyết Tử Vi Đẩu Số Phương Đông
+                    </div>
+                    <p className="text-stone-300">
+                      Căn cứ vào tác phẩm kinh điển "Tử Vi Đẩu Số Toàn Thư" (Trần Đoàn) và các nguyên tắc ngũ hành nạp âm Lục Thập Hoa Giáp, an 14 chính tinh theo ngày âm lịch và ngũ hành Cục.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-stone-900 bg-[#0a0908] py-8 text-center text-xs text-stone-500 space-y-2">
+        <p className="max-w-xl mx-auto px-4">
+          Ứng dụng Than-so-hoc · Tôn trọng tri thức nguyên bản · Thuật toán cố định chuẩn mực
+        </p>
+        <p className="text-[11px] text-stone-600">
+          Tuyên bố miễn trừ: Mọi thông tin cung cấp chỉ nhằm mục đích tham khảo, chiêm nghiệm và hoàn thiện bản thân, không thay thế các tư vấn y khoa, pháp luật hay tài chính chuyên nghiệp.
+        </p>
+      </footer>
+    </div>
+  );
+}

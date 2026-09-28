@@ -1,0 +1,326 @@
+{
+  "source": {
+    "bookTitle": "Thay đổi cuộc sống với Nhân số học",
+    "authors": "Lê Đỗ Quỳnh Hương & David A. Phillips, Ph.D.",
+    "publisher": "NXB Tổng Hợp TP.HCM & First News, 2020"
+  },
+  "lifePathNumbers": {
+    "2": {
+      "name": "Số chủ đạo 2",
+      "pages": "25-28",
+      "traits": "Người nhạy cảm, trực giác tốt, khiêm tốn, tận tụy, có tinh thần hỗ trợ và hòa giải. Ít bị cái tôi chi phối.",
+      "mission": "Làm việc hỗ trợ đắc lực dưới trướng người lãnh đạo năng động, phát huy lòng trung thành và trực giác.",
+      "remedies": "Tập kiểm soát cảm xúc, phát triển năng lực não bộ và khả năng suy luận, tránh để sự nhạy cảm biến thành tự ti.",
+      "careers": "Trợ lý cá nhân, ngoại giao, hoạt động xã hội, giáo dục, nghệ thuật theo nhóm (hát bè, hòa tấu, múa nhóm)."
+    },
+    "3": {
+      "name": "Số chủ đạo 3",
+      "pages": "28-30",
+      "traits": "Đầu óc nhanh nhạy, tư duy phân tích và đánh giá tốt, có óc hài hước, linh hoạt, nổi bật trong tương tác xã hội.",
+      "mission": "Phát triển tư duy, lên kế hoạch, phân tích và hướng dẫn người khác thông qua lý trí sáng suốt.",
+      "remedies": "Hạn chế chỉ trích gay gắt người kém nhanh nhạy, học cách cảm nhận cảm xúc của người khác, kiên nhẫn hơn với người thân.",
+      "careers": "Khoa học, kế toán, quản trị kinh doanh, lập trình, phân tích hệ thống, viết lách, diễn xuất, phê bình nghệ thuật."
+    },
+    "4": {
+      "name": "Số chủ đạo 4",
+      "pages": "30-34",
+      "traits": "Thực tế, nguyên tắc, đáng tin cậy, tỉ mỉ, có óc tổ chức, thích bắt tay vào việc thực hành hơn lý thuyết suông.",
+      "mission": "Xây dựng các nền tảng thực tế, tổ chức công việc bài bản, tạo dựng sự an toàn về đời sống vật chất.",
+      "remedies": "Cân bằng giữa công việc và thư giãn thiền định, tránh bị cuốn quá mức vào chủ nghĩa vật chất và tiền bạc.",
+      "careers": "Kỹ thuật, xây dựng, kinh doanh buôn bán, bác sĩ, quản lý doanh nghiệp, chuyên viên vật lý trị liệu, làm vườn."
+    },
+    "5": {
+      "name": "Số chủ đạo 5",
+      "pages": "34-37",
+      "traits": "Yêu tự do, giàu cảm xúc, có óc nghệ thuật, máu phiêu lưu, trực giác nhạy bén, sống động khi không bị trói buộc.",
+      "mission": "Khám phá các chiều sâu cảm xúc thông qua tự do biểu đạt (nghệ thuật, viết lách, diễn xuất, du lịch).",
+      "remedies": "Rèn luyện tính kiên nhẫn, tinh thần hợp tác, chú ý đến chi tiết, tiếp xúc với thiên nhiên để bình ổn tâm trạng thất thường.",
+      "careers": "Diễn viên, nghệ sĩ, du lịch, nhà văn, họa sĩ, thiết kế, bán hàng lưu động, nhà phát minh, công tác xã hội."
+    },
+    "6": {
+      "name": "Số chủ đạo 6",
+      "pages": "37-41",
+      "traits": "Sáng tạo xuất chúng, yêu thương gia đình, giàu lòng trắc ẩn, ghét sự bất công, nhưng hay lo lắng thái quá.",
+      "mission": "Kiến tạo vẻ đẹp và sự bình yên, chăm sóc và nâng cao chất lượng cuộc sống cho gia đình và cộng đồng.",
+      "remedies": "Kiểm soát nỗi sợ và thói quen bảo bọc sở hữu con cái quá mức, học cách kiên quyết, buông bỏ lo âu vô cớ.",
+      "careers": "Thiết kế, hội họa, chữa lành, hoạt động nhân đạo, giáo dục, chăm sóc sức khỏe, nghệ thuật biểu diễn."
+    },
+    "7": {
+      "name": "Số chủ đạo 7",
+      "pages": "41-45",
+      "traits": "Khát khao học qua trải nghiệm thực tế, có năng lực tự tin bẩm sinh, triết lý sâu sắc, 'tiền hung hậu kiết'.",
+      "mission": "Lĩnh hội các bài học lớn thông qua trải nghiệm hy sinh (sức khỏe, tiền tài hoặc tình cảm) để sau đó truyền đạt lại cho đời.",
+      "remedies": "Sống có kỷ luật, lắng nghe lời khuyên khôn ngoan từ người khác, chủ động hy sinh phụng sự để giảm các bài học mất mát bị động.",
+      "careers": "Ngành luật, giảng dạy, nghiên cứu triết học, khoa học, y khoa (phẫu thuật), nghề sử dụng công cụ sắc bén."
+    },
+    "8": {
+      "name": "Số chủ đạo 8",
+      "pages": "45-48",
+      "traits": "Độc lập, tự tin, cá tính mạnh mẽ, có năng lực quản lý điều hành xuất sắc, lòng trắc ẩn với người yếu thế.",
+      "mission": "Thể hiện lòng biết ơn và học cách bày tỏ cảm xúc ấm áp thay vì giữ vẻ ngoài lạnh nhạt, xây dựng sự độc lập bền vững.",
+      "remedies": "Tập mở lòng biểu đạt tình cảm với người thân, tránh nhầm lẫn giữa độc lập cá nhân với việc kiểm soát người khác.",
+      "careers": "Lãnh đạo doanh nghiệp lớn, tài chính, ngân hàng, chứng khoán, du lịch, phi công, hoạt động nhân đạo."
+    },
+    "9": {
+      "name": "Số chủ đạo 9",
+      "pages": "48-51",
+      "traits": "Đầy hoài bão, tinh thần trách nhiệm cao, lý tưởng nhân văn sâu sắc, thật thà trung thực, coi trọng con người.",
+      "mission": "Phụng sự nâng cao đời sống cộng đồng, biến các lý tưởng nhân văn cao đẹp thành hành động cụ thể ở đời thực.",
+      "remedies": "Học cách quản lý tài chính cá nhân, bớt phán xét người có lý tưởng khác mình, tập cười vui dí dỏm để cân bằng tâm trí.",
+      "careers": "Tổ chức an sinh xã hội, giáo dục, viện nghiên cứu, tôn giáo, nghệ thuật chính kịch, tư vấn và trị liệu."
+    },
+    "10": {
+      "name": "Số chủ đạo 10",
+      "pages": "51-55",
+      "traits": "Linh hoạt, thích nghi cực tốt, vui vẻ, lịch thiệp, phong thái hòa nhã, có sự can đảm tiên phong trong lĩnh vực mới.",
+      "mission": "Đưa sự uyển chuyển và tinh thần lạc quan vào cuộc sống, giúp người khác thích ứng trước những biến động lớn.",
+      "remedies": "Kiểm soát cái tôi, tránh lối sống hời hợt nông cạn chạy theo niềm vui nhất thời, rèn luyện tính kỷ luật và chiều sâu nội tâm.",
+      "careers": "Thể thao, giải trí, thiết kế nội thất, bán hàng chuyên nghiệp, ngoại giao, chính trị, điều hành doanh nghiệp."
+    },
+    "11": {
+      "name": "Số chủ đạo 11",
+      "pages": "55-58",
+      "traits": "Trường năng lượng tâm linh mạnh mẽ, trực giác cao độ, nhạy cảm, trung thực, công tâm, yêu thích giá trị văn hóa tinh tế.",
+      "mission": "Nâng cao nhận thức và dẫn dắt tinh thần cho cộng đồng tiến vào kỷ nguyên nhận thức mới của thế kỷ 21.",
+      "remedies": "Cân bằng giữa lý tưởng tinh thần và đời sống vật chất thực tế, tránh để bị quyến rũ bởi cám dỗ vật chất làm lạc hướng.",
+      "careers": "Nhà giáo dục, hoạt động xã hội, thủ lĩnh tinh thần, huấn luyện phát triển bản thân, nghệ thuật chuyên nghiệp."
+    },
+    "22/4": {
+      "name": "Số chủ đạo 22/4 (Master Number)",
+      "pages": "58-62",
+      "traits": "Con số vua (Master number) với tiềm năng vô hạn; hội tụ trực giác tâm linh của 11 và óc thực tiễn của số 4.",
+      "mission": "Kiến thiết và lãnh đạo các công trình, tổ chức tầm cỡ nhằm phục vụ và nâng cao phúc lợi chung của nhân loại.",
+      "remedies": "Cân bằng giữa làm việc và nghỉ ngơi giải trí qua nghệ thuật (âm nhạc, hội họa), kiểm soát cảm xúc, tránh lối sống ám ảnh tiền tài.",
+      "careers": "Lãnh đạo tổ chức quốc tế, doanh nghiệp lớn, chuyên gia tối ưu hiệu suất, công nghệ thông tin, văn hóa nghệ thuật."
+    }
+  },
+  "birthChartNumbers": {
+    "1": {
+      "1": "Khó diễn đạt nội tâm qua lời nói, có xu hướng tự vệ hoặc nói trái lòng khi bị công kích (trang 74). Cần tập viết nhật ký cảm xúc trước gương.",
+      "11": "Mức độ lý tưởng và cân bằng nhất trong biểu đạt bản ngã (trang 75). Nhìn nhận đa chiều, khách quan, sống an vui.",
+      "111": "Có hai xu hướng: nói rất nhiều, hoạt bát; hoặc nếu thiếu trục 2-5-8 thì hướng nội, bẽn lẽn. Tâm trạng lúc vui lúc buồn (trang 79).",
+      "1111": "Cái tôi quá mạnh nhưng khó bộc lộ, dễ tự làm mình khổ tâm và gây hiểu lầm (trang 81). Cần học cách kiểm soát cảm xúc và thả lỏng.",
+      "11111+": "Cái tôi bị đè nén nặng, cô đơn, ám ảnh ngoại hình. Cần cho tham gia các hoạt động nghệ thuật như vẽ tranh, làm gốm (trang 82)."
+    },
+    "2": {
+      "2": "Trực giác cơ bản, dễ nhạy cảm và dễ tổn thương nếu môi trường cạnh tranh khốc liệt (trang 85). Cần dành thời gian thư giãn ngoài thiên nhiên.",
+      "22": "Trực giác và độ nhạy cảm lý tưởng, trí thông minh trên mức trung bình, nhận biết lòng người nhanh và chuẩn xác (trang 86).",
+      "222": "Quá nhạy cảm, dễ bị lún sâu vào cảm xúc của người khác, thu mình vào thế giới riêng (trang 87). Cần rèn luyện sự tự tin và định hướng theo số chủ đạo.",
+      "2222+": "Cực kỳ nhạy cảm, dễ suy diễn sai lầm, nóng giận, hoài nghi (trang 88). Cần thiền định, kiểm soát cảm xúc và tiếp nhận lời khuyên khôn ngoan."
+    },
+    "3": {
+      "3": "Mỏ neo của trí nhớ, sáng dạ, học tập tốt, nhanh nhẹn và tự tin (trang 90).",
+      "33": "Giàu trí tưởng tượng, năng khiếu văn chương nghệ thuật, nhưng cần kỷ luật để tránh xa rời thực tế hoặc phản xã hội (trang 91).",
+      "333+": "Tâm trí chạy quá xa vào thế giới tưởng tượng, mất liên kết với thực tại, dễ cô đơn và hoang tưởng (trang 92). Cần tập trung vào công việc dùng đôi tay và quan sát đời thực."
+    },
+    "4": {
+      "4": "Chủ động, thực tế, làm việc hăng hái, tỉ mỉ, có óc tổ chức và kỹ thuật tốt (trang 96).",
+      "44": "Dễ bị nhìn nhận mọi việc qua lăng kính vật chất, tiền bạc (trang 98). Cần cân bằng thân - tâm - trí và kết bạn với người trân trọng giá trị tinh thần.",
+      "444+": "Bị cột chặt vào giá trị vật chất đến kiệt quệ, chú ý các vấn đề khớp gối, cổ chân và bàn chân (trang 99)."
+    },
+    "5": {
+      "5": "Tâm điểm của biểu đồ (nhân của đóa hoa), kết nối mọi số, giữ chiều sâu cảm xúc và tự do biểu đạt cân bằng (trang 101). Tránh để các góc bị cô lập.",
+      "55": "Quyết tâm mãnh liệt, ánh mắt kiên định nhưng dễ tạo vẻ làm oai, dễ gặp vấn đề dạ dày tiêu hóa do căng thẳng cảm xúc (trang 102).",
+      "555+": "Cảm xúc mãnh liệt gây căng thẳng thần kinh dữ dội, cần sự rèn luyện tự kỷ luật từ thuở nhỏ (trang 103)."
+    },
+    "6": {
+      "6": "Sáng tạo tốt, gắn bó sâu sắc với gia đình và mái ấm thân yêu (trang 105).",
+      "66": "Dễ bị lo lắng bồn chồn thái quá về gia đình, chuyện bé xé ra to (trang 106). Cần mở rộng sáng tạo ra ngoài phạm vi gia đình.",
+      "666+": "Căng thẳng thần kinh cao, kiểm soát và bảo bọc người thân quá mức khiến họ ngột ngạt (trang 107). Cần thư giãn và nghỉ ngơi hợp lý."
+    },
+    "7": {
+      "7": "Học hỏi thông qua những mất mát, trải nghiệm thực tế ở một trong ba mặt: sức khỏe, tiền tài hoặc tình cảm (trang 110).",
+      "77": "Mức độ thử thách nhân đôi ở hai trong ba khía cạnh, khơi dậy năng lực triết học và chữa lành (trang 111).",
+      "777+": "Gánh chịu thử thách ở cả ba khía cạnh để rèn luyện ý chí phi thường và lòng trắc ẩn sâu sắc (trang 112)."
+    },
+    "8": {
+      "8": "Tỉ mỉ, làm việc có hệ thống, ngăn nắp, có trí tuệ thực tiễn và tính độc lập (trang 116).",
+      "88": "Quan sát chi tiết xuất sắc, khát khao tìm kiếm chân lý, thích du lịch đó đây; cần tránh tự tin thái quá dẫn đến độc đoán (trang 117).",
+      "888+": "Cảm giác bồn chồn khó chịu nếu sống tiêu cực, hoặc tỏa sáng trí tuệ nếu sống lạc quan; trẻ em dễ bị tăng động nếu không được vận động ngoài trời (trang 118)."
+    },
+    "9": {
+      "9": "Bộ ba giá trị: hoài bão, trách nhiệm và lý tưởng (trang 119).",
+      "99": "Lý tưởng hóa quá cao, nhiệt tình nhưng đôi khi phi thực tế, dễ phê bình người khác (trang 120).",
+      "999+": "Tham vọng và lý tưởng vượt mức kiểm soát, dễ phóng đại mọi chuyện và nổi giận khi kết quả không như ý (trang 121). Cần học cách nhìn nhận sự việc khách quan."
+    }
+  },
+  "isolatedNumbers": {
+    "1": {
+      "name": "Số 1 bị cô lập",
+      "pages": "83-84",
+      "description": "Số 1 thiếu các số liền kề 2, 4, 5 nên tạo thành 'ốc đảo cô đơn'. Người này cảm thấy cô độc, khó diễn đạt lời nói, dễ bị người khác hiểu lầm.",
+      "action": "Tập luyện điền số 5 ảo bằng cách diễn đạt cảm xúc, chia sẻ với người thân, tập yoga luân xa vùng cổ họng; hoặc chọn tên có N, E, W."
+    },
+    "3": {
+      "name": "Số 3 bị cô lập",
+      "pages": "93-95",
+      "description": "Số 3 thiếu 2, 5, 6 xung quanh nên trí tuệ bị tản mác, không nối được với đời thực, dễ sa vào suy nghĩ mơ mộng hoang tưởng.",
+      "action": "Điền số 5 ảo (giao tiếp, kết nối) và số 2 ảo (thiền định, trực giác) hoặc số 6 ảo (vẽ tranh, làm đồ thủ công)."
+    },
+    "7": {
+      "name": "Số 7 bị cô lập",
+      "pages": "114-115",
+      "description": "Số 7 thiếu 4, 5, 8 xung quanh. Các bài học tổn thất lặp đi lặp lại cho đến khi người này ngừng oán than và nhận ra bài học cuộc đời.",
+      "action": "Chủ động hy sinh phụng sự thiện nguyện, giúp đỡ người khó khăn thay vì để vũ trụ buộc phải hy sinh bị động."
+    },
+    "9": {
+      "name": "Số 9 bị cô lập",
+      "pages": "122-123",
+      "description": "Số 9 thiếu 5, 6, 8 xung quanh. Ước vọng, hoài bão cao nhưng xa rời thực tế, khó biến thành hành động cụ thể.",
+      "action": "Điền số 5 ảo để tạo trục chéo 1-5-9, chia nhỏ mục tiêu thành các bước hành động thực tiễn và cam kết hoàn thành."
+    }
+  },
+  "arrows": {
+    "1-5-9": {
+      "present": {
+        "name": "Mũi tên Quyết tâm (1-5-9)",
+        "pages": "127-133",
+        "description": "Kiên trì theo đuổi mục tiêu đến cùng, vượt mọi trở ngại. Cần chú ý tránh sự cố chấp cứng đầu không cần thiết."
+      },
+      "absent": {
+        "name": "Mũi tên Trì hoãn (Trống 1-5-9)",
+        "pages": "133-144",
+        "description": "Thiếu quyết tâm, hay lần lữa trì hoãn công việc, chia cắt trực giác và thực tế.",
+        "action": "Điền số 5 ảo (tập bày tỏ cảm xúc, rèn luân xa cổ họng) và số 9 ảo (vạch mục tiêu nhỏ hằng ngày và kiên trì làm dứt điểm)."
+      }
+    },
+    "3-5-7": {
+      "present": {
+        "name": "Mũi tên Tâm linh (3-5-7)",
+        "pages": "144-151",
+        "description": "Độ nhạy bén tâm linh vượt trội, kết nối 3 đỉnh cao của trí tuệ - tinh thần - thể chất. Có xu hướng học qua tự trải nghiệm."
+      },
+      "absent": {
+        "name": "Mũi tên Hoài nghi (Trống 3-5-7)",
+        "pages": "152-161",
+        "description": "Hay đa nghi, luôn đặt câu hỏi 'Tại sao?', dễ bất an, nhức đầu và phản ứng tiêu cực khi thất vọng.",
+        "action": "Điền số 3 ảo (chủ động học tập một kỹ năng mới) và số 5 ảo (nuôi dưỡng tình yêu thương, kết nối với thiên nhiên)."
+      }
+    },
+    "3-6-9": {
+      "present": {
+        "name": "Mũi tên Trí tuệ (3-6-9)",
+        "pages": "162-171",
+        "description": "Trí nhớ vượt trội, thông minh, sáng dạ, tư duy phân tích sắc bén, học lực giỏi. Cần tránh thái độ trịch thượng và cho não bộ nghỉ ngơi."
+      },
+      "absent": {
+        "name": "Mũi tên Trí nhớ ngắn hạn (Trống 3-6-9)",
+        "pages": "171-177",
+        "description": "Trí nhớ giảm dần nếu lười tư duy, cần nhiều nỗ lực duy trì sự năng động của não bộ suốt cuộc đời.",
+        "action": "Điền số 3 ảo (đọc sách, duy trì học tập cả đời), số 6 ảo (sáng tạo nghệ thuật, gắn bó gia đình) và số 9 ảo (lên kế hoạch thực thi rõ ràng)."
+      }
+    },
+    "2-5-8": {
+      "present": {
+        "name": "Mũi tên Cân bằng cảm xúc (2-5-8)",
+        "pages": "177-183",
+        "description": "Cân bằng tự nhiên trong cảm xúc và nhận thức sâu sắc về giá trị tinh thần, tâm linh. Phù hợp nghệ thuật, tư vấn, chữa lành."
+      },
+      "absent": {
+        "name": "Mũi tên Nhạy cảm (Trống 2-5-8)",
+        "pages": "183-189",
+        "description": "Rất dễ tổn thương cảm xúc, bẽn lẽn, nhút nhát hoặc tự tạo vỏ bọc hung hăng bất cần để tự vệ.",
+        "action": "Điền số 5 ảo (chủ động biểu đạt suy nghĩ, tự tin nói trước đám đông, tập yoga/thể thao ngoài trời) hoặc chọn tên có N, E, W."
+      }
+    },
+    "1-4-7": {
+      "present": {
+        "name": "Mũi tên Thực tế (1-4-7)",
+        "pages": "189-194",
+        "description": "Tháo vát, khéo tay, thuộc nhóm 'thấy mới tin', thích hành động thực tiễn. Cần tránh quá thực dụng hay chấp chặt vào vật chất."
+      },
+      "absent": {
+        "name": "Mũi tên Thiếu trật tự (Trống 1-4-7)",
+        "pages": "194-200",
+        "description": "Sống thiếu ngăn nắp, nặng về lý thuyết suông mà không đưa được ý tưởng ra đời thực.",
+        "action": "Dạy tính thực tế từ nhỏ, tập làm việc nhà gọn gàng, hoàn thành từng việc một trước khi chuyển sang việc khác."
+      }
+    },
+    "4-5-6": {
+      "present": {
+        "name": "Mũi tên Ý chí (4-5-6)",
+        "pages": "204-209",
+        "description": "Cực kỳ can trường, kiên định, đại diện cho cột sống và nguồn sinh lực mạnh mẽ của con người. Cần lắng nghe người khác."
+      },
+      "absent": {
+        "name": "Mũi tên Uất giận (Trống 4-5-6)",
+        "pages": "209-214",
+        "description": "Biểu đồ bị chia đôi, dễ uất giận vì kỳ vọng người khác quá nhiều mà không được đáp lại, tâm trạng thất thường.",
+        "action": "Học bài học 'Tận nhân lực, tri thiên mệnh' - chấp nhận sự khác biệt của mỗi người, nuôi dưỡng lòng biết ơn chân thành."
+      }
+    },
+    "7-8-9": {
+      "present": {
+        "name": "Mũi tên Hoạt động (7-8-9)",
+        "pages": "214-219",
+        "description": "Năng động quá mức, đam mê xê dịch, ghét tiếng ồn. Cần hòa mình vào thiên nhiên để tránh bệnh tiêu hóa và căng thẳng tim mạch."
+      },
+      "absent": {
+        "name": "Mũi tên Thụ động (Trống 7-8-9)",
+        "pages": "219-224",
+        "description": "Thường gặp ở thế hệ sau 2000, có vẻ lừ đừ, thụ động, cần tác động từ bên ngoài để đánh thức tiềm năng to lớn.",
+        "action": "Thường xuyên tham gia các hoạt động thể thao ngoài trời (chạy bộ, bơi lội, leo núi), thiết lập kế hoạch có kỷ luật."
+      }
+    },
+    "1-2-3": {
+      "present": {
+        "name": "Mũi tên Kế hoạch (1-2-3)",
+        "pages": "200-204",
+        "description": "Giỏi tổ chức, lên kế hoạch bài bản và có trật tự rõ ràng. Cần tránh thói quen phó mặc việc thực hiện chi tiết cho người khác."
+      },
+      "absent": null
+    }
+  },
+  "pyramids": {
+    "ageFormula": "Tuổi đỉnh 1 = 36 - [Con số chủ đạo]; các đỉnh tiếp theo cộng thêm 9 năm (trang 285-286).",
+    "peakMeanings": {
+      "1": "Đỉnh cao mang số 1 (chỉ có ở đỉnh 1 và 2): Giai đoạn nỗ lực cá nhân mạnh mẽ, tách rời khỏi các mối quan hệ không còn phù hợp để tự lập (trang 296).",
+      "2": "Đỉnh cao mang số 2: Hé mở các giá trị tinh thần, trực giác phát triển, làm việc chăm chỉ và phát triển nội tâm (trang 297).",
+      "3": "Đỉnh cao mang số 3: Thời điểm mở mang trí tuệ, học hỏi chuyên sâu, đi xa mở rộng tầm mắt (trang 298).",
+      "4": "Đỉnh cao mang số 4: Gia tăng sức mạnh vật chất, những nỗ lực lao động thực tế được đền đáp xứng đáng (trang 298).",
+      "5": "Đỉnh cao mang số 5: Tự do cá nhân, phát triển tâm linh và kiểm soát cảm xúc tốt hơn (trang 299).",
+      "6": "Đỉnh cao mang số 6: Đỉnh cao của sức sáng tạo và tình yêu gia đình, phát triển doanh nghiệp hoặc mái ấm (trang 299).",
+      "7": "Đỉnh cao mang số 7: Trải nghiệm thực tế sâu sắc để lĩnh hội triết lý sống và chia sẻ, giảng dạy cho cộng đồng (trang 300).",
+      "8": "Đỉnh cao mang số 8: Sức bật mạnh mẽ của sự độc lập; số chẵn thành công về tài chính, số lẻ thành công về nhân văn nghệ thuật (trang 301).",
+      "9": "Đỉnh cao mang số 9: Hoạt động nhân văn phục vụ nhân loại, vận dụng trí não để tạo bước ngoặt lớn cho đời sống (trang 301).",
+      "10": "Đỉnh cao mang số 10 (chỉ có ở đỉnh 3 và 4): Nguồn năng lượng đặc biệt để hướng dẫn, giúp đỡ người khác thay đổi cuộc đời (trang 302).",
+      "11": "Đỉnh cao mang số 11 (chỉ có ở đỉnh 3 và 4): Gánh vác sứ mệnh tâm linh cao cả, phát huy tình thương bác ái và thiền định (trang 303)."
+    }
+  },
+  "personalYear": {
+    "formula": "PYN = [Năm thế giới WYN] + [Tháng sinh] + [Ngày sinh] (trang 263).",
+    "years": {
+      "1": "Năm của sự điều chỉnh quyết liệt: Bắt đầu chu kỳ 9 năm mới, tự tin bứt phá, thay đổi thói quen cũ và xây dựng lối sống mới (trang 267).",
+      "2": "Năm của phát triển tâm linh và chia sẻ: Lắng dịu cảm xúc, phát triển trực giác, thiền định và học cách hợp tác hòa ái (trang 268).",
+      "3": "Năm của mở mang tâm trí: Trí não nhạy bén, học hỏi kiến thức mới, du ngoạn khám phá tri thức (trang 269).",
+      "4": "Năm của sự củng cố nội lực (Năm trũng): Tái tạo năng lượng, ổn định thể chất và vật chất, tránh thay đổi lớn mang tính mạo hiểm (trang 271).",
+      "5": "Năm của sự tự do: Kết nối trực giác và cảm xúc, tự do biểu đạt nghệ thuật, mở rộng mối quan hệ (trang 272).",
+      "6": "Năm của sáng tạo (Đỉnh cao mini): Thành quả sáng tạo nở rộ, chăm sóc gia đình, giải tỏa vướng mắc tình cảm (trang 273).",
+      "7": "Năm của tập trung vượt chướng ngại (Năm trũng): Học từ trải nghiệm thực tế, củng cố nội lực, cắt tỉa cành khô để chuẩn bị cho chu kỳ mới (trang 274).",
+      "8": "Năm của độc lập và trí tuệ: Trỗi dậy mạnh mẽ, nâng cao vị thế tài chính và độc lập tinh thần (trang 275).",
+      "9": "Năm đỉnh điểm thay đổi: Khép lại chu kỳ cũ, hoàn tất các món nợ cũ, chuyển đổi công việc hoặc nơi ở, chuẩn bị cho chu kỳ mới (trang 266)."
+    }
+  },
+  "karmicDebts": {
+    "13/4": {
+      "name": "Nợ nghiệp 13/4 (Nợ lười biếng hoặc trốn tránh trách nhiệm)",
+      "meaning": "Trong tiền kiếp hoặc quá khứ từng đùn đẩy trách nhiệm hoặc ỷ lại. Hiện tại phải làm việc chăm chỉ gấp đôi, gặp nhiều trở ngại để học tính kỷ luật và kiên trì.",
+      "remedies": "Tuyệt đối không đi đường tắt, làm việc cẩn thận từ những chi tiết nhỏ nhất, rèn tính trật tự và trách nhiệm với tập thể."
+    },
+    "14/5": {
+      "name": "Nợ nghiệp 14/5 (Nợ lạm dụng tự do)",
+      "meaning": "Từng lạm dụng tự do cá nhân gây ảnh hưởng đến người khác hoặc sa đà vào các thú vui vô bổ. Hiện tại cuộc sống thường gặp biến động bất ngờ, thử thách tính tự chủ.",
+      "remedies": "Tự đặt ra giới hạn đạo đức cho bản thân, học cách điều độ trong mọi thói quen, không chạy trốn trách nhiệm khi gặp khó khăn."
+    },
+    "16/7": {
+      "name": "Nợ nghiệp 16/7 (Nợ cái tôi và mối quan hệ)",
+      "meaning": "Từng để cái tôi hoặc sự kiêu ngạo làm tổn thương người khác trong tình cảm. Hiện tại dễ trải qua sự sụp đổ bất ngờ trong lòng tin hoặc tình yêu để thanh lọc tâm hồn.",
+      "remedies": "Học cách khiêm nhường, buông bỏ cái tôi độc tôn, mở lòng đón nhận tình yêu thương chân thành không điều kiện và hướng về tâm linh."
+    },
+    "19/1": {
+      "name": "Nợ nghiệp 19/1 (Nợ lạm quyền và ích kỷ)",
+      "meaning": "Từng sử dụng quyền lực áp chế người khác hoặc chỉ biết đến lợi ích bản thân. Hiện tại thường phải tự lực cánh sinh một mình, ít người giúp đỡ để thấu hiểu sự độc lập chân chính.",
+      "remedies": "Sẵn sàng đón nhận sự hỗ trợ từ người khác, lắng nghe ý kiến cộng đồng, không bảo thủ độc đoán, biết chia sẻ quyền lợi."
+    }
+  }
+}

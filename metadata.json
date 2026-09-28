@@ -1,0 +1,6 @@
+{
+  "name": "Than-so-hoc",
+  "description": "Ứng dụng Thần số học Pythagoras và Lá số Tử Vi Phương Đông",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
