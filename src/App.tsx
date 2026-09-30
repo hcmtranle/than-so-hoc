@@ -5,8 +5,11 @@ import { TuViChart } from './components/TuViChart';
 import { NumerologyChart } from './components/NumerologyChart';
 import { PyramidPeakChart } from './components/PyramidPeakChart';
 import { SummarySynthesis } from './components/SummarySynthesis';
-import { PrintableReport } from './components/PrintableReport';
 import { ProgressBar } from './components/ProgressBar';
+import { CompatibilityMatch } from './components/CompatibilityMatch';
+import { NameEnhancer } from './components/NameEnhancer';
+import { TermTooltip } from './components/TermTooltip';
+import { ShareModal } from './components/ShareModal';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
   Sparkles,
@@ -16,7 +19,6 @@ import {
   User,
   ShieldCheck,
   AlertTriangle,
-  Printer,
   BookOpen,
   Send,
   Loader2,
@@ -25,6 +27,10 @@ import {
   Layers,
   Sun,
   Moon,
+  Users,
+  Share2,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 export default function App() {
@@ -40,30 +46,30 @@ export default function App() {
     localStorage.setItem('than_so_hoc_theme', nextTheme);
   };
 
-  // Trạng thái Form nhập liệu
-  const [fullName, setFullName] = useState('Nguyễn Văn An');
+  // Trạng thái Form nhập liệu: Ưu tiên ví dụ Trần Thị Thu Hương (nữ), sinh ngày 02/11/1989 tại TP.HCM
+  const [fullName, setFullName] = useState('Trần Thị Thu Hương');
   const [aliasName, setAliasName] = useState('');
-  const [birthDay, setBirthDay] = useState<number>(10);
-  const [birthMonth, setBirthMonth] = useState<number>(3);
-  const [birthYear, setBirthYear] = useState<number>(1985);
+  const [birthDay, setBirthDay] = useState<number>(2);
+  const [birthMonth, setBirthMonth] = useState<number>(11);
+  const [birthYear, setBirthYear] = useState<number>(1989);
   const [birthHour, setBirthHour] = useState<number>(8);
   const [unknownHour, setUnknownHour] = useState<boolean>(false);
-  const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nam');
-  const [birthPlace, setBirthPlace] = useState('Hà Nội');
+  const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nữ');
+  const [birthPlace, setBirthPlace] = useState('Thành phố Hồ Chí Minh');
   const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
 
   // Trạng thái kết quả tính toán
   const [activeTab, setActiveTab] = useState<
-    'summary' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources'
+    'summary' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources' | 'compatibility' | 'enhancer'
   >('summary');
 
   const [report, setReport] = useState<{
     numerology: FullNumerologyReport;
     tuvi: TuViChartReport;
   } | null>(() => {
-    // Khởi tạo mặc định với dữ liệu ví dụ sinh 10/03/1985 (Số chủ đạo 9)
-    const numReport = generateFullNumerology('Nguyễn Văn An', 10, 3, 1985, '');
-    const tvReport = calculateTuViChart('Nguyễn Văn An', 10, 3, 1985, 8, 'Nam');
+    // Khởi tạo mặc định với dữ liệu ví dụ Trần Thị Thu Hương (02/11/1989, Nữ)
+    const numReport = generateFullNumerology('Trần Thị Thu Hương', 2, 11, 1989, '');
+    const tvReport = calculateTuViChart('Trần Thị Thu Hương', 2, 11, 1989, 8, 'Nữ');
     return { numerology: numReport, tuvi: tvReport };
   });
 
@@ -75,6 +81,9 @@ export default function App() {
 
   // Form validation errors
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Trạng thái modal chia sẻ
+  const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
   // Xử lý kiểm tra ngày tồn tại thật
   const validateInputs = (): boolean => {
@@ -165,8 +174,68 @@ export default function App() {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  // Trạng thái thông báo chia sẻ
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+
+  // Tự động nạp thông tin nếu người dùng mở từ liên kết chia sẻ (URL search params)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlName = params.get('name');
+      const urlD = params.get('d');
+      const urlM = params.get('m');
+      const urlY = params.get('y');
+      const urlG = params.get('g');
+      const urlAlias = params.get('alias');
+      if (urlName && urlD && urlM && urlY) {
+        const decodedName = decodeURIComponent(urlName);
+        const day = Number(urlD);
+        const month = Number(urlM);
+        const year = Number(urlY);
+        const genderVal = urlG === 'Nữ' ? 'Nữ' : 'Nam';
+        const aliasVal = urlAlias ? decodeURIComponent(urlAlias) : '';
+
+        setFullName(decodedName);
+        setAliasName(aliasVal);
+        setBirthDay(day);
+        setBirthMonth(month);
+        setBirthYear(year);
+        setGender(genderVal);
+
+        const numReport = generateFullNumerology(decodedName, day, month, year, aliasVal);
+        const tvReport = calculateTuViChart(decodedName, day, month, year, 8, genderVal);
+        setReport({ numerology: numReport, tuvi: tvReport });
+      }
+    } catch (e) {
+      console.error('Lỗi khi đọc liên kết chia sẻ:', e);
+    }
+  }, []);
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setShareFeedback('Đã sao chép tóm tắt & liên kết báo cáo vào bộ nhớ tạm!');
+      setTimeout(() => setShareFeedback(null), 3500);
+    } catch (e) {
+      setShareFeedback('Không thể tự động sao chép. Vui lòng thử lại.');
+      setTimeout(() => setShareFeedback(null), 3000);
+    }
+  };
+
+  // Mở modal chia sẻ và tạo báo cáo PDF chuyên nghiệp
+  const handleShare = () => {
+    setIsShareOpen(true);
   };
 
   return (
@@ -266,18 +335,15 @@ export default function App() {
             </button>
 
             {/* Nút In Báo Cáo */}
+            {/* Nút Chia Sẻ Báo Cáo */}
             <button
-              onClick={handlePrint}
+              onClick={handleShare}
               type="button"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                theme === 'dark'
-                  ? 'text-stone-300 hover:text-amber-200 bg-stone-900 border-stone-700 hover:border-amber-600/50'
-                  : 'text-stone-700 hover:text-amber-950 bg-white border-stone-300 hover:border-amber-500'
-              }`}
-              title="In hoặc xuất báo cáo ra file PDF"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 border-amber-500 shadow-sm"
+              title="Chia sẻ hồ sơ Thần số học & Tử Vi qua Web Share API hoặc liên kết"
             >
-              <Printer className="w-3.5 h-3.5 text-amber-500" />
-              <span>In Báo Cáo</span>
+              <Share2 className="w-3.5 h-3.5 text-stone-950" />
+              <span>Chia Sẻ Hồ Sơ</span>
             </button>
           </div>
         </div>
@@ -739,6 +805,34 @@ export default function App() {
                 <BookOpen className="w-3.5 h-3.5" />
                 Nguồn Tri Thức
               </button>
+
+              <button
+                onClick={() => setActiveTab('compatibility')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'compatibility'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                Hợp Tuổi / Cặp Đôi
+              </button>
+
+              <button
+                onClick={() => setActiveTab('enhancer')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'enhancer'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                Cải Thiện Tên Gọi
+              </button>
             </div>
 
             {/* TAB 0: TỔNG HỢP ĐÔNG - TÂY */}
@@ -748,10 +842,17 @@ export default function App() {
                 tuvi={report.tuvi}
                 onOpenAiTab={() => setActiveTab('ai')}
                 onRequestAi={handleRequestAi}
+                onShare={handleShare}
                 isAiLoading={isAiLoading}
                 theme={theme}
               />
             )}
+
+            {/* TAB HỢP TUỔI / CẶP ĐÔI */}
+            {activeTab === 'compatibility' && <CompatibilityMatch theme={theme} />}
+
+            {/* TAB CẢI THIỆN TÊN GỌI */}
+            {activeTab === 'enhancer' && <NameEnhancer theme={theme} />}
 
             {/* TAB 1: TỔNG QUAN */}
             {activeTab === 'overview' && (
@@ -767,7 +868,9 @@ export default function App() {
                     }`}
                   >
                     <div className="text-xs uppercase tracking-widest text-amber-500 font-medium">
-                      Con Số Chủ Đạo (Life Path)
+                      <TermTooltip termKey="so-chu-dao" theme={theme}>
+                        Con Số Chủ Đạo (Life Path)
+                      </TermTooltip>
                     </div>
                     <div className="my-4">
                       <div
@@ -804,7 +907,7 @@ export default function App() {
                   >
                     <div>
                       <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
-                        Bản Mệnh & Cục (Tử Vi)
+                        <TermTooltip termKey="ban-menh" theme={theme}>Bản Mệnh</TermTooltip> & <TermTooltip termKey="cuc" theme={theme}>Cục</TermTooltip> (Tử Vi)
                       </div>
                       <div className="my-3 space-y-1.5">
                         <div className="text-xl font-bold text-emerald-400 font-serif">
@@ -839,7 +942,9 @@ export default function App() {
                     }`}
                   >
                     <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
-                      Năm Cá Nhân Hiện Tại (PYN)
+                      <TermTooltip termKey="nam-ca-nhan" theme={theme}>
+                        Năm Cá Nhân Hiện Tại (PYN)
+                      </TermTooltip>
                     </div>
                     <div className="my-4">
                       <div className="text-5xl font-extrabold text-amber-500 font-serif">
@@ -1271,16 +1376,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 5. GIAO DIỆN IN CHUYÊN NGHIỆP (CHỈ HIỂN THỊ KHI IN ẤN / XUẤT PDF) */}
-      {report && (
-        <PrintableReport
-          numerology={report.numerology}
-          tuvi={report.tuvi}
-          aiInterpretation={aiInterpretation}
-        />
-      )}
-
-      {/* 6. FOOTER (NO PRINT) */}
+      {/* FOOTER */}
       <footer
         className={`border-t py-8 text-center text-xs space-y-2 no-print transition-colors ${
           theme === 'dark'
@@ -1295,6 +1391,31 @@ export default function App() {
           Tuyên bố miễn trừ: Mọi thông tin cung cấp chỉ nhằm mục đích tham khảo, chiêm nghiệm và hoàn thiện bản thân, không thay thế các tư vấn y khoa, pháp luật hay tài chính chuyên nghiệp.
         </p>
       </footer>
+
+      {/* Thông báo nổi khi chia sẻ / sao chép */}
+      {shareFeedback && (
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-2xl bg-amber-500 text-stone-950 font-semibold text-xs flex items-center gap-2 border border-amber-400 animate-in fade-in slide-in-from-bottom-3 duration-300">
+          <Check className="w-4 h-4 text-stone-950" />
+          <span>{shareFeedback}</span>
+        </div>
+      )}
+
+      {/* Modal Chia Sẻ & Xuất PDF Chuyên Nghiệp */}
+      {report && (
+        <ShareModal
+          isOpen={isShareOpen}
+          onClose={() => setIsShareOpen(false)}
+          fullName={fullName}
+          birthDay={birthDay}
+          birthMonth={birthMonth}
+          birthYear={birthYear}
+          gender={gender}
+          aliasName={aliasName}
+          report={report}
+          aiInterpretation={aiInterpretation}
+          theme={theme}
+        />
+      )}
     </div>
   );
 }

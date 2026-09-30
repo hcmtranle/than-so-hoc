@@ -12,13 +12,18 @@ import {
   ArrowRight,
   TrendingUp,
   ShieldCheck,
+  Share2,
+  Download,
+  AlertTriangle,
 } from 'lucide-react';
+import { TermTooltip } from './TermTooltip';
 
 interface SummarySynthesisProps {
   numerology: FullNumerologyReport;
   tuvi: TuViChartReport;
   onOpenAiTab: () => void;
   onRequestAi: () => void;
+  onShare?: () => void;
   isAiLoading: boolean;
   theme?: 'dark' | 'light';
 }
@@ -28,6 +33,7 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
   tuvi,
   onOpenAiTab,
   onRequestAi,
+  onShare,
   isAiLoading,
   theme = 'dark',
 }) => {
@@ -65,6 +71,70 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
 
   const affinity = getElementAffinity(lifePath.finalNumber, info.banMenh);
 
+  const handleDownloadTxt = () => {
+    const textReport = `🔮 HỒ SƠ TỔNG HỢP NHÂN SỐ HỌC & TỬ VI CHUYÊN SÂU
+--------------------------------------------------
+Đương số: ${info.fullName}
+Giới tính: ${info.gender}
+Ngày sinh dương lịch: ${info.solarDate}
+Giờ sinh: ${info.solarHour}
+Âm lịch: ${info.lunarDate}
+Bản Mệnh: ${info.banMenh}
+Cục: ${info.cuc}
+
+==================================================
+I. CÁC CHỈ SỐ NHÂN SỐ HỌC PYTHAGORAS CỐT LÕI
+==================================================
+- Con Số Chủ Đạo (Life Path): ${lifePath.formatted}
+- Số Sứ Mệnh: ${nameAnalysis.destinyNumber.formatted}
+- Số Linh Hồn: ${nameAnalysis.soulNumber.formatted}
+- Số Nhân Cách: ${nameAnalysis.personalityNumber.formatted}
+- Số Ngày Sinh: ${dayNumber.formatted}
+- Năm Cá Nhân: ${timeNumbers.personalYearNumber}
+
+- Các mũi tên cá tính:
+${arrows.map((a: any) => `  + ${a.name}: ${a.type === 'present' ? 'Thế mạnh bẩm sinh' : 'Thế trống cần bổ sung'}`).join('\n')}
+
+==================================================
+II. BÁO CÁO GIỜ SINH PHẠM & CÁCH CỤC TỬ VI ĐẮC ĐỊA
+==================================================
+- Các giờ sinh phạm phát hiện:
+${info.badHours && info.badHours.length > 0 
+  ? info.badHours.map((h: any) => `  * ${h.name}: ${h.description}`).join('\n')
+  : '  Không phát hiện phạm giờ sinh nguy hiểm.'}
+
+- Các cách cục đặc biệt phát hiện:
+${info.dacBietCachs && info.dacBietCachs.length > 0 
+  ? info.dacBietCachs.map((c: any) => `  * ${c.name} (${c.type}): ${c.description}`).join('\n')
+  : '  Không phát hiện cách cục đặc biệt nổi bật.'}
+
+==================================================
+III. CẤU TRÚC 12 CUNG LÁ SỐ TỬ VI ĐẨU SỐ
+==================================================
+${cungs.map((c: any) => {
+  const isMenhThan = `${c.isMenh ? '[MỆNH]' : ''}${c.isThan ? '[THÂN]' : ''}`;
+  const chinhTinhStr = c.chinhTinh.length > 0 ? c.chinhTinh.map((s: any) => `${s.name} (${s.dacTinh || 'B'})`).join(', ') : 'Vô chính diệu';
+  const phuTinhStr = c.phuTinh.length > 0 ? c.phuTinh.map((s: any) => s.name).join(', ') : 'Không có';
+  return `Cung ${c.cungName} (${c.cungCan} ${c.cungChi}) ${isMenhThan}:
+  - Chính tinh: ${chinhTinhStr}
+  - Phụ tinh: ${phuTinhStr}
+  - Đại hạn: ${c.daiHan} tuổi`;
+}).join('\n\n')}
+
+--------------------------------------------------
+Báo cáo được trích xuất hoàn toàn tự động dựa trên triết lý Thần số học Pythagoras & Tử Vi chính tông.
+Bảo mật thông tin & Quyền riêng tư tuyệt đối.
+`;
+
+    const element = document.createElement("a");
+    const file = new Blob([textReport], {type: 'text/plain;charset=utf-8'});
+    element.href = URL.createObjectURL(file);
+    element.download = `Bao_Cao_Tom_Tat_Tu_Vi_Than_So_Hoc_${info.fullName.replace(/\s+/g, '_')}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
   return (
     <div className="space-y-6">
       {/* 1. Header Banner Tổng Hợp */}
@@ -81,8 +151,38 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               <Layers className="w-3.5 h-3.5" />
               Tổng Hợp Đa Chiều Đông - Tây
             </div>
-            <div className="text-xs font-mono text-stone-400">
-              {info.canChiYear} · {info.banMenh} · Số Chủ Đạo {lifePath.formatted}
+            <div className="flex items-center gap-2">
+              <div className="text-xs font-mono text-stone-400">
+                {info.canChiYear} · {info.banMenh} · Số Chủ Đạo {lifePath.formatted}
+              </div>
+              <button
+                type="button"
+                onClick={handleDownloadTxt}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg border transition-all cursor-pointer shadow-xs ${
+                  theme === 'dark'
+                    ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border-emerald-500/40'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-300'
+                }`}
+                title="Tải tóm tắt báo cáo (.txt) bảo vệ quyền riêng tư"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Tải Báo Cáo (.txt)</span>
+              </button>
+              {onShare && (
+                <button
+                  type="button"
+                  onClick={onShare}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg border transition-all cursor-pointer shadow-xs ${
+                    theme === 'dark'
+                      ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border-amber-500/40'
+                      : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
+                  }`}
+                  title="Chia sẻ hồ sơ Thần số học & Tử Vi"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Chia Sẻ</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -131,7 +231,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-amber-500">Số Chủ Đạo (Life Path):</span>
+                <TermTooltip termKey="so-chu-dao" theme={theme} className="font-semibold text-amber-500">
+                  Số Chủ Đạo (Life Path)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Con đường chính và bài học lớn nhất đời người</p>
               </div>
               <span className="text-2xl font-extrabold font-serif text-amber-400 px-3 py-1 bg-amber-500/10 rounded-lg border border-amber-500/20">
@@ -145,7 +247,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-amber-500">Số Sứ Mệnh (Destiny):</span>
+                <TermTooltip termKey="so-su-menh" theme={theme} className="font-semibold text-amber-500">
+                  Số Sứ Mệnh (Destiny)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Mục đích tối hậu cần hoàn thành trong kiếp sống</p>
               </div>
               <span className="text-lg font-bold font-mono text-stone-300 px-2.5 py-1 bg-stone-800/40 rounded-lg">
@@ -159,7 +263,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-amber-500">Số Linh Hồn (Soul Urge):</span>
+                <TermTooltip termKey="so-linh-hon" theme={theme} className="font-semibold text-amber-500">
+                  Số Linh Hồn (Soul Urge)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Khát vọng sâu thẳm trong tâm thức</p>
               </div>
               <span className="text-lg font-bold font-mono text-stone-300 px-2.5 py-1 bg-stone-800/40 rounded-lg">
@@ -173,7 +279,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-amber-500">Năm Cá Nhân Hiện Tại (PYN):</span>
+                <TermTooltip termKey="nam-ca-nhan" theme={theme} className="font-semibold text-amber-500">
+                  Năm Cá Nhân Hiện Tại (PYN)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Nhịp điệu biến chuyển trong chu kỳ 9 năm</p>
               </div>
               <span className="text-lg font-bold font-mono text-amber-400 px-2.5 py-1 bg-amber-500/10 rounded-lg border border-amber-500/20">
@@ -186,7 +294,11 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
                 theme === 'dark' ? 'bg-stone-900/40 border-stone-800' : 'bg-stone-50 border-stone-200'
               }`}
             >
-              <div className="font-semibold text-amber-500 mb-1">4 Đỉnh Cao Kim Tự Tháp:</div>
+              <div className="mb-1">
+                <TermTooltip termKey="dinh-cao" theme={theme} className="font-semibold text-amber-500">
+                  4 Đỉnh Cao Kim Tự Tháp
+                </TermTooltip>
+              </div>
               <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
                 {pyramids.map((p) => (
                   <div
@@ -229,7 +341,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-emerald-400">Bản Mệnh (Ngũ Hành Nạp Âm):</span>
+                <TermTooltip termKey="ban-menh" theme={theme} className="font-semibold text-emerald-400">
+                  Bản Mệnh (Ngũ Hành Nạp Âm)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Gốc rễ nguyên khí của đương số</p>
               </div>
               <span className="text-base font-bold text-emerald-300 font-serif px-3 py-1 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
@@ -243,7 +357,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-emerald-400">Cục & Âm Dương:</span>
+                <span className="font-semibold text-emerald-400">
+                  <TermTooltip termKey="cuc" theme={theme}>Cục</TermTooltip> & <TermTooltip termKey="am-duong" theme={theme}>Âm Dương</TermTooltip>:
+                </span>
                 <p className="text-[11px] text-stone-400 mt-0.5">Tương tác môi trường và thời thế</p>
               </div>
               <div className="text-right">
@@ -258,9 +374,11 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-emerald-400">Cung Mệnh đóng tại:</span>
+                <TermTooltip termKey="cung-menh" theme={theme} className="font-semibold text-emerald-400">
+                  Cung Mệnh đóng tại
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">
-                  Chính tinh:{' '}
+                  <TermTooltip termKey="chinh-tinh" theme={theme}>Chính tinh</TermTooltip>:{' '}
                   {menhCung && menhCung.chinhTinh.length > 0
                     ? menhCung.chinhTinh.map((ct) => `${ct.name}${ct.dacTinh ? ` (${ct.dacTinh})` : ''}`).join(', ')
                     : 'Vô Chính Diệu'}
@@ -277,7 +395,9 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
               }`}
             >
               <div>
-                <span className="font-semibold text-emerald-400">Cung Thân (Hậu Vận):</span>
+                <TermTooltip termKey="cung-than" theme={theme} className="font-semibold text-emerald-400">
+                  Cung Thân (Hậu Vận)
+                </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">
                   An định tại cung {thanCung?.cungName} ({thanCung?.cungChi})
                 </p>
@@ -313,6 +433,76 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 2.5 Báo Cáo Giờ Sinh Phạm & Cách Cục Đặc Biệt */}
+      {((info.badHours && info.badHours.length > 0) || (info.dacBietCachs && info.dacBietCachs.length > 0)) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Cách Cục Đặc Biệt */}
+          {info.dacBietCachs && info.dacBietCachs.length > 0 && (
+            <div
+              className={`p-5 rounded-2xl border shadow-lg space-y-3.5 ${
+                theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200'
+              }`}
+            >
+              <div className="border-b pb-2 border-stone-700/50">
+                <h4
+                  className={`font-serif font-bold text-sm flex items-center gap-2 ${
+                    theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                  }`}
+                >
+                  <Award className="w-4 h-4 text-amber-500" />
+                  Các Cách Cục Đặc Biệt Phát Hiện
+                </h4>
+              </div>
+              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                {info.dacBietCachs.map((c, idx) => (
+                  <div key={idx} className="p-3 rounded-xl bg-stone-900/40 border border-stone-800/80 space-y-1 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-amber-300">{c.name}</span>
+                      <span
+                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                          c.type === 'Cát' ? 'bg-emerald-950/80 text-emerald-400' : 'bg-rose-950/80 text-rose-400'
+                        }`}
+                      >
+                        {c.type} Cục
+                      </span>
+                    </div>
+                    <p className="text-stone-400 text-[11px] leading-relaxed">{c.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Giờ Sinh Phạm */}
+          {info.badHours && info.badHours.length > 0 && (
+            <div
+              className={`p-5 rounded-2xl border shadow-lg space-y-3.5 ${
+                theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200'
+              }`}
+            >
+              <div className="border-b pb-2 border-stone-700/50">
+                <h4
+                  className={`font-serif font-bold text-sm flex items-center gap-2 ${
+                    theme === 'dark' ? 'text-rose-400' : 'text-rose-900'
+                  }`}
+                >
+                  <AlertTriangle className="w-4 h-4 text-rose-500" />
+                  Các Giờ Sinh Phạm Trẻ Thơ cần lưu ý
+                </h4>
+              </div>
+              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                {info.badHours.map((h, idx) => (
+                  <div key={idx} className="p-3 rounded-xl bg-rose-950/10 border border-rose-900/30 space-y-1 text-xs">
+                    <div className="font-bold text-rose-300">{h.name}</div>
+                    <p className="text-stone-400 text-[11px] leading-relaxed">{h.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 3. Luận Điểm Giao Thoa Độc Đáo */}
       <div

@@ -33,55 +33,117 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const systemPrompt = `Bạn là chuyên gia tư vấn Thần số học Pythagoras và Tử Vi Đông Phương với phong thái ấm áp, tích cực, khai sáng và khoa học, tuyệt đối không mê tín dị đoan, không định mệnh hóa.
-NGUYÊN TẮC BẮT BUỘC:
-1. TUYỆT ĐỐI KHÔNG tự tính lại bất kỳ con số nào hay tự thêm sao nào. Tất cả các con số, chỉ số, sao và vị trí cung đều đã được hệ thống tính toán chính xác 100% bằng code thuần và cung cấp trong dữ liệu đầu vào.
-2. Nếu dữ liệu nào khuyết, bạn phải ghi rõ "chưa đủ dữ liệu" hoặc "không có", tuyệt đối không suy đoán hay bịa đặt.
-3. Giọng văn tiếng Việt chuẩn, ấm áp, thấu hiểu, mang tính động viên và hướng tới kế hoạch hành động cải thiện thực tế (Actionable guidance).
-4. Mọi ý nghĩa số phải bám sát nguồn sách "Thay đổi cuộc sống với Nhân số học" (Lê Đỗ Quỳnh Hương & David A. Phillips, Ph.D.) và học thuyết Tử Vi Đẩu Số chính thống.
-5. Luôn kết thúc bằng TUYÊN BỐ MIỄN TRỪ: Nội dung phân tích mang tính tham khảo, phát triển bản thân và định hướng tích cực, không thay thế các tư vấn chuyên môn về y tế, pháp lý hoặc tài chính.`;
+    const systemPrompt = `Bạn là Đại Chuyên gia Tư vấn Cao cấp về Thần số học Pythagoras (thấu hiểu trọn vẹn bộ tác phẩm kinh điển "Thay đổi cuộc sống với Nhân số học" của Lê Đỗ Quỳnh Hương & David A. Phillips, Ph.D.) và Bát Tự - Tử Vi Đẩu Số Phương Đông chính thống (đặc biệt thấu suốt triết lý của cổ thư "Tử Vi Thực Hành" - Dịch Lý Huyền Cơ và tác phẩm kinh điển "Tử Vi Tinh Điển" - Vũ Tài Lục), kết hợp Tâm lý học hành vi hiện đại.
 
-    const userPrompt = `DƯỚI ĐÂY LÀ DỮ LIỆU ĐÃ ĐƯỢC TÍNH TOÁN CỐ ĐỊNH BẰNG CODE (HÃY DÙNG CHÍNH XÁC CÁC SỐ NÀY ĐỂ DIỄN GIẢI):
-1. THÔNG TIN BẢN THÂN:
-- Họ tên: ${numerologyData.input?.fullName}
+NGUYÊN TẮC BẮT BUỘC & ĐẲNG CẤP CHUYÊN NGHIỆP:
+1. TUYỆT ĐỐI KHÔNG tự tính lại bất kỳ con số hay vị trí sao nào. Tất cả các con số, chỉ số, sao và vị trí cung đều đã được hệ thống tính toán chính xác 100% bằng code thuần và cung cấp trong dữ liệu đầu vào.
+2. BÀI LUẬN PHẢI CỰC KỲ CHI TIẾT, TOÀN DIỆN, ĐÀO SÂU BẢN CHẤT (không viết chung chung, sáo rỗng hay hời hợt). Bạn phải phân tích khoa học theo từng mục, từng đoạn cụ thể một cách mạch lạc, cấu trúc rõ ràng. Mỗi đề mục cần phân tích từ 2-4 đoạn văn sâu sắc, giàu hình tượng, văn phong truyền cảm hứng, ấm áp, khai sáng và khoa học.
+3. KẾT HỢP ĐỈNH CAO ĐÔNG - TÂY: Luôn làm sáng tỏ sự tương hỗ giữa Bản Mệnh Ngũ Hành Nạp Âm & Cung Mệnh Tử Vi với Số Chủ Đạo Pythagoras; Cung Thân với Số Sứ Mệnh & Linh Hồn.
+4. THẤU SUỐT CỔ HỌC PHƯƠNG ĐÔNG: Sử dụng đúng triết lý sâu sắc của cụ Vũ Tài Lục về các cách cục, sự chuyển hóa sinh khắc, chế hóa của ngũ hành các cung sao để đưa ra những phân tích vận mệnh thấu tình đạt lý, giàu tính răn dạy và định hướng tích cực. Nếu đương số phạm giờ sinh hiểm (Kim Xà, Quan Sát...) hay có Cách Cục Đặc Biệt, phải phân tích rõ bản chất và phương pháp hóa giải phù hợp.
+5. TÍNH ỨNG DỤNG THỰC TIỄN CAO: Cung cấp giải pháp cụ thể để điền con số ảo hóa giải thế trống, chuyển hóa nợ nghiệp (13/4, 14/5, 16/7, 19/1), làm chủ 4 đỉnh cao kim tự tháp và lộ trình hành động theo Tuần - Tháng - Năm cá nhân.
+6. Luôn kết thúc bằng TUYÊN BỐ MIỄN TRỪ PHÁP LÝ & Y TẾ ngắn gọn, trang trọng.`;
+
+    const userPrompt = `DƯỚI ĐÂY LÀ HỒ SƠ DỮ LIỆU ĐÃ TÍNH TOÁN CỐ ĐỊNH CHÍNH XÁC (HÃY DÙNG CHÍNH XÁC CÁC SỐ NÀY ĐỂ DIỄN GIẢI CHUYÊN SÂU):
+1. THÔNG TIN ĐƯƠNG SỐ:
+- Họ tên khai sinh: ${numerologyData.input?.fullName}
 - Tên thường gọi: ${numerologyData.input?.aliasName || 'Không có'}
 - Ngày sinh Dương lịch: ${numerologyData.input?.day}/${numerologyData.input?.month}/${numerologyData.input?.year}
-- Giới tính: ${tuviData?.info?.gender || 'Chưa xác định'}
-- Trọng tâm người dùng quan tâm: ${focusArea || 'Tổng quan cuộc sống'}
+- Giới tính: ${tuviData?.info?.gender || 'Nữ'}
+- Nơi sinh: ${tuviData?.info?.birthPlace || 'Việt Nam'}
+- Trọng tâm tư vấn mong muốn: ${focusArea || 'Toàn diện cuộc sống & Sự nghiệp'}
 
-2. KẾT QUẢ THẦN SỐ HỌC:
-- Số chủ đạo: ${numerologyData.lifePath?.formatted}
+2. KẾT QUẢ THẦN SỐ HỌC PYTHAGORAS:
+- Số chủ đạo (Life Path): ${numerologyData.lifePath?.formatted}
 - Số ngày sinh: ${numerologyData.dayNumber?.formatted}
 - Số linh hồn: ${numerologyData.nameAnalysis?.soulNumber?.formatted}
-- Số biểu đạt: ${numerologyData.nameAnalysis?.personalityNumber?.formatted}
+- Số nhân cách / biểu đạt: ${numerologyData.nameAnalysis?.personalityNumber?.formatted}
 - Số sứ mệnh: ${numerologyData.nameAnalysis?.destinyNumber?.formatted}
-- Nợ nghiệp: ${numerologyData.allKarmicDebts?.length > 0 ? numerologyData.allKarmicDebts.join(', ') : 'Không có'}
-- Mũi tên: ${numerologyData.arrows?.map((a: any) => `${a.name} (${a.type === 'present' ? 'Có mặt' : 'Trống'})`).join('; ')}
-- Số cô lập: ${numerologyData.birthChart?.isolatedNumbers?.join(', ') || 'Không có'}
-- Năm cá nhân hiện tại: ${numerologyData.timeNumbers?.personalYearNumber}
+- Số thái độ: ${numerologyData.attitudeNumber?.formatted}
+- Số trưởng thành: ${numerologyData.maturityNumber?.formatted}
+- Nợ nghiệp phát hiện: ${numerologyData.allKarmicDebts?.length > 0 ? numerologyData.allKarmicDebts.join(', ') : 'Không có nợ nghiệp'}
+- Bài học nghiệp quả (số thiếu trong tên): ${numerologyData.nameAnalysis?.karmicLessons?.join(', ') || 'Không thiếu'}
+- Các mũi tên đặc điểm: ${numerologyData.arrows?.map((a: any) => `${a.name} (${a.type === 'present' ? 'Có mặt' : 'Trống/Vắng mặt'})`).join('; ')}
+- Số bị cô lập: ${numerologyData.birthChart?.isolatedNumbers?.length > 0 ? numerologyData.birthChart.isolatedNumbers.join(', ') : 'Không có'}
+- Năm cá nhân hiện tại (PYN): Số ${numerologyData.timeNumbers?.personalYearNumber} (Năm thế giới: ${numerologyData.timeNumbers?.worldYearNumber})
+- Tháng cá nhân: ${numerologyData.timeNumbers?.personalMonthNumber}, Ngày cá nhân: ${numerologyData.timeNumbers?.personalDayNumber}
+- 4 Đỉnh cao Kim tự tháp:
+${numerologyData.pyramids?.map((p: any) => `  + Đỉnh ${p.peakNumber}: ${p.age} tuổi (Năm ${p.targetYear}) - Số ${p.formatted}: ${p.meaning}`).join('\n')}
 
-3. KẾT QUẢ TỬ VI:
+3. KẾT QUẢ LÁ SỐ TỬ VI ĐẨU SỐ:
 - Âm lịch: ${tuviData?.info?.lunarDate}
-- Can Chi: Năm ${tuviData?.info?.canChiYear}, Tháng ${tuviData?.info?.canChiMonth}, Ngày ${tuviData?.info?.canChiDay}, Giờ ${tuviData?.info?.canChiHour}
-- Bản Mệnh: ${tuviData?.info?.banMenh}, Cục: ${tuviData?.info?.cuc}
-- Cung Mệnh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.cungChi} (Chính tinh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.chinhTinh?.map((s: any) => s.name).join(', ') || 'Vô chính diệu'})
+- Tứ trụ Can Chi: Năm ${tuviData?.info?.canChiYear}, Tháng ${tuviData?.info?.canChiMonth}, Ngày ${tuviData?.info?.canChiDay}, Giờ ${tuviData?.info?.canChiHour}
+- Bản Mệnh: ${tuviData?.info?.banMenh}
+- Cục: ${tuviData?.info?.cuc} (${tuviData?.info?.cucNumber})
+- Cung Mệnh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.cungChi || 'Chưa rõ'} (Chính tinh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.chinhTinh?.map((s: any) => `${s.name} [${s.dacTinh || 'Bình'}]`).join(', ') || 'Vô chính diệu'})
+- Cung Thân: ${tuviData?.cungs?.find((c: any) => c.isThan)?.cungChi || 'Chưa rõ'} (${tuviData?.cungs?.find((c: any) => c.isThan)?.cungName || ''})
+- Chủ Mệnh: ${tuviData?.info?.chuMenh}, Chủ Thân: ${tuviData?.info?.chuThan}
+- Giờ sinh phạm phát hiện: ${tuviData?.info?.badHours && tuviData?.info?.badHours.length > 0 ? tuviData.info.badHours.map((h: any) => `${h.name} (${h.description})`).join('; ') : 'Không phạm giờ sinh hiểm.'}
+- Cách cục đặc biệt phát hiện: ${tuviData?.info?.dacBietCachs && tuviData?.info?.dacBietCachs.length > 0 ? tuviData.info.dacBietCachs.map((c: any) => `${c.name} (${c.type}): ${c.description}`).join('; ') : 'Không phát hiện cách cục đặc biệt nổi bật.'}
 
-HÃY DIỄN GIẢI CHI TIẾT TÍNH CÁCH, SỰ NGHIỆP, TÌNH CẢM, SỨC KHỎE VÀ KẾ HOẠCH HÀNH ĐỘNG CẢI THIỆN THEO TUẦN, THÁNG, NĂM.`;
+YÊU CẦU TRÌNH BÀY BẢN BÁO CÁO TOÀN DIỆN VỚI CẤU TRÚC 7 CHƯƠNG CHI TIẾT:
+# I. KHÍ CHẤT BẢN THỂ & SỰ GIAO THOA ĐÔNG - TÂY
+(Phân tích tỉ mỉ sự cộng hưởng giữa Bản Mệnh Ngũ Hành Nạp Âm ${tuviData?.info?.banMenh}, Cung Mệnh Tử Vi và Số Chủ Đạo ${numerologyData.lifePath?.formatted}. Khí chất bẩm sinh, thể trí - thể cảm - thể xác).
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: userPrompt,
-      config: {
-        systemInstruction: systemPrompt,
-        temperature: 0.25,
-      },
-    });
+# II. CẤU TRÚC NỘI TÂM, ĐỘNG LỰC ẨN & BẢN NGÃ
+(Phân tích sâu Số Linh Hồn ${numerologyData.nameAnalysis?.soulNumber?.formatted} đối chiếu Cung Thân; Số Nhân Cách ${numerologyData.nameAnalysis?.personalityNumber?.formatted} và Số Thái Độ ${numerologyData.attitudeNumber?.formatted}. Khát vọng chân thật bên trong so với hình ảnh thể hiện ra bên ngoài).
+
+# III. TIỀM NĂNG SỰ NGHIỆP, TÀI CHÍNH & VÙNG THIÊN TÀI
+(Số Sứ Mệnh ${numerologyData.nameAnalysis?.destinyNumber?.formatted}, Số Trưởng Thành ${numerologyData.maturityNumber?.formatted}, đối chiếu cung Quan Lộc và Tài Bạch. Điểm mạnh cốt lõi, ngành nghề thăng hoa nhất, các cạm bẫy tài chính cần lưu tâm).
+
+# IV. TÌNH CẢM, GIA ĐẠO & CÁC MỐI QUAN HỆ TRỌNG YẾU
+(Nhu cầu cảm xúc, phong cách yêu thương, cách thấu hiểu bạn đời và hóa giải mâu thuẫn để kiến tạo bình an gia đạo).
+
+# V. HÓA GIẢI NỢ NGHIỆP, SỐ THIẾU & CÂN BẰNG BIỂU ĐỒ
+(Bình giải chuyên sâu Nợ Nghiệp nếu có: ${numerologyData.allKarmicDebts?.join(', ') || 'Không có'}; Bài học nghiệp quả từ các số thiếu: ${numerologyData.nameAnalysis?.karmicLessons?.join(', ') || 'Đầy đủ'}; Các mũi tên trống và phương pháp "điền số ảo" theo TS. David A. Phillips qua luyện tập thực tế và tên gọi).
+
+# VI. ĐỊNH HƯỚNG 4 ĐỈNH CAO KIM TỰ THÁP CUỘC ĐỜI
+(Bình giải chi tiết từng đỉnh cao ứng với các mốc tuổi của đương số, bài học và cơ hội bứt phá).
+
+# VII. NHỊP ĐIỆU THỜI GIAN & BẢN ĐỒ HÀNH ĐỘNG THỰC CHIẾN
+(Chiến lược sống cho Năm Cá Nhân Số ${numerologyData.timeNumbers?.personalYearNumber}; Lập kế hoạch hành động cụ thể theo Tuần, theo Tháng và lời khuyên phát triển tâm thức).
+
+---
+*Tuyên bố miễn trừ: Mọi thông tin phân tích mang tính tham khảo, phát triển bản thân và định hướng tích cực, không thay thế các tư vấn chuyên môn về y tế, pháp lý hoặc tài chính.*`;
+
+    const modelsToTry = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
+    let response: any = null;
+    let lastError: any = null;
+
+    for (const modelName of modelsToTry) {
+      try {
+        response = await ai.models.generateContent({
+          model: modelName,
+          contents: userPrompt,
+          config: {
+            systemInstruction: systemPrompt,
+            temperature: 0.25,
+          },
+        });
+        if (response && response.text) {
+          break;
+        }
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`Model ${modelName} encountered error:`, err?.message || err);
+      }
+    }
+
+    if (!response || !response.text) {
+      throw lastError || new Error('Dịch vụ AI đang bận hoặc gặp sự cố quá tải (503). Vui lòng thử lại sau giây lát.');
+    }
 
     return res.status(200).json({
       interpretation: response.text || 'Chưa đủ dữ liệu để diễn giải.',
       generatedAt: new Date().toISOString(),
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message || 'Lỗi serverless function' });
+    console.error('Lỗi API interpret:', error);
+    const msg = error?.message || 'Có lỗi xảy ra khi kết nối với Gemini AI.';
+    const isOverloaded = msg.includes('503') || msg.includes('overloaded') || msg.includes('UNAVAILABLE') || msg.includes('high demand');
+    return res.status(500).json({
+      error: isOverloaded
+        ? 'Hệ thống AI hiện đang có lượng truy cập cao (503). Vui lòng bấm nút "Tạo Luận Giải Chuyên Sâu" lại sau ít giây.'
+        : msg,
+    });
   }
 }
