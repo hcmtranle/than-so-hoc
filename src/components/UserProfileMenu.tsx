@@ -196,7 +196,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                 }`}
               >
                 <Edit3 className="w-4 h-4 text-amber-500" />
-                <span>Thay đổi thông tin & Ảnh đại diện</span>
+                <span>Thay đổi thông tin & ảnh đại diện</span>
               </button>
 
               {/* Nếu là Khách: Nút Đăng ký và Đăng nhập mã sử dụng */}
@@ -211,7 +211,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold"
                   >
                     <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span>Đăng Ký Sử Dụng Full Tính Năng</span>
+                    <span>Đăng ký sử dụng full tính năng</span>
                   </button>
 
                   <button
@@ -225,7 +225,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                     }`}
                   >
                     <Key className="w-4 h-4 text-sky-400" />
-                    <span>Nhập Mã Sử Dụng (Đăng Nhập)</span>
+                    <span>Nhập mã sử dụng (Đăng nhập)</span>
                   </button>
                 </>
               )}
@@ -241,7 +241,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold"
                 >
                   <Shield className="w-4 h-4 text-rose-400" />
-                  <span>Bảng Điều Khiển Admin (Duyệt/Quản lý)</span>
+                  <span>Bảng điều khiển Admin (Duyệt/Quản lý)</span>
                 </button>
               )}
 
@@ -258,7 +258,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                   }`}
                 >
                   <Key className="w-3.5 h-3.5 text-stone-500" />
-                  <span>Cổng Quản Trị Viên (Admin)</span>
+                  <span>Cổng quản trị viên (Admin)</span>
                 </button>
               )}
 
@@ -275,7 +275,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                   }`}
                 >
                   <LogOut className="w-4 h-4 text-rose-400" />
-                  <span>Đăng Xuất Khỏi Tài Khoản</span>
+                  <span>Đăng xuất khỏi tài khoản</span>
                 </button>
               )}
             </div>
@@ -307,7 +307,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
             <div className="flex items-center gap-2 mb-4">
               <Camera className="w-5 h-5 text-amber-500" />
               <h3 className="font-serif font-bold text-lg text-amber-300">
-                Điều Chỉnh Thông Tin & Ảnh Đại Diện
+                Điều chỉnh thông tin & ảnh đại diện
               </h3>
             </div>
 
@@ -315,7 +315,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
               {/* Chọn Avatar */}
               <div>
                 <label className="block font-semibold mb-2 text-stone-300">
-                  Chọn Ảnh Đại Diện:
+                  Chọn ảnh đại diện:
                 </label>
                 <div className="grid grid-cols-6 gap-2 mb-2">
                   {PRESET_AVATARS.map((url, idx) => (
@@ -376,7 +376,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="Ví dụ: Hương Lan, Tuấn Anh..."
+                  placeholder="Ví dụ: Minh Tâm, Bảo An..."
                   value={editAlias}
                   onChange={(e) => setEditAlias(e.target.value)}
                   className={`w-full px-3 py-2 rounded-xl border focus:outline-none focus:border-amber-500 ${

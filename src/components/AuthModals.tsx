@@ -86,15 +86,15 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
             <Sparkles className="w-4 h-4" />
           </span>
           <span className="text-xs font-bold uppercase tracking-wider text-amber-400 font-mono">
-            Mở Khóa Toàn Diện 100% Tính Năng
+            Mở khóa toàn diện 100% tính năng
           </span>
         </div>
 
         <h3 className="font-serif font-bold text-xl text-amber-200 mb-1">
-          Đăng Ký Sử Dụng Full Tính Năng
+          Đăng ký sử dụng full tính năng
         </h3>
         <p className={`text-xs mb-4 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
-          Người dùng thông thường chỉ xem được 3-5 chỉ số cơ bản. Để xem trọn bộ Tử Vi 12 cung, 4 Đỉnh cao Kim tự tháp, Phân tích 2 Ngày sinh và Luận giải chuyên sâu, vui lòng đăng ký để Admin cấp <strong>Mã Sử Dụng</strong> qua email.
+          Người dùng thông thường chỉ xem được 3-5 chỉ số cơ bản. Để xem trọn bộ Tử vi 12 cung, 4 đỉnh cao kim tự tháp, phân tích 2 ngày sinh và luận giải chuyên sâu, vui lòng đăng ký để Admin cấp <strong>Mã sử dụng</strong> qua email.
         </p>
 
         {error && (
@@ -107,7 +107,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
         {successMsg ? (
           <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800 text-xs text-emerald-300 space-y-2 text-center">
             <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-            <div className="font-bold text-sm">Gửi Yêu Cầu Thành Công!</div>
+            <div className="font-bold text-sm">Gửi yêu cầu thành công!</div>
             <p className="text-[11px] leading-relaxed">{successMsg}</p>
           </div>
         ) : (
@@ -120,7 +120,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="Ví dụ: Trần Thị Thu Hương"
+                  placeholder="Ví dụ: Nguyễn Văn An"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className={`w-full pl-9 pr-3 py-2.5 rounded-xl border focus:outline-none focus:border-amber-500 ${
@@ -135,7 +135,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
             <div>
               <label className="block font-semibold mb-1 text-stone-300">
-                Địa chỉ Email nhận Mã Sử Dụng:
+                Địa chỉ email nhận mã sử dụng:
               </label>
               <div className="relative">
                 <input
@@ -273,12 +273,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <Key className="w-4 h-4" />
           </span>
           <span className="text-xs font-bold uppercase tracking-wider text-sky-400 font-mono">
-            Kích Hoạt Tài Khoản
+            Kích hoạt tài khoản
           </span>
         </div>
 
         <h3 className="font-serif font-bold text-xl text-amber-200 mb-1">
-          Đăng Nhập Bằng Mã Sử Dụng
+          Đăng nhập bằng mã sử dụng
         </h3>
         <p className={`text-xs mb-4 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
           Nhập địa chỉ email và Mã sử dụng (được Admin phê duyệt và gửi qua email) để mở khóa trọn bộ tính năng. Không cần mật khẩu phức tạp.
@@ -424,12 +424,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             <Shield className="w-4 h-4" />
           </span>
           <span className="text-xs font-bold uppercase tracking-wider text-rose-400 font-mono">
-            Khu Vực Quản Trị
+            Khu vực quản trị
           </span>
         </div>
 
         <h3 className="font-serif font-bold text-lg text-rose-300 mb-1">
-          Đăng Nhập Quản Trị Viên (Admin)
+          Đăng nhập quản trị viên (Admin)
         </h3>
         <p className={`text-xs mb-4 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
           Dành riêng cho người xây dựng app để quản lý, phê duyệt đăng ký của người dùng, gia hạn hoặc xóa tài khoản vi phạm.

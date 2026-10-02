@@ -37,14 +37,14 @@ export const LockedFeatureGate: React.FC<LockedFeatureGateProps> = ({
 
       <div className="relative z-10 space-y-2 mb-6">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold font-mono tracking-wider uppercase bg-amber-500/10 text-amber-400 border border-amber-500/30">
-          <Sparkles className="w-3.5 h-3.5" /> Chế Độ Thành Viên Đã Đăng Ký
+          <Sparkles className="w-3.5 h-3.5" /> Chế độ thành viên đã đăng ký
         </div>
         <h3 className="font-serif font-bold text-xl sm:text-2xl text-amber-400">
           {featureTitle}
         </h3>
         <p className={`text-xs sm:text-sm max-w-lg mx-auto leading-relaxed ${theme === 'dark' ? 'text-stone-300' : 'text-stone-600'}`}>
           {featureDescription ||
-            'Người dùng thông thường chỉ xem được 5 chỉ số cá nhân chính. Để mở khóa toàn bộ chuyên sâu, bạn cần đăng ký để Quản trị viên cấp Mã Sử Dụng kích hoạt.'}
+            'Người dùng thông thường chỉ xem được 5 chỉ số cá nhân chính. Để mở khóa toàn bộ chuyên sâu, bạn cần đăng ký để Quản trị viên cấp Mã sử dụng kích hoạt.'}
         </p>
       </div>
 
@@ -59,19 +59,19 @@ export const LockedFeatureGate: React.FC<LockedFeatureGateProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Mở khóa 100% Thần số học Pythagoras & 4 Đỉnh cao Kim Tự Tháp</span>
+          <span>Mở khóa 100% Thần số học Pythagoras & 4 đỉnh cao kim tự tháp</span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Lá số Tử Vi Đẩu Số 12 Cung Phương Đông chi tiết các sao</span>
+          <span>Lá số Tử vi đẩu số 12 cung phương Đông chi tiết các sao</span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Thuật toán AI dung hòa 2 ngày sinh (Thực tế & Giấy tờ)</span>
+          <span>Thuật toán AI dung hòa 2 ngày sinh (thực tế & giấy tờ)</span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Tổng hợp đa chiều Đông - Tây & Diễn giải AI chuyên sâu</span>
+          <span>Tổng hợp đa chiều Đông - Tây & diễn giải AI chuyên sâu</span>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export const LockedFeatureGate: React.FC<LockedFeatureGateProps> = ({
           className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/20 text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-stone-950" />
-          <span>Đăng Ký Thành Viên Ngay (Miễn Phí)</span>
+          <span>Đăng ký thành viên ngay (Miễn phí)</span>
           <ArrowRight className="w-4 h-4 text-stone-950" />
         </button>
 
@@ -97,7 +97,7 @@ export const LockedFeatureGate: React.FC<LockedFeatureGateProps> = ({
           }`}
         >
           <Key className="w-4 h-4 text-amber-500" />
-          <span>Đã Có Mã Sử Dụng? Đăng Nhập</span>
+          <span>Đã có mã sử dụng? Đăng nhập</span>
         </button>
       </div>
     </div>

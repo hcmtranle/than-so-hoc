@@ -193,7 +193,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               theme === 'dark' ? 'text-amber-200' : 'text-amber-950'
             }`}
           >
-            Bức Tranh Tổng Thể: Thần Số Học Pythagoras & Lá Số Tử Vi
+            Bức tranh tổng thể: Thần số học Pythagoras & lá số Tử vi
           </h3>
 
           <p
@@ -201,7 +201,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
             }`}
           >
-            Sự phối hợp tinh hoa giữa <span className="font-semibold text-amber-500">Tử Vi Đẩu Số Phương Đông</span> (định hình thiên thời, địa lợi, ngũ hành bản mệnh và các cung hạn) và <span className="font-semibold text-amber-500">Thần Số Học Phương Tây</span> (khai mở nhân hòa, cấu trúc tâm lý, bài học linh hồn và 4 đỉnh cao cuộc đời).
+            Sự phối hợp tinh hoa giữa <span className="font-semibold text-amber-500">Tử vi đẩu số phương Đông</span> (định hình thiên thời, địa lợi, ngũ hành bản mệnh và các cung hạn) và <span className="font-semibold text-amber-500">Thần số học phương Tây</span> (khai mở nhân hòa, cấu trúc tâm lý, bài học linh hồn và 4 đỉnh cao cuộc đời).
           </p>
         </div>
       </div>
@@ -221,7 +221,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               }`}
             >
               <Compass className="w-4 h-4 text-amber-500" />
-              Trục Năng Lượng Thần Số Học (Pythagoras)
+              Trục năng lượng Thần số học (Pythagoras)
             </h4>
             <span className="text-[11px] font-mono text-stone-400">TS. David A. Phillips</span>
           </div>
@@ -331,7 +331,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               }`}
             >
               <Flame className="w-4 h-4 text-emerald-400" />
-              Trục Bản Mệnh Tử Vi Đẩu Số (Phương Đông)
+              Trục bản mệnh Tử vi đẩu số (phương Đông)
             </h4>
             <span className="text-[11px] font-mono text-stone-400">Lịch Âm TS. Hồ Ngọc Đức</span>
           </div>
@@ -453,7 +453,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                   }`}
                 >
                   <Award className="w-4 h-4 text-amber-500" />
-                  Các Cách Cục Đặc Biệt Phát Hiện
+                  Các cách cục đặc biệt phát hiện
                 </h4>
               </div>
               <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
@@ -490,7 +490,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                   }`}
                 >
                   <AlertTriangle className="w-4 h-4 text-rose-500" />
-                  Các Giờ Sinh Phạm Trẻ Thơ cần lưu ý
+                  Các giờ sinh phạm trẻ thơ cần lưu ý
                 </h4>
               </div>
               <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
@@ -519,9 +519,9 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             }`}
           >
             <Sparkles className="w-4 h-4 text-purple-400" />
-            Điểm Giao Thoa Giữa Bản Thể & Sứ Mệnh
+            Điểm giao thoa giữa bản thể & sứ mệnh
           </h4>
-          <span className="text-[11px] text-stone-400 font-mono">Đồng điệu Năng Lượng & Vận Hạn</span>
+          <span className="text-[11px] text-stone-400 font-mono">Đồng điệu năng lượng & vận hạn</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
@@ -532,7 +532,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
           >
             <div className="flex items-center gap-2 text-amber-500 font-bold text-sm">
               <CheckCircle2 className="w-4 h-4" />
-              1. Bản Mệnh & Số Chủ Đạo
+              1. Bản mệnh & số chủ đạo
             </div>
             <p className={theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}>
               {affinity.note}
@@ -546,7 +546,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
           >
             <div className="flex items-center gap-2 text-amber-500 font-bold text-sm">
               <CheckCircle2 className="w-4 h-4" />
-              2. Khát Vọng & Cung Thân
+              2. Khát vọng & cung Thân
             </div>
             <p className={theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}>
               Số Linh Hồn {nameAnalysis.soulNumber.formatted} phản ánh mong cầu tự tâm, khi bước vào tuổi trưởng thành (từ 30 tuổi trở đi) sẽ dần hội tụ và tìm về xu hướng của Cung Thân cư tại cung {thanCung?.cungName}.
@@ -560,7 +560,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
           >
             <div className="flex items-center gap-2 text-amber-500 font-bold text-sm">
               <CheckCircle2 className="w-4 h-4" />
-              3. Năm Cá Nhân & Lưu Niên
+              3. Năm cá nhân & lưu niên
             </div>
             <p className={theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}>
               Năm nay bạn ở Năm Cá Nhân Số {timeNumbers.personalYearNumber}. Kết hợp các cung hạn Tử Vi trong năm {info.canChiYear}, hãy nắm bắt nhịp điệu sinh khắc để tiến thoái có chừng mực, vững vàng tâm trí.
