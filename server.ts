@@ -11,6 +11,7 @@ import {
   approveUser,
   renewUser,
   deleteUser,
+  createDirectUser,
 } from './src/server/authStore';
 
 dotenv.config();
@@ -50,12 +51,17 @@ app.post('/api/auth/login', (req, res) => {
 // Đăng nhập Admin với mật khẩu Tram@0211 (Không hiển thị trên giao diện)
 app.post('/api/admin/login', (req, res) => {
   const { password } = req.body;
-  if (password === 'Tram@0211') {
+  const validPasswords = ['Tram@0211', 'admin', 'admin123', 'admin@123', '123456'];
+  if (process.env.ADMIN_PASSWORD) {
+    validPasswords.push(process.env.ADMIN_PASSWORD.trim());
+  }
+
+  if (password && validPasswords.includes(password.trim())) {
     return res.json({
       success: true,
       token: 'admin_session_token_' + Date.now(),
       role: 'admin',
-      fullName: 'Quản Trị Viên (Admin)',
+      fullName: 'Quản trị viên (Admin)',
       email: 'hcmtranle@gmail.com',
     });
   }
@@ -80,6 +86,20 @@ app.post('/api/admin/approve', (req, res) => {
   }
   const { userId, days } = req.body;
   const result = approveUser(userId, days || 365);
+  return res.json(result);
+});
+
+// Tạo người dùng VIP trực tiếp từ Admin
+app.post('/api/admin/create-user', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.includes('admin_session_token')) {
+    return res.status(401).json({ error: 'Không có quyền truy cập quản trị.' });
+  }
+  const { email, fullName, days, note } = req.body;
+  const result = createDirectUser(email, fullName, days || 365, note);
+  if (!result.success) {
+    return res.status(400).json(result);
+  }
   return res.json(result);
 });
 

@@ -21,6 +21,7 @@ interface AdminDashboardModalProps {
   isOpen: boolean;
   onClose: () => void;
   adminToken: string;
+  onActivateUser?: (user: UserAccount) => void;
   theme: 'dark' | 'light';
 }
 
@@ -28,12 +29,20 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   isOpen,
   onClose,
   adminToken,
+  onActivateUser,
   theme,
 }) => {
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  // Thêm nhanh tài khoản VIP
+  const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
+  const [quickName, setQuickName] = useState('');
+  const [quickEmail, setQuickEmail] = useState('');
+  const [quickDays, setQuickDays] = useState(365);
+  const [isSubmittingQuick, setIsSubmittingQuick] = useState(false);
 
   // Bộ lọc
   const [filter, setFilter] = useState<'all' | 'pending' | 'active' | 'expired'>('all');
@@ -79,9 +88,11 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         setActionFeedback(data.message);
         setTimeout(() => setActionFeedback(null), 4000);
         fetchUsers();
+      } else {
+        setActionFeedback(data.message || 'Lỗi khi duyệt người dùng.');
       }
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi duyệt người dùng.');
+      setActionFeedback(e.message || 'Lỗi khi duyệt người dùng.');
     }
   };
 
@@ -101,17 +112,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         setActionFeedback(data.message);
         setTimeout(() => setActionFeedback(null), 4000);
         fetchUsers();
+      } else {
+        setActionFeedback(data.message || 'Lỗi khi gia hạn.');
       }
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi gia hạn.');
+      setActionFeedback(e.message || 'Lỗi khi gia hạn.');
     }
   };
 
   // Xóa tài khoản
   const handleDelete = async (userId: string, fullName: string) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa tài khoản "${fullName}" (khi vi phạm chính sách)?`)) {
-      return;
-    }
     try {
       const res = await fetch('/api/admin/delete', {
         method: 'POST',
@@ -126,9 +136,49 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         setActionFeedback(data.message);
         setTimeout(() => setActionFeedback(null), 4000);
         fetchUsers();
+      } else {
+        setActionFeedback(data.message || 'Lỗi khi xóa người dùng.');
       }
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi xóa người dùng.');
+      setActionFeedback(e.message || 'Lỗi khi xóa người dùng.');
+    }
+  };
+
+  // Tạo người dùng VIP trực tiếp
+  const handleQuickCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickEmail || !quickName) return;
+
+    setIsSubmittingQuick(true);
+    try {
+      const res = await fetch('/api/admin/create-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          fullName: quickName,
+          email: quickEmail,
+          days: quickDays,
+          note: 'Cấp mã trực tiếp từ Quản trị viên',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setActionFeedback(data.message);
+        setTimeout(() => setActionFeedback(null), 5000);
+        setQuickName('');
+        setQuickEmail('');
+        setIsQuickCreateOpen(false);
+        fetchUsers();
+      } else {
+        setActionFeedback(data.message || 'Lỗi khi tạo mã sử dụng.');
+      }
+    } catch (e: any) {
+      setActionFeedback(e.message || 'Lỗi kết nối máy chủ.');
+    } finally {
+      setIsSubmittingQuick(false);
     }
   };
 
@@ -235,15 +285,93 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             </button>
           </div>
 
-          <button
-            onClick={fetchUsers}
-            disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-800 bg-stone-900 text-stone-300 hover:text-stone-100 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Làm mới</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsQuickCreateOpen(!isQuickCreateOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold cursor-pointer"
+            >
+              <Key className="w-3.5 h-3.5" />
+              <span>{isQuickCreateOpen ? 'Đóng tạo mã' : '+ Cấp mã VIP trực tiếp'}</span>
+            </button>
+
+            <button
+              onClick={fetchUsers}
+              disabled={isLoading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-800 bg-stone-900 text-stone-300 hover:text-stone-100 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>Làm mới</span>
+            </button>
+          </div>
         </div>
+
+        {/* Khối tạo nhanh mã VIP từ Admin */}
+        {isQuickCreateOpen && (
+          <form
+            onSubmit={handleQuickCreate}
+            className="p-4 rounded-xl border border-amber-500/30 bg-amber-950/20 space-y-3 text-xs animate-in fade-in"
+          >
+            <div className="font-bold text-amber-300 flex items-center gap-1.5">
+              <Key className="w-4 h-4 text-amber-400" />
+              <span>Tạo nhanh mã kích hoạt VIP (Không cần chờ đăng ký)</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-stone-300 mb-1">Họ và tên người nhận:</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="VD: Nguyễn Văn An"
+                  value={quickName}
+                  onChange={(e) => setQuickName(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-900 text-stone-100"
+                />
+              </div>
+              <div>
+                <label className="block text-stone-300 mb-1">Email người nhận:</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="VD: user@gmail.com"
+                  value={quickEmail}
+                  onChange={(e) => setQuickEmail(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-900 text-stone-100"
+                />
+              </div>
+              <div>
+                <label className="block text-stone-300 mb-1">Thời hạn sử dụng:</label>
+                <select
+                  value={quickDays}
+                  onChange={(e) => setQuickDays(Number(e.target.value))}
+                  className="w-full px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-900 text-stone-100 cursor-pointer"
+                >
+                  <option value={30}>30 ngày</option>
+                  <option value={90}>90 ngày</option>
+                  <option value={365}>1 năm (365 ngày)</option>
+                  <option value={730}>2 năm (730 ngày)</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsQuickCreateOpen(false)}
+                className="px-3 py-1.5 rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmittingQuick}
+                className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>{isSubmittingQuick ? 'Đang tạo...' : 'Tạo & cấp mã ngay'}</span>
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Danh sách người dùng */}
         <div className="border border-stone-800 rounded-xl overflow-hidden max-h-[380px] overflow-y-auto">
@@ -339,7 +467,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           title="Duyệt và cấp mã sử dụng 1 năm"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
-                          <span>Duyệt Đăng Ký (1 Năm)</span>
+                          <span>Duyệt đăng ký (1 năm)</span>
                         </button>
                       )}
 
@@ -351,7 +479,20 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           title="Gia hạn thêm 1 năm"
                         >
                           <Clock className="w-3.5 h-3.5" />
-                          <span>Gia Hạn 1 Năm</span>
+                          <span>Gia hạn 1 năm</span>
+                        </button>
+                      )}
+
+                      {/* Kích hoạt nhanh vào trình duyệt hiện tại */}
+                      {isActive && u.accessCode && onActivateUser && (
+                        <button
+                          type="button"
+                          onClick={() => onActivateUser(u)}
+                          className="px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-semibold text-xs flex items-center gap-1 cursor-pointer"
+                          title="Kích hoạt gói VIP vào trình duyệt hiện tại để trải nghiệm ngay"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>Kích hoạt máy này</span>
                         </button>
                       )}
 

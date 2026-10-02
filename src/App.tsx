@@ -1870,6 +1870,70 @@ export default function App() {
           theme={theme}
         />
       )}
+
+      {/* CÁC MODAL XÁC THỰC & QUẢN TRỊ VIÊN */}
+      <RegisterModal
+        isOpen={isRegisterModalOpen}
+        onClose={() => setIsRegisterModalOpen(false)}
+        onSuccess={(registeredEmail) => {
+          setShareFeedback(`Đã gửi đăng ký thành công cho ${registeredEmail}! Quản trị viên sẽ phê duyệt và cấp mã.`);
+          setTimeout(() => setShareFeedback(null), 5000);
+        }}
+        theme={theme}
+      />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onLoginSuccess={(userData) => {
+          setCurrentUser(userData);
+          if (userData.fullName) setFullName(userData.fullName);
+          setShareFeedback(`Xin chào ${userData.fullName}! Đã mở khóa 100% tính năng đầy đủ.`);
+          setTimeout(() => setShareFeedback(null), 4000);
+        }}
+        theme={theme}
+      />
+
+      <AdminLoginModal
+        isOpen={isAdminLoginModalOpen}
+        onClose={() => setIsAdminLoginModalOpen(false)}
+        onAdminLoginSuccess={(token) => {
+          setAdminToken(token);
+          localStorage.setItem('tsh_admin_token', token);
+          setCurrentUser({
+            fullName: 'Quản trị viên (Admin)',
+            aliasName: '',
+            avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80',
+            role: 'admin',
+            email: 'hcmtranle@gmail.com',
+          });
+          setIsAdminDashboardOpen(true);
+          setShareFeedback('Đăng nhập cổng quản trị viên thành công!');
+          setTimeout(() => setShareFeedback(null), 3000);
+        }}
+        theme={theme}
+      />
+
+      <AdminDashboardModal
+        isOpen={isAdminDashboardOpen}
+        onClose={() => setIsAdminDashboardOpen(false)}
+        adminToken={adminToken}
+        onActivateUser={(vipUser) => {
+          setCurrentUser({
+            fullName: vipUser.fullName,
+            email: vipUser.email,
+            role: 'vip',
+            accessCode: vipUser.accessCode,
+            expiresAt: vipUser.expiresAt,
+            avatar: vipUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          });
+          if (vipUser.fullName) setFullName(vipUser.fullName);
+          setIsAdminDashboardOpen(false);
+          setShareFeedback(`Đã kích hoạt gói VIP cho ${vipUser.fullName}!`);
+          setTimeout(() => setShareFeedback(null), 4000);
+        }}
+        theme={theme}
+      />
     </div>
   );
 }

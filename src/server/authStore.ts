@@ -248,3 +248,75 @@ export function deleteUser(userId: string): { success: boolean; message: string 
     message: `Đã xóa tài khoản ${target.fullName} (${target.email}) khỏi hệ thống.`,
   };
 }
+
+/**
+ * Tạo người dùng VIP trực tiếp từ Admin (không cần qua bước chờ duyệt)
+ */
+export function createDirectUser(
+  email: string,
+  fullName: string,
+  days: number = 365,
+  note?: string
+): { success: boolean; message: string; accessCode?: string; user?: UserAccount } {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = fullName.trim();
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, message: 'Địa chỉ email không hợp lệ.' };
+  }
+  if (!cleanName || cleanName.length < 2) {
+    return { success: false, message: 'Vui lòng nhập họ và tên đầy đủ.' };
+  }
+
+  const users = getAllUsers();
+  const existingIndex = users.findIndex((u) => u.email.toLowerCase() === cleanEmail);
+
+  const accessCode = generateAccessCode();
+  const approvedAt = new Date();
+  const expiresAt = new Date(approvedAt.getTime() + days * 24 * 60 * 60 * 1000);
+
+  if (existingIndex !== -1) {
+    users[existingIndex] = {
+      ...users[existingIndex],
+      fullName: cleanName,
+      status: 'active',
+      role: 'vip',
+      accessCode,
+      approvedAt: approvedAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      note: note?.trim() || users[existingIndex].note || '',
+    };
+    saveAllUsers(users);
+    return {
+      success: true,
+      message: `Đã cấp mới mã sử dụng cho ${cleanName}: ${accessCode}`,
+      accessCode,
+      user: users[existingIndex],
+    };
+  }
+
+  const newUser: UserAccount = {
+    id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    email: cleanEmail,
+    fullName: cleanName,
+    status: 'active',
+    role: 'vip',
+    accessCode,
+    createdAt: new Date().toISOString(),
+    approvedAt: approvedAt.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+    note: note?.trim() || 'Tạo trực tiếp từ Admin',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+  };
+
+  users.unshift(newUser);
+  saveAllUsers(users);
+
+  return {
+    success: true,
+    message: `Đã tạo tài khoản VIP thành công cho ${cleanName}! Mã kích hoạt: ${accessCode}`,
+    accessCode,
+    user: newUser,
+  };
+}
+

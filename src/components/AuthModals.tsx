@@ -187,7 +187,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-stone-950" />
-                  <span>Gửi Yêu Cầu Đăng Ký Đến Admin</span>
+                  <span>Gửi yêu cầu đăng ký đến Admin</span>
                 </>
               )}
             </button>
@@ -477,7 +477,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             ) : (
               <>
                 <Shield className="w-4 h-4 text-white" />
-                <span>Đăng Nhập Cổng Admin</span>
+                <span>Đăng nhập cổng Admin</span>
               </>
             )}
           </button>

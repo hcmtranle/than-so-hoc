@@ -245,7 +245,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                 </button>
               )}
 
-              {/* Lối vào đăng nhập Admin kín đáo */}
+              {/* Lối vào đăng nhập Admin */}
               {user.role !== 'admin' && (
                 <button
                   type="button"
@@ -253,11 +253,9 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                     setIsOpen(false);
                     onOpenAdminLoginModal();
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer text-stone-500 hover:text-stone-300 text-[11px] ${
-                    theme === 'dark' ? 'hover:bg-stone-900' : 'hover:bg-stone-100'
-                  }`}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 text-xs font-semibold mt-1"
                 >
-                  <Key className="w-3.5 h-3.5 text-stone-500" />
+                  <Shield className="w-4 h-4 text-rose-400" />
                   <span>Cổng quản trị viên (Admin)</span>
                 </button>
               )}
