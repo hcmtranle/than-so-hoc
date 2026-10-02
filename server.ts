@@ -4,6 +4,15 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import {
+  getAllUsers,
+  registerUser,
+  loginWithAccessCode,
+  approveUser,
+  renewUser,
+  deleteUser,
+} from './src/server/authStore';
+
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,6 +22,88 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '10mb' }));
+
+// ==========================================
+// CÁC ENDPOINT QUẢN TRỊ & XÁC THỰC NGƯỜI DÙNG
+// ==========================================
+
+// Đăng ký người dùng mới (Mỗi email chỉ được đăng ký 1 lần)
+app.post('/api/auth/register', (req, res) => {
+  const { email, fullName, note } = req.body;
+  const result = registerUser(email, fullName, note);
+  if (!result.success) {
+    return res.status(400).json(result);
+  }
+  return res.json(result);
+});
+
+// Đăng nhập bằng Email + Mã sử dụng (được cấp sau khi duyệt)
+app.post('/api/auth/login', (req, res) => {
+  const { email, accessCode } = req.body;
+  const result = loginWithAccessCode(email, accessCode);
+  if (!result.success) {
+    return res.status(400).json(result);
+  }
+  return res.json(result);
+});
+
+// Đăng nhập Admin với mật khẩu Tram@0211 (Không hiển thị trên giao diện)
+app.post('/api/admin/login', (req, res) => {
+  const { password } = req.body;
+  if (password === 'Tram@0211') {
+    return res.json({
+      success: true,
+      token: 'admin_session_token_' + Date.now(),
+      role: 'admin',
+      fullName: 'Quản Trị Viên (Admin)',
+      email: 'hcmtranle@gmail.com',
+    });
+  }
+  return res.status(401).json({ success: false, message: 'Mật khẩu quản trị viên không chính xác.' });
+});
+
+// Lấy danh sách người dùng cho Admin
+app.get('/api/admin/users', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.includes('admin_session_token')) {
+    return res.status(401).json({ error: 'Không có quyền truy cập quản trị.' });
+  }
+  const users = getAllUsers();
+  return res.json({ users });
+});
+
+// Duyệt đăng ký người dùng
+app.post('/api/admin/approve', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.includes('admin_session_token')) {
+    return res.status(401).json({ error: 'Không có quyền truy cập quản trị.' });
+  }
+  const { userId, days } = req.body;
+  const result = approveUser(userId, days || 365);
+  return res.json(result);
+});
+
+// Gia hạn tài khoản người dùng
+app.post('/api/admin/renew', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.includes('admin_session_token')) {
+    return res.status(401).json({ error: 'Không có quyền truy cập quản trị.' });
+  }
+  const { userId, additionalDays } = req.body;
+  const result = renewUser(userId, additionalDays || 365);
+  return res.json(result);
+});
+
+// Xóa người dùng khi vi phạm chính sách
+app.post('/api/admin/delete', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.includes('admin_session_token')) {
+    return res.status(401).json({ error: 'Không có quyền truy cập quản trị.' });
+  }
+  const { userId } = req.body;
+  const result = deleteUser(userId);
+  return res.json(result);
+});
 
 // Khởi tạo Gemini client server-side theo đúng chuẩn @google/genai SDK
 const getGeminiClient = () => {
@@ -34,7 +125,7 @@ const getGeminiClient = () => {
  */
 app.post('/api/interpret', async (req, res) => {
   try {
-    const { numerologyData, tuviData, focusArea } = req.body;
+    const { numerologyData, tuviData, focusArea, dualBirthData } = req.body;
 
     if (!numerologyData) {
       return res.status(400).json({ error: 'Thiếu dữ liệu Thần số học đã tính toán.' });
@@ -91,6 +182,14 @@ ${numerologyData.pyramids?.map((p: any) => `  + Đỉnh ${p.peakNumber}: ${p.age
 - Cung Mệnh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.cungChi || 'Chưa rõ'} (Chính tinh: ${tuviData?.cungs?.find((c: any) => c.isMenh)?.chinhTinh?.map((s: any) => `${s.name} [${s.dacTinh || 'Bình'}]`).join(', ') || 'Vô chính diệu'})
 - Cung Thân: ${tuviData?.cungs?.find((c: any) => c.isThan)?.cungChi || 'Chưa rõ'} (${tuviData?.cungs?.find((c: any) => c.isThan)?.cungName || ''})
 - Chủ Mệnh: ${tuviData?.info?.chuMenh}, Chủ Thân: ${tuviData?.info?.chuThan}
+${dualBirthData?.hasDualBirth ? `
+4. DỮ LIỆU DUNG HÒA 2 NGÀY SINH (THỰC TẾ & GIẤY TỜ):
+- Ngày sinh thực tế (70% bản thể sinh học): ${dualBirthData.realBirth?.day}/${dualBirthData.realBirth?.month}/${dualBirthData.realBirth?.year} (Số chủ đạo: ${dualBirthData.harmonyAnalysis?.realLifePath})
+- Ngày sinh giấy tờ (30% ngoại giao xã hội): ${dualBirthData.docBirth?.day}/${dualBirthData.docBirth?.month}/${dualBirthData.docBirth?.year} (Số chủ đạo: ${dualBirthData.harmonyAnalysis?.docLifePath})
+- Điểm hòa hợp: ${dualBirthData.harmonyAnalysis?.harmonyScore}% - Trạng thái: ${dualBirthData.harmonyAnalysis?.energyDynamic}
+- Nhận định: ${dualBirthData.harmonyAnalysis?.dualPersonaDescription}
+- Các con số giấy tờ bổ khuyết cho ngày thực tế: ${dualBirthData.harmonyAnalysis?.bridgingNumbers?.join(', ') || 'Không có'}
+=> YÊU CẦU: Hãy dành dung lượng xứng đáng trong bài luận để phân tích sâu sắc cách dung hòa giữa hai ngày sinh này, giúp đương số không bị giằng xé nội tâm mà phát huy trọn vẹn sức mạnh cả hai!` : ''}
 
 YÊU CẦU TRÌNH BÀY BẢN BÁO CÁO TOÀN DIỆN VỚI CẤU TRÚC 7 CHƯƠNG CHI TIẾT:
 # I. KHÍ CHẤT BẢN THỂ & SỰ GIAO THOA ĐÔNG - TÂY

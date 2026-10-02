@@ -11,6 +11,13 @@ import { NameEnhancer } from './components/NameEnhancer';
 import { TermTooltip } from './components/TermTooltip';
 import { ShareModal } from './components/ShareModal';
 import { SelfAlignment } from './components/SelfAlignment';
+import { analyzeDualBirth, DualBirthHarmonizationReport } from './utils/dualBirthHarmonization';
+import { DualBirthAnalysis } from './components/DualBirthAnalysis';
+import { UserProfileMenu, UserProfileData } from './components/UserProfileMenu';
+import { RegisterModal, LoginModal, AdminLoginModal } from './components/AuthModals';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { FixedFooter } from './components/FixedFooter';
+import { LockedFeatureGate } from './components/LockedFeatureGate';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
   Sparkles,
@@ -32,6 +39,10 @@ import {
   Share2,
   Copy,
   Check,
+  Scale,
+  Lock,
+  Crown,
+  Key,
 } from 'lucide-react';
 
 export default function App() {
@@ -59,10 +70,48 @@ export default function App() {
   const [birthPlace, setBirthPlace] = useState('Thành phố Hồ Chí Minh');
   const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
 
-  // Trạng thái kết quả tính toán
+  // Trạng thái 2 ngày sinh (Thực tế vs Giấy tờ)
+  const [hasDocBirth, setHasDocBirth] = useState<boolean>(false);
+  const [docBirthDay, setDocBirthDay] = useState<number>(15);
+  const [docBirthMonth, setDocBirthMonth] = useState<number>(10);
+  const [docBirthYear, setDocBirthYear] = useState<number>(1989);
+  const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport | null>(null);
+
+  // Trạng thái tài khoản người dùng & Quyền Admin
+  const [currentUser, setCurrentUser] = useState<UserProfileData>(() => {
+    const saved = localStorage.getItem('tsh_user_profile');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return {
+      fullName: 'Trần Thị Thu Hương',
+      aliasName: '',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      role: 'guest', // Khách mặc định chỉ xem 3-5 chỉ số cá nhân chính
+    };
+  });
+
+  useEffect(() => {
+    localStorage.setItem('tsh_user_profile', JSON.stringify(currentUser));
+  }, [currentUser]);
+
+  // Trạng thái các Modal xác thực
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isAdminLoginModalOpen, setIsAdminLoginModalOpen] = useState(false);
+  const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
+  const [adminToken, setAdminToken] = useState<string>(() => {
+    return localStorage.getItem('tsh_admin_token') || '';
+  });
+
+  const isVip = currentUser.role === 'vip' || currentUser.role === 'admin';
+
+  // Trạng thái kết quả tính toán (mặc định 'overview' hiển thị 5 chỉ số cá nhân chính)
   const [activeTab, setActiveTab] = useState<
-    'summary' | 'alignment' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources' | 'compatibility' | 'enhancer'
-  >('summary');
+    'summary' | 'alignment' | 'overview' | 'dual' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources' | 'compatibility' | 'enhancer'
+  >('overview');
 
   const [report, setReport] = useState<{
     numerology: FullNumerologyReport;
@@ -113,7 +162,7 @@ export default function App() {
     return true;
   };
 
-  const handleCalculate = (e?: React.FormEvent, targetTab: 'summary' | 'overview' = 'overview') => {
+  const handleCalculate = (e?: React.FormEvent, targetTab: 'summary' | 'overview' | 'dual' = 'overview') => {
     if (e) e.preventDefault();
     if (!validateInputs()) return;
 
@@ -129,8 +178,18 @@ export default function App() {
         gender
       );
 
+      // Tính toán dung hòa 2 ngày sinh (Thực tế vs Giấy tờ)
+      const dual = analyzeDualBirth(
+        fullName,
+        { day: birthDay, month: birthMonth, year: birthYear, hour: unknownHour ? undefined : birthHour },
+        hasDocBirth ? { day: docBirthDay, month: docBirthMonth, year: docBirthYear } : undefined,
+        aliasName,
+        gender
+      );
+
       setReport({ numerology: numReport, tuvi: tvReport });
-      setActiveTab(targetTab);
+      setDualBirthReport(dual);
+      setActiveTab(hasDocBirth && targetTab === 'overview' ? 'dual' : targetTab);
       setAiInterpretation(null);
       setAiError(null);
       setIsCalculating(false);
@@ -160,6 +219,7 @@ export default function App() {
           numerologyData: report.numerology,
           tuviData: report.tuvi,
           focusArea,
+          dualBirthData: dualBirthReport,
         }),
       });
 
@@ -362,14 +422,54 @@ export default function App() {
               title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh gồm đầy đủ nội dung để chia sẻ"
             >
               <Share2 className="w-3.5 h-3.5 text-stone-950" />
-              <span>Tổng Hợp & Chia Sẻ PDF</span>
+              <span className="hidden sm:inline">Tổng Hợp & Chia Sẻ PDF</span>
+              <span className="sm:hidden">PDF</span>
             </button>
+
+            {/* Nút Đăng Ký Sử Dụng Full Tính Năng cho Khách Thường */}
+            {!isVip && (
+              <button
+                onClick={() => setIsRegisterModalOpen(true)}
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-600/30 hover:from-amber-500/35 hover:to-amber-600/45 text-amber-300 border-amber-500/60 shadow-xs"
+                title="Đăng ký tài khoản thành viên để mở khóa 100% tính năng đầy đủ"
+              >
+                <Crown className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden sm:inline">Đăng Ký Full Tính Năng</span>
+                <span className="sm:hidden">Đăng Ký</span>
+              </button>
+            )}
+
+            {/* Menu Điều Chỉnh Của Người Dùng Ở Góc Phải */}
+            <UserProfileMenu
+              user={currentUser}
+              onUpdateProfile={(updated) => {
+                setCurrentUser((prev) => ({ ...prev, ...updated }));
+                if (updated.fullName) setFullName(updated.fullName);
+                if (updated.aliasName !== undefined) setAliasName(updated.aliasName);
+              }}
+              onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
+              onOpenLoginModal={() => setIsLoginModalOpen(true)}
+              onOpenAdminLoginModal={() => setIsAdminLoginModalOpen(true)}
+              onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
+              onLogout={() => {
+                setCurrentUser({
+                  fullName: 'Trần Thị Thu Hương',
+                  aliasName: '',
+                  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+                  role: 'guest',
+                });
+                setAdminToken('');
+                localStorage.removeItem('tsh_admin_token');
+              }}
+              theme={theme}
+            />
           </div>
         </div>
       </header>
 
       {/* 3. NỘI DUNG CHÍNH (WEB VIEW - NO PRINT) */}
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8 no-print">
+      <main className="max-w-6xl mx-auto px-4 py-8 pb-32 space-y-8 no-print">
         {/* Banner giới thiệu */}
         <section
           className={`p-6 rounded-2xl border shadow-2xl relative overflow-hidden transition-colors ${
@@ -573,6 +673,92 @@ export default function App() {
               </div>
             </div>
 
+            {/* Tùy chọn 2 Ngày Sinh (Thực tế vs Giấy tờ) */}
+            <div className="sm:col-span-2 lg:col-span-4 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.03] space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={hasDocBirth}
+                    onChange={(e) => setHasDocBirth(e.target.checked)}
+                    className="w-4 h-4 rounded border-amber-600/40 text-amber-500 focus:ring-0 cursor-pointer"
+                  />
+                  <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                    <Scale className="w-3.5 h-3.5 text-amber-400" />
+                    Tôi có ngày sinh trên giấy tờ khác ngày sinh thực tế
+                  </span>
+                </label>
+                <span className="text-[10px] text-stone-400 hidden sm:inline">
+                  Dung hòa 70% Thực tế & 30% Giấy tờ qua AI
+                </span>
+              </div>
+
+              {hasDocBirth && (
+                <div className="pt-2 border-t border-amber-500/20 grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-200">
+                  <div className="sm:col-span-3 text-[11px] text-stone-300">
+                    <span className="font-semibold text-sky-400">Nhập ngày sinh trên giấy tờ (CMND/CCCD/Khai sinh):</span>
+                    <span className="text-stone-400 ml-1">
+                      (Ngày sinh nhập phía trên là Ngày sinh thực tế cất tiếng khóc chào đời)
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-stone-400 mb-1">Ngày (Giấy tờ):</label>
+                    <select
+                      value={docBirthDay}
+                      onChange={(e) => setDocBirthDay(Number(e.target.value))}
+                      className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:outline-none focus:border-amber-500 ${
+                        theme === 'dark'
+                          ? 'bg-stone-900 border-stone-700 text-stone-100'
+                          : 'bg-stone-50 border-stone-300 text-stone-900'
+                      }`}
+                    >
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                        <option key={d} value={d}>
+                          Ngày {d}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-stone-400 mb-1">Tháng (Giấy tờ):</label>
+                    <select
+                      value={docBirthMonth}
+                      onChange={(e) => setDocBirthMonth(Number(e.target.value))}
+                      className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:outline-none focus:border-amber-500 ${
+                        theme === 'dark'
+                          ? 'bg-stone-900 border-stone-700 text-stone-100'
+                          : 'bg-stone-50 border-stone-300 text-stone-900'
+                      }`}
+                    >
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                        <option key={m} value={m}>
+                          Tháng {m}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-stone-400 mb-1">Năm (Giấy tờ):</label>
+                    <input
+                      type="number"
+                      value={docBirthYear}
+                      onChange={(e) => setDocBirthYear(Number(e.target.value))}
+                      min={1900}
+                      max={2030}
+                      className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:outline-none focus:border-amber-500 ${
+                        theme === 'dark'
+                          ? 'bg-stone-900 border-stone-700 text-stone-100'
+                          : 'bg-stone-50 border-stone-300 text-stone-900'
+                      }`}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Giờ sinh */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
@@ -704,10 +890,44 @@ export default function App() {
                 theme === 'dark' ? 'bg-[#181615] border-stone-800' : 'bg-white border-stone-200 shadow-xs'
               }`}
             >
-              {/* Tab Tổng Hợp Mới */}
+              {/* Tab 1: Tổng Quan (5 Chỉ Số Chính - Miễn phí) */}
+              <button
+                onClick={() => setActiveTab('overview')}
+                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'overview'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>Tổng Quan (5 Số Chính)</span>
+              </button>
+
+              {/* Tab 2 Ngày Sinh (Dung Hòa AI) */}
+              <button
+                onClick={() => setActiveTab('dual')}
+                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'dual'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : hasDocBirth
+                    ? 'text-amber-400 hover:text-amber-300 font-semibold'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+                title="Dung hòa và phân tích 2 ngày sinh (Thực tế vs Giấy tờ) bằng AI"
+              >
+                <Scale className="w-3.5 h-3.5 text-amber-400" />
+                <span>2 Ngày Sinh (Dung Hòa)</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
+              </button>
+
+              {/* Tab Tổng Hợp */}
               <button
                 onClick={() => setActiveTab('summary')}
-                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'summary'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -716,13 +936,14 @@ export default function App() {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                Tổng Hợp
+                <span>Tổng Hợp</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Điều Chỉnh Bản Thân */}
               <button
                 onClick={() => setActiveTab('alignment')}
-                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'alignment'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -730,26 +951,15 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <Compass className="w-3.5 h-3.5 text-amber-500" />
-                Điều Chỉnh Bản Thân
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Điều Chỉnh Bản Thân</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
-              <button
-                onClick={() => setActiveTab('overview')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === 'overview'
-                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
-                    : theme === 'dark'
-                    ? 'text-stone-400 hover:text-stone-200'
-                    : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                Tổng Quan
-              </button>
-
+              {/* Tab Thần Số Học Chi Tiết */}
               <button
                 onClick={() => setActiveTab('numerology')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'numerology'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -757,12 +967,14 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                Thần Số Học Pythagoras
+                <span>Thần Số Học Pythagoras</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Đỉnh Cao Cuộc Đời */}
               <button
                 onClick={() => setActiveTab('peaks')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'peaks'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -770,12 +982,14 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                Đỉnh Cao Cuộc Đời
+                <span>Đỉnh Cao Cuộc Đời</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Nợ Nghiệp */}
               <button
                 onClick={() => setActiveTab('karma')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'karma'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -783,12 +997,14 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                Nợ Nghiệp & Cải Thiện
+                <span>Nợ Nghiệp & Cải Thiện</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Chỉ Số Thời Gian */}
               <button
                 onClick={() => setActiveTab('timeline')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'timeline'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -796,12 +1012,14 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                Chỉ Số Thời Gian
+                <span>Chỉ Số Thời Gian</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Lá Số Tử Vi */}
               <button
                 onClick={() => setActiveTab('tuvi')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'tuvi'
                     ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
                     : theme === 'dark'
@@ -809,9 +1027,11 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                Lá Số Tử Vi
+                <span>Lá Số Tử Vi</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Diễn Giải AI */}
               <button
                 onClick={() => setActiveTab('ai')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
@@ -823,23 +1043,11 @@ export default function App() {
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                Diễn Giải AI (Gemini)
+                <span>Diễn Giải AI</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
-              <button
-                onClick={() => setActiveTab('sources')}
-                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'sources'
-                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
-                    : theme === 'dark'
-                    ? 'text-stone-400 hover:text-stone-200'
-                    : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                Nguồn Tri Thức
-              </button>
-
+              {/* Tab Hợp Tuổi */}
               <button
                 onClick={() => setActiveTab('compatibility')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
@@ -851,9 +1059,11 @@ export default function App() {
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                Hợp Tuổi / Cặp Đôi
+                <span>Hợp Tuổi / Cặp Đôi</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
+              {/* Tab Cải Thiện Tên */}
               <button
                 onClick={() => setActiveTab('enhancer')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
@@ -865,39 +1075,127 @@ export default function App() {
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Cải Thiện Tên Gọi
+                <span>Cải Thiện Tên Gọi</span>
+                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
+              </button>
+
+              {/* Tab Nguồn Tri Thức */}
+              <button
+                onClick={() => setActiveTab('sources')}
+                className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'sources'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Nguồn Tri Thức</span>
               </button>
             </div>
 
             {/* TAB 0: TỔNG HỢP ĐÔNG - TÂY */}
             {activeTab === 'summary' && (
-              <SummarySynthesis
-                numerology={report.numerology}
-                tuvi={report.tuvi}
-                onOpenAiTab={() => setActiveTab('ai')}
-                onRequestAi={handleRequestAi}
-                onOpenAlignmentTab={() => setActiveTab('alignment')}
-                onShare={handleShare}
-                isAiLoading={isAiLoading}
-                theme={theme}
-              />
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Báo Cáo Tổng Hợp Đa Chiều Đông - Tây"
+                  featureDescription="Bản tổng hợp tích hợp toàn diện 4 tầng tri thức: Bản Mệnh & Số Chủ Đạo, Kim Tự Tháp 4 Đỉnh Cao, Lá số Tử Vi 12 Cung và Chu kỳ thời gian. Dành riêng cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <SummarySynthesis
+                  numerology={report.numerology}
+                  tuvi={report.tuvi}
+                  onOpenAiTab={() => setActiveTab('ai')}
+                  onRequestAi={handleRequestAi}
+                  onOpenAlignmentTab={() => setActiveTab('alignment')}
+                  onShare={handleShare}
+                  isAiLoading={isAiLoading}
+                  theme={theme}
+                />
+              )
             )}
 
             {/* TAB ĐIỀU CHỈNH BẢN THÂN THEO NHỊP ĐIỆU VŨ TRỤ */}
             {activeTab === 'alignment' && (
-              <SelfAlignment
-                numerology={report.numerology}
-                tuvi={report.tuvi}
-                theme={theme}
-                onShare={handleShare}
-              />
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Điều Chỉnh Bản Thân Theo Nhịp Điệu Vũ Trụ"
+                  featureDescription="La bàn cá nhân: Năng lượng ngày cá nhân, Giờ hoàng đạo tương hợp, Màu sắc & Phương hướng phong thủy trợ mệnh. Dành riêng cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <SelfAlignment
+                  numerology={report.numerology}
+                  tuvi={report.tuvi}
+                  theme={theme}
+                  onShare={handleShare}
+                />
+              )
+            )}
+
+            {/* TAB DUNG HÒA 2 NGÀY SINH (THỰC TẾ VS GIẤY TỜ) */}
+            {activeTab === 'dual' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Phân Tích & Dung Hòa 2 Ngày Sinh (AI Lưỡng Nguyên Nhật)"
+                  featureDescription="Thuật toán AI phân tầng Lưỡng Nguyên Nhật: 70% Ngày sinh thực tế (Bản nguyên linh hồn) & 30% Ngày sinh giấy tờ (Trường sóng xã hội/pháp lý), phân tích xung đột và giải pháp chuyển hóa dung hòa."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <DualBirthAnalysis
+                  report={
+                    dualBirthReport ||
+                    analyzeDualBirth(
+                      fullName,
+                      { day: birthDay, month: birthMonth, year: birthYear, hour: unknownHour ? undefined : birthHour },
+                      hasDocBirth ? { day: docBirthDay, month: docBirthMonth, year: docBirthYear } : undefined,
+                      aliasName,
+                      gender
+                    )
+                  }
+                  theme={theme}
+                  onShare={handleShare}
+                />
+              )
             )}
 
             {/* TAB HỢP TUỔI / CẶP ĐÔI */}
-            {activeTab === 'compatibility' && <CompatibilityMatch theme={theme} />}
+            {activeTab === 'compatibility' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Phân Tích Tương Hợp Tuổi & Cặp Đôi"
+                  featureDescription="Đánh giá mức độ hòa hợp giữa 2 người qua Thần số học và Can Chi ngũ hành Bản mệnh. Dành cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <CompatibilityMatch theme={theme} />
+              )
+            )}
 
             {/* TAB CẢI THIỆN TÊN GỌI */}
-            {activeTab === 'enhancer' && <NameEnhancer theme={theme} />}
+            {activeTab === 'enhancer' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Bộ Công Cụ Cải Thiện Tên Gọi & Bổ Khuyết Mũi Tên"
+                  featureDescription="Khám phá tên đệm, tên thường gọi hoặc biệt danh giúp bổ sung các con số ảo phá thế mũi tên trống. Dành cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <NameEnhancer theme={theme} />
+              )
+            )}
 
             {/* TAB 1: TỔNG QUAN */}
             {activeTab === 'overview' && (
@@ -1086,17 +1384,91 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+
+                {/* Thông báo mời đăng ký mở khóa full nếu là khách */}
+                {!isVip && (
+                  <div
+                    className={`p-5 rounded-2xl border shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors ${
+                      theme === 'dark'
+                        ? 'bg-gradient-to-r from-amber-950/40 via-stone-900 to-amber-950/40 border-amber-500/40 text-stone-200'
+                        : 'bg-gradient-to-r from-amber-100/80 via-white to-amber-100/80 border-amber-300 text-stone-800'
+                    }`}
+                  >
+                    <div className="space-y-1 text-center sm:text-left">
+                      <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold text-amber-500 uppercase tracking-wide">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Chế Độ Khách: 5 Chỉ Số Cá Nhân Cốt Lõi
+                      </div>
+                      <p className={`text-xs max-w-xl ${theme === 'dark' ? 'text-stone-300' : 'text-stone-600'}`}>
+                        Bạn đang xem 5 chỉ số cá nhân cốt lõi. Để mở khóa toàn diện Lá số Tử Vi 12 cung, 4 Đỉnh cao Kim Tự Tháp, Phân tích 2 Ngày sinh dung hòa AI và Luận giải chi tiết, quý bạn vui lòng Đăng ký thành viên để Admin cấp Mã Sử Dụng.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsRegisterModalOpen(true)}
+                        className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 text-stone-950 font-bold rounded-xl text-xs hover:from-amber-500 hover:to-amber-400 shadow-md cursor-pointer whitespace-nowrap"
+                      >
+                        Đăng Ký Full Tính Năng
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsLoginModalOpen(true)}
+                        className={`px-3.5 py-2 border rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                          theme === 'dark'
+                            ? 'border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-300'
+                            : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-700'
+                        }`}
+                      >
+                        Đăng Nhập Mã
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
             {/* TAB 2: THẦN SỐ HỌC PYTHAGORAS CHI TIẾT */}
-            {activeTab === 'numerology' && <NumerologyChart report={report.numerology} />}
+            {activeTab === 'numerology' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Thần Số Học Pythagoras Chi Tiết Toàn Diện"
+                  featureDescription="Khám phá Biểu đồ Ngày sinh, Biểu đồ Tên, 8 Mũi tên cá tính, Chỉ số thiếu, Chỉ số lặp và Bài học linh hồn. Dành cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <NumerologyChart report={report.numerology} />
+              )
+            )}
 
             {/* TAB 3: ĐỈNH CAO CUỘC ĐỜI (KIM TỰ THÁP PYTHAGORAS) */}
-            {activeTab === 'peaks' && <PyramidPeakChart report={report.numerology} />}
+            {activeTab === 'peaks' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Kim Tự Tháp 4 Đỉnh Cao Cuộc Đời"
+                  featureDescription="4 mốc niên đại trưởng thành, con số thử thách và sứ mệnh từng đỉnh cao cuộc đời 27 năm. Dành cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <PyramidPeakChart report={report.numerology} />
+              )
+            )}
 
             {/* TAB 4: NỢ NGHIỆP & CẢI THIỆN */}
             {activeTab === 'karma' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Nợ Nghiệp & Con Đường Chuyển Hóa (13/4, 14/5, 16/7, 19/1)"
+                  featureDescription="Nhận diện các con số nợ nghiệp ẩn sâu qua các bước tính toán trung gian và cẩm nang hành động chuyển hóa nghiệp quả. Dành cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
               <div className="space-y-6">
                 <div
                   className={`p-6 rounded-2xl border shadow-xl space-y-4 ${
@@ -1193,145 +1565,178 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              )
             )}
 
             {/* TAB 5: CHỈ SỐ THỜI GIAN */}
             {activeTab === 'timeline' && (
-              <div
-                className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
-                  theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
-                  <div>
-                    <h4
-                      className={`font-serif font-bold text-base flex items-center gap-2 ${
-                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
-                      }`}
-                    >
-                      <TrendingUp className="w-5 h-5 text-amber-500" />
-                      Chu Kỳ 9 Năm Thay Đổi & Chỉ Số Thời Gian
-                    </h4>
-                    <span className="text-xs text-stone-400">
-                      Tính toán theo ngày giờ hiện tại tại Việt Nam (Asia/Ho_Chi_Minh)
-                    </span>
-                  </div>
-                  <span className="text-xs text-stone-400 font-mono">
-                    Năm thế giới (WYN): {report.numerology.timeNumbers.worldYearNumber}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                  {[
-                    { label: 'Năm Cá Nhân (PYN)', val: report.numerology.timeNumbers.personalYearNumber },
-                    { label: 'Tháng Cá Nhân', val: report.numerology.timeNumbers.personalMonthNumber },
-                    { label: 'Ngày Cá Nhân', val: report.numerology.timeNumbers.personalDayNumber },
-                    { label: 'Tuần Cá Nhân', val: report.numerology.timeNumbers.personalWeekNumber },
-                  ].map((t) => (
-                    <div
-                      key={t.label}
-                      className={`p-4 rounded-xl border ${
-                        theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
-                      }`}
-                    >
-                      <span className="text-xs text-stone-400">{t.label}</span>
-                      <div className="text-3xl font-extrabold text-amber-500 font-mono mt-1">{t.val}</div>
-                    </div>
-                  ))}
-                </div>
-
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Chu Kỳ Thời Gian & Dự Báo Vận Hạn"
+                  featureDescription="Chu kỳ 9 năm biến đổi, Năm cá nhân, Tháng cá nhân, Ngày cá nhân và Tuần cá nhân theo múi giờ Việt Nam. Dành riêng cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
                 <div
-                  className={`p-4 rounded-xl border text-xs space-y-2 ${
-                    theme === 'dark' ? 'bg-stone-900/40 border-stone-800' : 'bg-stone-50 border-stone-200'
+                  className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
+                    theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
                   }`}
                 >
-                  <div className="font-bold text-amber-500 text-sm">
-                    Ý nghĩa Năm Cá Nhân Số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
+                    <div>
+                      <h4
+                        className={`font-serif font-bold text-base flex items-center gap-2 ${
+                          theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                        }`}
+                      >
+                        <TrendingUp className="w-5 h-5 text-amber-500" />
+                        Chu Kỳ 9 Năm Thay Đổi & Chỉ Số Thời Gian
+                      </h4>
+                      <span className="text-xs text-stone-400">
+                        Tính toán theo ngày giờ hiện tại tại Việt Nam (Asia/Ho_Chi_Minh)
+                      </span>
+                    </div>
+                    <span className="text-xs text-stone-400 font-mono">
+                      Năm thế giới (WYN): {report.numerology.timeNumbers.worldYearNumber}
+                    </span>
                   </div>
-                  <p className="leading-relaxed text-stone-300">
-                    {report.numerology.timeNumbers.yearDescription}
-                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    {[
+                      { label: 'Năm Cá Nhân (PYN)', val: report.numerology.timeNumbers.personalYearNumber },
+                      { label: 'Tháng Cá Nhân', val: report.numerology.timeNumbers.personalMonthNumber },
+                      { label: 'Ngày Cá Nhân', val: report.numerology.timeNumbers.personalDayNumber },
+                      { label: 'Tuần Cá Nhân', val: report.numerology.timeNumbers.personalWeekNumber },
+                    ].map((t) => (
+                      <div
+                        key={t.label}
+                        className={`p-4 rounded-xl border ${
+                          theme === 'dark' ? 'bg-stone-900/60 border-stone-800' : 'bg-stone-50 border-stone-200'
+                        }`}
+                      >
+                        <span className="text-xs text-stone-400">{t.label}</span>
+                        <div className="text-3xl font-extrabold text-amber-500 font-mono mt-1">{t.val}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className={`p-4 rounded-xl border text-xs space-y-2 ${
+                      theme === 'dark' ? 'bg-stone-900/40 border-stone-800' : 'bg-stone-50 border-stone-200'
+                    }`}
+                  >
+                    <div className="font-bold text-amber-500 text-sm">
+                      Ý nghĩa Năm Cá Nhân Số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
+                    </div>
+                    <p className="leading-relaxed text-stone-300">
+                      {report.numerology.timeNumbers.yearDescription}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )
             )}
 
             {/* TAB 6: LÁ SỐ TỬ VI */}
-            {activeTab === 'tuvi' && <TuViChart chart={report.tuvi} onShare={handleShare} />}
+            {activeTab === 'tuvi' && (
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Bản Đồ Lá Số Tử Vi Đẩu Số 12 Cung Phương Đông"
+                  featureDescription="Bản đồ 4x4 truyền thống: 14 Chính tinh, Phụ tinh cát hung, Vòng Thái Tuế, Vòng Tràng Sinh, Cung Mệnh/Thân và Đại Hạn 10 năm. Dành riêng cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <TuViChart chart={report.tuvi} onShare={handleShare} />
+              )
+            )}
 
             {/* TAB 7: DIỄN GIẢI GEMINI AI */}
             {activeTab === 'ai' && (
-              <div
-                className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
-                  theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
-                  <div>
-                    <h4
-                      className={`font-serif font-bold text-base flex items-center gap-2 ${
-                        theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
-                      }`}
-                    >
-                      <Sparkles className="w-5 h-5 text-purple-400" />
-                      Luận Giải Chuyên Sâu Tích Hợp (Google Gemini AI)
-                    </h4>
-                    <p className="text-xs text-stone-400">
-                      Tầng 4 Kiểm soát đầu ra: Giọng ấm áp, tích cực, không định mệnh hóa, bám sát các số đã tính
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={handleRequestAi}
-                    disabled={isAiLoading}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-700 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {isAiLoading ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Đang phân tích và kiểm soát 4 tầng...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" />
-                        {aiInterpretation ? 'Tạo Lại Luận Giải Mới' : 'Tạo Luận Giải Chuyên Sâu'}
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {aiError && (
-                  <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-600/40 text-rose-300 text-xs">
-                    <span className="font-bold">Lỗi: </span>
-                    {aiError}
-                  </div>
-                )}
-
-                {aiInterpretation ? (
-                  <div
-                    className={`prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 whitespace-pre-line p-5 rounded-xl border ${
-                      theme === 'dark' ? 'bg-stone-900/60 border-stone-800 text-stone-200' : 'bg-stone-50 border-stone-200 text-stone-800'
-                    }`}
-                  >
-                    {aiInterpretation}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-purple-900/20 border border-purple-600/30 flex items-center justify-center mx-auto text-purple-400">
-                      <Sparkles className="w-6 h-6" />
+              !isVip ? (
+                <LockedFeatureGate
+                  featureTitle="Luận Giải Chuyên Sâu Tích Hợp Bằng Google Gemini AI"
+                  featureDescription="Hệ thống AI xử lý 4 tầng nguyên lý kết nối nhịp nhàng Thần số học và Tử Vi, tổng hợp cẩm nang phát triển bản thân. Dành riêng cho thành viên đã đăng ký."
+                  onOpenRegister={() => setIsRegisterModalOpen(true)}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  theme={theme}
+                />
+              ) : (
+                <div
+                  className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
+                    theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-stone-700/50">
+                    <div>
+                      <h4
+                        className={`font-serif font-bold text-base flex items-center gap-2 ${
+                          theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
+                        }`}
+                      >
+                        <Sparkles className="w-5 h-5 text-purple-400" />
+                        Luận Giải Chuyên Sâu Tích Hợp (Google Gemini AI)
+                      </h4>
+                      <p className="text-xs text-stone-400">
+                        Tầng 4 Kiểm soát đầu ra: Giọng ấm áp, tích cực, không định mệnh hóa, bám sát các số đã tính
+                      </p>
                     </div>
-                    <h5
-                      className={`font-serif font-bold ${
-                        theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+
+                    <button
+                      onClick={handleRequestAi}
+                      disabled={isAiLoading}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-700 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {isAiLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Đang phân tích và kiểm soát 4 tầng...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-3.5 h-3.5" />
+                          {aiInterpretation ? 'Tạo Lại Luận Giải Mới' : 'Tạo Luận Giải Chuyên Sâu'}
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {aiError && (
+                    <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-600/40 text-rose-300 text-xs">
+                      <span className="font-bold">Lỗi: </span>
+                      {aiError}
+                    </div>
+                  )}
+
+                  {aiInterpretation ? (
+                    <div
+                      className={`prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 whitespace-pre-line p-5 rounded-xl border ${
+                        theme === 'dark' ? 'bg-stone-900/60 border-stone-800 text-stone-200' : 'bg-stone-50 border-stone-200 text-stone-800'
                       }`}
                     >
-                      Sẵn Sàng Luận Giải Toàn Diện Với AI
-                    </h5>
-                    <p className="text-xs text-stone-400 max-w-md mx-auto">
-                      Nhấn nút bên trên để Gemini tổng hợp toàn bộ các con số Pythagoras và lá số Tử Vi thành bản báo cáo hành động thực tiễn cho bạn.
-                    </p>
-                  </div>
-                )}
-              </div>
+                      {aiInterpretation}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 space-y-3">
+                      <div className="w-12 h-12 rounded-full bg-purple-900/20 border border-purple-600/30 flex items-center justify-center mx-auto text-purple-400">
+                        <Sparkles className="w-6 h-6" />
+                      </div>
+                      <h5
+                        className={`font-serif font-bold ${
+                          theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
+                        }`}
+                      >
+                        Sẵn Sàng Luận Giải Toàn Diện Với AI
+                      </h5>
+                      <p className="text-xs text-stone-400 max-w-md mx-auto">
+                        Nhấn nút bên trên để Gemini tổng hợp toàn bộ các con số Pythagoras và lá số Tử Vi thành bản báo cáo hành động thực tiễn cho bạn.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )
             )}
 
             {/* TAB 8: KHO NGUỒN TRI THỨC */}

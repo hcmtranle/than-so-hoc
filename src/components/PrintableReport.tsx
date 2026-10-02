@@ -2,12 +2,14 @@ import React from 'react';
 import { FullNumerologyReport } from '../utils/numerology';
 import { TuViChartReport, CungInfo } from '../utils/tuvi';
 import { calculateDailyAlignment } from '../utils/dailyEnergy';
+import { DualBirthHarmonizationReport } from '../utils/dualBirthHarmonization';
 import numerologyKnowledge from '../data/numerologyKnowledge.json';
 
 interface PrintableReportProps {
   numerology: FullNumerologyReport;
   tuvi: TuViChartReport;
   aiInterpretation: string | null;
+  dualBirthReport?: DualBirthHarmonizationReport | null;
   isForPdf?: boolean;
 }
 
@@ -95,6 +97,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
   numerology,
   tuvi,
   aiInterpretation,
+  dualBirthReport,
   isForPdf = false,
 }) => {
   const { input, lifePath, nameAnalysis, timeNumbers, pyramids, birthChart, arrows, allKarmicDebts, dayNumber, attitudeNumber, maturityNumber } =
@@ -232,6 +235,42 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
             )}
           </div>
         </div>
+
+        {/* PHẦN ĐẶC BIỆT: DUNG HÒA 2 NGÀY SINH (NẾU CÓ) */}
+        {dualBirthReport?.hasDualBirth && dualBirthReport.docBirth && (
+          <div style={{ marginBottom: '24px', border: '1.5px solid #0284c7', backgroundColor: '#f0f9ff', borderRadius: '10px', padding: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #bae6fd', paddingBottom: '6px', marginBottom: '10px' }}>
+              <span style={{ backgroundColor: '#0284c7', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 'bold' }}>CHUYÊN ĐỀ</span>
+              <h3 style={{ fontSize: '13px', fontWeight: 'bold', color: '#0369a1', margin: 0, textTransform: 'uppercase' }}>
+                DUNG HÒA HAI TRƯỜNG NĂNG LƯỢNG NGÀY SINH (THỰC TẾ & GIẤY TỜ)
+              </h3>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '10px', marginBottom: '8px' }}>
+              <div style={{ backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e0f2fe' }}>
+                <strong style={{ color: '#0369a1' }}>• Ngày sinh thực tế (70% Cốt lõi):</strong> {dualBirthReport.realBirth.day}/{dualBirthReport.realBirth.month}/{dualBirthReport.realBirth.year}
+                <br />
+                Số Chủ Đạo: <strong style={{ color: '#92400e' }}>Số {dualBirthReport.harmonyAnalysis.realLifePath}</strong>
+              </div>
+              <div style={{ backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e0f2fe' }}>
+                <strong style={{ color: '#0369a1' }}>• Ngày sinh giấy tờ (30% Ngoại giao):</strong> {dualBirthReport.docBirth.day}/{dualBirthReport.docBirth.month}/{dualBirthReport.docBirth.year}
+                <br />
+                Số Chủ Đạo: <strong style={{ color: '#0284c7' }}>Số {dualBirthReport.harmonyAnalysis.docLifePath}</strong>
+              </div>
+            </div>
+
+            <div style={{ fontSize: '9.5px', color: '#334155', lineHeight: 1.4, textAlign: 'justify' }}>
+              <strong>Trạng thái tương quan:</strong> {dualBirthReport.harmonyAnalysis.energyDynamic} (Độ tương hợp {dualBirthReport.harmonyAnalysis.harmonyScore}%).
+              <br />
+              {dualBirthReport.harmonyAnalysis.dualPersonaDescription}
+              {dualBirthReport.harmonyAnalysis.bridgingNumbers.length > 0 && (
+                <div style={{ marginTop: '4px', color: '#047857' }}>
+                  <strong>Số bổ khuyết từ giấy tờ:</strong> Các con số [{dualBirthReport.harmonyAnalysis.bridgingNumbers.join(', ')}] giúp lấp đầy thế trống trong biểu đồ ngày sinh thực tế của bạn.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ========================================================= */}
         {/* MỤC II: HỆ THỐNG THẦN SỐ HỌC PYTHAGORAS TOÀN DIỆN */}

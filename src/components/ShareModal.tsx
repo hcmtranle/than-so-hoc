@@ -25,6 +25,7 @@ import {
   printVectorReport,
   GeneratePdfResult,
 } from '../utils/pdfGenerator';
+import { DualBirthHarmonizationReport } from '../utils/dualBirthHarmonization';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -40,6 +41,7 @@ interface ShareModalProps {
     tuvi: TuViChartReport;
   };
   aiInterpretation: string | null;
+  dualBirthReport?: DualBirthHarmonizationReport | null;
   theme: 'dark' | 'light';
 }
 
@@ -54,6 +56,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   aliasName,
   report,
   aiInterpretation,
+  dualBirthReport,
   theme,
 }) => {
   // Trạng thái tổng hợp PDF
@@ -523,6 +526,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             numerology={report.numerology}
             tuvi={report.tuvi}
             aiInterpretation={aiInterpretation}
+            dualBirthReport={dualBirthReport}
             isForPdf={true}
           />
         </div>
