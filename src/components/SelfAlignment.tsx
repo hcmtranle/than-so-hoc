@@ -38,6 +38,7 @@ export const SelfAlignment: React.FC<SelfAlignmentProps> = ({
   numerology,
   tuvi,
   theme,
+  onShare,
 }) => {
   // Trạng thái ngày được chọn để phân tích năng lượng
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
@@ -223,6 +224,18 @@ ${dailyData.contributionGuidance.communityImpact}
                 />
               </div>
             </div>
+
+            {onShare && (
+              <button
+                type="button"
+                onClick={onShare}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-amber-500/40 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 transition-colors cursor-pointer shadow-xs sm:ml-auto"
+                title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh và chia sẻ"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Tổng Hợp & Chia Sẻ PDF</span>
+              </button>
+            )}
           </div>
         </div>
       </section>

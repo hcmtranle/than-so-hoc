@@ -1,21 +1,30 @@
-import React, { useState } from 'react';
-import { 
-  X, 
-  Share2, 
-  Download, 
-  Copy, 
-  Check, 
-  Facebook, 
-  Send, 
-  MessageCircle, 
-  Instagram, 
-  FileText, 
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  Share2,
+  Download,
+  Copy,
+  Check,
+  Facebook,
+  Send,
+  MessageCircle,
+  FileText,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  Printer,
+  Sparkles,
+  AlertTriangle,
+  ExternalLink,
 } from 'lucide-react';
 import { FullNumerologyReport } from '../utils/numerology';
 import { TuViChartReport } from '../utils/tuvi';
 import { PrintableReport } from './PrintableReport';
+import {
+  generatePdfFromElement,
+  sharePdfFile,
+  printVectorReport,
+  GeneratePdfResult,
+} from '../utils/pdfGenerator';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -47,338 +56,473 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   aiInterpretation,
   theme,
 }) => {
+  // Trạng thái tổng hợp PDF
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [progressStep, setProgressStep] = useState<number>(0);
+  const [progressMsg, setProgressMsg] = useState<string>('');
+  const [pdfResult, setPdfResult] = useState<GeneratePdfResult | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [pdfSuccessMessage, setPdfSuccessMessage] = useState<string | null>(null);
+
+  // Trạng thái sao chép
   const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedText, setCopiedText] = useState(false);
-  const [pdfSuccess, setPdfSuccess] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
-  if (!isOpen) return null;
+  // Chuẩn bị tên file PDF chuẩn SEO & thân thiện
+  const cleanName = fullName.trim().replace(/\s+/g, '_');
+  const pdfFilename = `Bao_Cao_Tu_Vi_Than_So_Hoc_${cleanName}.pdf`;
 
-  // 1. Tạo liên kết chia sẻ chuyên sâu (Search Params)
-  const shareUrl = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(
-    fullName
-  )}&d=${birthDay}&m=${birthMonth}&y=${birthYear}&g=${encodeURIComponent(gender)}${
-    aliasName ? `&alias=${encodeURIComponent(aliasName)}` : ''
-  }`;
-
-  // 2. Tạo nội dung tóm tắt để chia sẻ (Chỉ chứa kết quả hệ thống luận giải, không chứa link)
+  // 1. Tạo tóm tắt nội dung báo cáo trích lục để gửi tin nhắn kèm file
   const menhCung = report.tuvi.cungs.find((c) => c.isMenh);
   const chinhTinhStr =
     menhCung && menhCung.chinhTinh.length > 0
       ? menhCung.chinhTinh.map((s) => s.name).join(', ')
       : 'Vô chính diệu';
 
-  const shareText = `🔮 HỒ SƠ TỔNG HỢP NHÂN SỐ HỌC & TỬ VI CHUYÊN SÂU: ${fullName}
-📅 Ngày sinh: ${birthDay}/${birthMonth}/${birthYear} (${report.tuvi.info.canChiYear})
+  const shareSummaryText = `📜 HỒ SƠ TỔNG HỢP NHÂN SỐ HỌC & LÁ SỐ TỬ VI ĐẨU SỐ TOÀN DIỆN
+==================================================
+👤 Đương số: ${fullName.toUpperCase()} (${gender})
+📅 Ngày sinh: ${birthDay}/${birthMonth}/${birthYear} (${report.tuvi.info.canChiYear}) - Giờ sinh: ${report.tuvi.info.solarHour}
 ✨ Bản Mệnh: ${report.tuvi.info.banMenh} - Cục: ${report.tuvi.info.cuc}
 🏛️ Cung Mệnh: Cung ${menhCung?.cungChi || 'Mệnh'} (${chinhTinhStr})
-⭐ Số Chủ Đạo (Life Path): ${report.numerology.lifePath.formatted}
-🎯 Số Sứ Mệnh: ${report.numerology.nameAnalysis.destinyNumber.formatted}
-💫 Số Linh Hồn: ${report.numerology.nameAnalysis.soulNumber.formatted}
-🌿 Năm Cá Nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}`;
+⭐ Con Số Chủ Đạo (Life Path): Số ${report.numerology.lifePath.formatted}
+🎯 Số Sứ Mệnh: Số ${report.numerology.nameAnalysis.destinyNumber.formatted}
+💫 Số Linh Hồn: Số ${report.numerology.nameAnalysis.soulNumber.formatted}
+🌿 Năm Cá Nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}
+==================================================
+Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được biên soạn tự động theo thuật toán Pythagoras & Lịch Âm Hồ Ngọc Đức.`;
 
-  // 3. Sao chép vào bộ nhớ tạm
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    } catch (e) {
-      // Fallback
-      const textarea = document.createElement('textarea');
-      textarea.value = shareUrl;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
+  // 2. Link chia sẻ ứng dụng nếu cần
+  const shareUrl = typeof window !== 'undefined'
+    ? `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(
+        fullName
+      )}&d=${birthDay}&m=${birthMonth}&y=${birthYear}&g=${encodeURIComponent(gender)}${
+        aliasName ? `&alias=${encodeURIComponent(aliasName)}` : ''
+      }`
+    : '';
+
+  // Tự động tổng hợp PDF khi mở Modal nếu chưa có kết quả
+  useEffect(() => {
+    if (isOpen && !pdfResult && !isGeneratingPdf) {
+      handleSynthesizePdf(false); // Biên soạn trước trong nền để người dùng bấm là có ngay
     }
-  };
+  }, [isOpen]);
 
-  const handleCopyText = async () => {
-    const fullText = shareText;
-    try {
-      await navigator.clipboard.writeText(fullText);
-      setCopiedText(true);
-      setTimeout(() => setCopiedText(false), 2500);
-    } catch (e) {
-      // Fallback
-      const textarea = document.createElement('textarea');
-      textarea.value = fullText;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopiedText(true);
-      setTimeout(() => setCopiedText(false), 2500);
-    }
-  };
+  // Hàm điều phối tổng hợp PDF
+  const handleSynthesizePdf = async (autoDownload: boolean = false) => {
+    if (isGeneratingPdf) return;
 
-  // 4. Xuất file PDF đẹp mắt thông qua html2pdf.js từ CDN
-  const handleDownloadPdf = () => {
     setIsGeneratingPdf(true);
-    setPdfSuccess(false);
+    setPdfError(null);
+    setProgressStep(1);
+    setProgressMsg('Đang tổng hợp nội dung các mục báo cáo...');
 
-    const triggerPdfGeneration = () => {
-      const sourceElement = document.getElementById('pdf-report-root-area');
-      if (!sourceElement) {
+    try {
+      // Đợi ngắn để DOM renderer ổn định
+      await new Promise((res) => setTimeout(res, 200));
+
+      const result = await generatePdfFromElement({
+        elementId: 'pdf-report-root-area',
+        filename: pdfFilename,
+        onProgress: (step, msg) => {
+          setProgressStep(step);
+          setProgressMsg(msg);
+        },
+        timeoutMs: 15000,
+      });
+
+      setPdfResult(result);
+      setIsGeneratingPdf(false);
+
+      if (autoDownload) {
+        result.download();
+        setPdfSuccessMessage('Đã tải xuống file PDF báo cáo thành công!');
+        setTimeout(() => setPdfSuccessMessage(null), 4000);
+      }
+    } catch (err: any) {
+      console.error('Lỗi khi tạo PDF:', err);
+      setIsGeneratingPdf(false);
+      setPdfError(err.message || 'Không thể tạo file PDF tự động.');
+    }
+  };
+
+  // Nút hành động chính: Chia sẻ sản phẩm file PDF
+  const handleShareProduct = async () => {
+    // Nếu chưa tạo xong PDF thì tạo ngay
+    let currentResult = pdfResult;
+    if (!currentResult) {
+      setIsGeneratingPdf(true);
+      try {
+        currentResult = await generatePdfFromElement({
+          elementId: 'pdf-report-root-area',
+          filename: pdfFilename,
+          onProgress: (step, msg) => {
+            setProgressStep(step);
+            setProgressMsg(msg);
+          },
+          timeoutMs: 15000,
+        });
+        setPdfResult(currentResult);
         setIsGeneratingPdf(false);
+      } catch (err: any) {
+        setIsGeneratingPdf(false);
+        setPdfError('Không thể tạo file PDF để chia sẻ. Hãy dùng chế độ xem/in ấn.');
         return;
       }
+    }
 
-      const formattedName = fullName.replace(/\s+/g, '_');
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `Bao_Cao_Tu_Vi_Than_So_Hoc_${formattedName}.pdf`,
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { 
-          scale: 1.5, // 1.5 is perfect for high sharpness while saving 50% CPU/Memory load on mobile devices
-          useCORS: true,
-          logging: false,
-          scrollY: 0,
-          scrollX: 0
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'avoid-all'] }
-      };
+    if (!currentResult) return;
 
-      // Captured directly from the offscreen rendered element to prevent sizing issues and freezes
-      (window as any).html2pdf().set(opt).from(sourceElement).save()
-        .then(() => {
-          setIsGeneratingPdf(false);
-          setPdfSuccess(true);
-          setTimeout(() => setPdfSuccess(false), 3000);
-        })
-        .catch((err: any) => {
-          console.error('PDF Generation Error:', err);
-          setIsGeneratingPdf(false);
-        });
-    };
+    const shareOutcome = await sharePdfFile(
+      currentResult.file,
+      `Báo Cáo Tổng Hợp Nhân Số Học & Tử Vi - ${fullName}`,
+      shareSummaryText
+    );
 
-    // Kiểm tra xem html2pdf đã được nạp chưa
-    if ((window as any).html2pdf) {
-      triggerPdfGeneration();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-      script.onload = () => {
-        triggerPdfGeneration();
-      };
-      script.onerror = () => {
-        console.error('Could not load html2pdf library');
-        setIsGeneratingPdf(false);
-      };
-      document.body.appendChild(script);
+    if (shareOutcome.success) {
+      setPdfSuccessMessage(
+        shareOutcome.sharedWithFile
+          ? 'Đã gửi chia sẻ tệp tin PDF thành công!'
+          : 'Đã chia sẻ thông tin báo cáo thành công!'
+      );
+      setTimeout(() => setPdfSuccessMessage(null), 3500);
+    } else if (shareOutcome.error && shareOutcome.error !== 'Người dùng đã hủy chia sẻ') {
+      // Nếu thiết bị không hỗ trợ chia sẻ tệp trực tiếp, tự động tải file về và sao chép văn bản
+      currentResult.download();
+      await handleCopySummary();
+      setPdfSuccessMessage('Đã tải file PDF về máy và sao chép tóm tắt để bạn gửi qua tin nhắn!');
+      setTimeout(() => setPdfSuccessMessage(null), 5000);
     }
   };
 
-  // 5. Đường dẫn chia sẻ trực tiếp ứng dụng (Chỉ chia sẻ kết quả luận giải, không chứa link)
-  const waShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
-  const tgShareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(shareText)}`;
+  // Nút: Tải xuống file PDF
+  const handleDownloadPdfClick = async () => {
+    if (pdfResult) {
+      pdfResult.download();
+      setPdfSuccessMessage('Đã tải xuống file PDF báo cáo thành công!');
+      setTimeout(() => setPdfSuccessMessage(null), 3500);
+    } else {
+      await handleSynthesizePdf(true);
+    }
+  };
+
+  // Nút: In hoặc Lưu PDF Vector (Không vỡ hạt)
+  const handlePrintVector = () => {
+    printVectorReport('pdf-report-root-area');
+  };
+
+  // Nút: Sao chép tóm tắt nội dung
+  const handleCopySummary = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareSummaryText);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareSummaryText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2500);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Nút: Sao chép link hồ sơ
+  const handleCopyLink = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         onClick={onClose}
-        className="absolute inset-0 bg-black/75 backdrop-blur-xs transition-opacity duration-300" 
+        className="fixed inset-0 bg-black/80 backdrop-blur-xs transition-opacity duration-300"
       />
 
       {/* Modal Container */}
-      <div 
-        className={`relative w-full max-w-2xl rounded-2xl border shadow-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 animate-in zoom-in-95 duration-200 transition-colors overflow-hidden ${
-          theme === 'dark' 
-            ? 'bg-[#141211] border-stone-800 text-stone-200' 
+      <div
+        className={`relative w-full max-w-2xl rounded-2xl border shadow-2xl p-5 sm:p-7 flex flex-col gap-6 animate-in zoom-in-95 duration-200 transition-colors z-10 my-auto ${
+          theme === 'dark'
+            ? 'bg-[#141211] border-stone-800 text-stone-200'
             : 'bg-white border-stone-200 text-stone-800'
         }`}
       >
-        {/* Header Close button */}
-        <button 
+        {/* Nút Đóng Modal */}
+        <button
           onClick={onClose}
           type="button"
-          className={`absolute top-4 right-4 p-1.5 rounded-lg border transition-colors cursor-pointer ${
-            theme === 'dark' 
-              ? 'text-stone-400 hover:text-stone-200 bg-stone-900 border-stone-800' 
+          className={`absolute top-4 right-4 p-2 rounded-xl border transition-colors cursor-pointer ${
+            theme === 'dark'
+              ? 'text-stone-400 hover:text-stone-200 bg-stone-900 border-stone-800'
               : 'text-stone-500 hover:text-stone-900 bg-stone-100 border-stone-200'
           }`}
+          aria-label="Đóng cửa sổ"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Cột Trái: Tạo & Tải báo cáo PDF */}
-        <div className="flex-1 flex flex-col justify-between p-4 rounded-xl border border-dashed border-amber-500/20 bg-amber-500/[0.02]">
-          <div className="space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
-              <FileText className="w-5 h-5 text-amber-500" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-amber-500 font-serif">
-                Xuất Báo Cáo PDF Đẹp Mắt
-              </h3>
-              <p className={`text-[11px] leading-relaxed mt-1 ${theme === 'dark' ? 'text-stone-400' : 'text-stone-500'}`}>
-                Hệ thống tự động biên soạn toàn bộ tri thức Pythagoras & Tử Vi của bạn vào tệp tin PDF tinh tế, chuẩn in ấn với thiết kế cao cấp, trang trọng.
-              </p>
-            </div>
+        {/* Tiêu đề Modal */}
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500 font-serif">
+              TỔNG HỢP & XUẤT BẢN BÁO CÁO TOÀN DIỆN
+            </span>
           </div>
-
-          <div className="mt-6 space-y-2">
-            <button
-              onClick={handleDownloadPdf}
-              disabled={isGeneratingPdf}
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-lg shadow-lg shadow-amber-900/10 flex items-center justify-center gap-2 cursor-pointer text-xs"
-            >
-              {isGeneratingPdf ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-stone-950" />
-                  Đang thiết lập PDF...
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4 text-stone-950" />
-                  Tải Xuống Báo Cáo PDF
-                </>
-              )}
-            </button>
-
-            {pdfSuccess && (
-              <div className="text-[11px] text-emerald-400 font-semibold text-center flex items-center justify-center gap-1.5 animate-in fade-in">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                Tải báo cáo PDF thành công!
-              </div>
-            )}
-          </div>
+          <h2 className="text-xl font-bold font-serif mt-1 text-amber-200 tracking-wide">
+            Chia Sẻ Sản Phẩm Báo Cáo PDF
+          </h2>
+          <p className={`text-xs mt-1 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
+            Hệ thống biên soạn tất cả các mục nội dung (Thông tin đương số, Luận giải Đông - Tây, Thần số học Pythagoras, Bản đồ 12 Cung Tử Vi, Năng lượng phong thủy và Luận giải chuyên sâu) thành <strong>1 file PDF hoàn chỉnh</strong> để bạn lưu trữ hoặc chia sẻ.
+          </p>
         </div>
 
-        {/* Cột Phải: Chia sẻ nhanh đến ứng dụng khác */}
-        <div className="flex-1 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-              <Share2 className="w-5 h-5 text-purple-400" />
+        {/* Khối Trạng Thái Tiến Trình Tổng Hợp PDF */}
+        <div
+          className={`p-4 rounded-xl border transition-all ${
+            theme === 'dark'
+              ? 'bg-stone-900/60 border-amber-900/40'
+              : 'bg-amber-50/50 border-amber-200'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <div className="flex items-center gap-2.5">
+              {isGeneratingPdf ? (
+                <Loader2 className="w-5 h-5 text-amber-500 animate-spin" />
+              ) : pdfResult ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+              ) : (
+                <FileText className="w-5 h-5 text-amber-500" />
+              )}
+              <div>
+                <div className="text-xs font-bold text-amber-400">
+                  {isGeneratingPdf
+                    ? 'Đang tổng hợp toàn bộ báo cáo vào file PDF...'
+                    : pdfResult
+                    ? 'Đã tổng hợp thành công 1 file PDF hoàn chỉnh!'
+                    : 'Báo cáo PDF đã sẵn sàng để tổng hợp'}
+                </div>
+                <div className={`text-[11px] ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
+                  {isGeneratingPdf
+                    ? progressMsg || 'Đang xử lý nội dung 5 mục chuyên sâu...'
+                    : pdfResult
+                    ? `Tệp tin: ${pdfFilename} (Bao gồm đầy đủ 5 mục)`
+                    : 'Nhấn nút bên dưới để tải xuống hoặc chia sẻ tệp PDF.'}
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-purple-400 font-serif">
-                Chia Sẻ Nhanh Bản Mệnh
-              </h3>
-              <p className={`text-[11px] leading-relaxed mt-1 ${theme === 'dark' ? 'text-stone-400' : 'text-stone-500'}`}>
-                Sao chép nhanh kết quả hoặc chia sẻ trực tiếp kết quả luận giải Đông - Tây của hệ thống mà không có liên kết đính kèm.
-              </p>
-            </div>
+
+            {/* Kích thước / Trạng thái */}
+            {pdfResult && (
+              <span className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                Sẵn Sàng
+              </span>
+            )}
           </div>
 
-          {/* Các nút mạng xã hội (Chỉ chia sẻ kết quả, không kèm link) */}
+          {/* Thanh tiến trình khi đang chạy */}
+          {isGeneratingPdf && (
+            <div className="w-full bg-stone-800 h-1.5 rounded-full overflow-hidden mt-3">
+              <div
+                className="bg-gradient-to-r from-amber-600 to-amber-400 h-full transition-all duration-300 rounded-full"
+                style={{ width: `${Math.max(15, progressStep * 25)}%` }}
+              />
+            </div>
+          )}
+
+          {/* Lỗi nếu có */}
+          {pdfError && (
+            <div className="mt-3 p-2.5 rounded-lg bg-rose-950/40 border border-rose-800 text-[11px] text-rose-300 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{pdfError}</span>
+              </div>
+              <button
+                onClick={() => handleSynthesizePdf(false)}
+                className="px-2 py-1 bg-rose-600 text-white rounded text-[10px] font-semibold cursor-pointer"
+              >
+                Thử lại
+              </button>
+            </div>
+          )}
+
+          {/* Thông báo thành công */}
+          {pdfSuccessMessage && (
+            <div className="mt-3 p-2 rounded-lg bg-emerald-950/40 border border-emerald-800 text-[11px] text-emerald-300 flex items-center gap-1.5 animate-in fade-in">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{pdfSuccessMessage}</span>
+            </div>
+          )}
+        </div>
+
+        {/* CÁC NÚT HÀNH ĐỘNG CHÍNH VỚI FILE PDF */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Nút 1: Chia Sẻ Sản Phẩm File PDF (Mục tiêu cốt lõi của nút Chia Sẻ) */}
+          <button
+            onClick={handleShareProduct}
+            disabled={isGeneratingPdf}
+            type="button"
+            className="w-full py-3 px-4 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/20 flex items-center justify-center gap-2 cursor-pointer text-xs transition-all active:scale-[0.99] disabled:opacity-50"
+            title="Tổng hợp và gửi file PDF đầy đủ qua ứng dụng chia sẻ"
+          >
+            {isGeneratingPdf ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-stone-950" />
+                <span>Đang xử lý PDF ({progressStep}/4)...</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4 text-stone-950" />
+                <span>Chia Sẻ File PDF Sản Phẩm</span>
+              </>
+            )}
+          </button>
+
+          {/* Nút 2: Tải Xuống Báo Cáo PDF (Khắc phục lỗi treo) */}
+          <button
+            onClick={handleDownloadPdfClick}
+            disabled={isGeneratingPdf}
+            type="button"
+            className="w-full py-3 px-4 bg-gradient-to-r from-stone-800 to-stone-700 hover:from-stone-700 hover:to-stone-600 text-amber-200 border border-amber-600/40 font-bold rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer text-xs transition-all active:scale-[0.99] disabled:opacity-50"
+            title="Lưu file PDF báo cáo đầy đủ về máy tính hoặc điện thoại"
+          >
+            <Download className="w-4 h-4 text-amber-400" />
+            <span>Tải Xuống Báo Cáo PDF (.pdf)</span>
+          </button>
+        </div>
+
+        {/* HÀNH ĐỘNG PHỤ: IN / LƯU VECTOR & SAO CHÉP */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-800/80">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrintVector}
+              type="button"
+              className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                theme === 'dark'
+                  ? 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-300'
+                  : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-amber-900'
+              }`}
+              title="Mở hộp thoại in ấn độ phân giải cao chuẩn vector (Lưu PDF sắc nét)"
+            >
+              <Printer className="w-3.5 h-3.5 text-amber-400" />
+              <span>Xem & In Báo Cáo PDF</span>
+            </button>
+
+            <button
+              onClick={handleCopySummary}
+              type="button"
+              className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                copiedSummary
+                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                  : theme === 'dark'
+                  ? 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-300'
+                  : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-amber-900'
+              }`}
+            >
+              {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedSummary ? 'Đã Sao Chép Báo Cáo!' : 'Sao Chép Tóm Tắt'}</span>
+            </button>
+          </div>
+
+          <button
+            onClick={handleCopyLink}
+            type="button"
+            className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              copiedLink
+                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                : theme === 'dark'
+                ? 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                : 'bg-stone-100 border-stone-200 text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <ExternalLink className="w-3.5 h-3.5" />}
+            <span>{copiedLink ? 'Đã Sao Chép Link!' : 'Sao Chép Link'}</span>
+          </button>
+        </div>
+
+        {/* Chia Sẻ Nhanh Qua Các Kênh Mạng Xã Hội */}
+        <div className="space-y-2 pt-1 border-t border-stone-800/80">
+          <div className="text-[11px] text-stone-400 font-medium">
+            Chia sẻ nhanh tóm tắt hồ sơ đính kèm:
+          </div>
           <div className="grid grid-cols-3 gap-2">
             <a
               href="https://www.facebook.com"
               target="_blank"
               rel="noopener noreferrer"
               onClick={async (e) => {
-                try {
-                  await navigator.clipboard.writeText(shareText);
-                  setCopiedText(true);
-                  setTimeout(() => setCopiedText(false), 2500);
-                } catch (err) {
-                  console.error(err);
-                }
+                await handleCopySummary();
               }}
-              className="py-2.5 px-3 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-600/30 hover:border-blue-500 rounded-lg text-xs font-semibold flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer"
+              className="py-2 px-3 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-600/30 hover:border-blue-500 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-center transition-all cursor-pointer"
             >
-              <Facebook className="w-5 h-5 text-blue-500" />
-              <span className="truncate">FB (Sao chép)</span>
+              <Facebook className="w-4 h-4 text-blue-500" />
+              <span>Facebook</span>
             </a>
             <a
-              href={waShareUrl}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent(shareSummaryText)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-2.5 px-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:border-emerald-500 rounded-lg text-xs font-semibold flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer"
+              className="py-2 px-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:border-emerald-500 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-center transition-all cursor-pointer"
             >
-              <MessageCircle className="w-5 h-5 text-emerald-500" />
+              <MessageCircle className="w-4 h-4 text-emerald-500" />
               <span>WhatsApp</span>
             </a>
             <a
-              href={tgShareUrl}
+              href={`https://t.me/share/url?url=&text=${encodeURIComponent(shareSummaryText)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-2.5 px-3 bg-sky-600/10 hover:bg-sky-600/20 text-sky-400 border border-sky-600/30 hover:border-sky-500 rounded-lg text-xs font-semibold flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer"
+              className="py-2 px-3 bg-sky-600/10 hover:bg-sky-600/20 text-sky-400 border border-sky-600/30 hover:border-sky-500 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-center transition-all cursor-pointer"
             >
-              <Send className="w-5 h-5 text-sky-500" />
+              <Send className="w-4 h-4 text-sky-500" />
               <span>Telegram</span>
             </a>
-          </div>
-
-          {/* Thiết bị chia sẻ trực tiếp (Zalo, Messenger...) nếu có hỗ trợ Web Share API */}
-          {typeof navigator !== 'undefined' && navigator.share && (
-            <button
-              onClick={async () => {
-                try {
-                  await navigator.share({
-                    title: `Kết quả luận giải - ${fullName}`,
-                    text: shareText
-                  });
-                } catch (e) {
-                  console.log('User cancelled share or share failed', e);
-                }
-              }}
-              className="w-full py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-purple-600/10 hover:bg-purple-600/20 border-purple-600/30 text-purple-400"
-            >
-              <Share2 className="w-3.5 h-3.5 text-purple-400" />
-              <span>Chia sẻ thiết bị (Zalo, Messenger...)</span>
-            </button>
-          )}
-
-          {/* Instagram Note & Copy links */}
-          <div className="space-y-2">
-            <div className="flex gap-2">
-              <button
-                onClick={handleCopyLink}
-                className={`flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  copiedLink 
-                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400' 
-                    : theme === 'dark'
-                    ? 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-300'
-                    : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-amber-900'
-                }`}
-              >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedLink ? 'Đã Sao Chép!' : 'Sao Chép Link'}
-              </button>
-
-              <button
-                onClick={handleCopyText}
-                className={`flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  copiedText 
-                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400' 
-                    : theme === 'dark'
-                    ? 'bg-stone-900 border-stone-800 text-stone-300 hover:text-amber-300'
-                    : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-amber-900'
-                }`}
-              >
-                {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedText ? 'Đã Sao Chép!' : 'Sao Chép Kết Quả'}
-              </button>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-stone-900/30 border border-stone-800/80 text-[10px] text-stone-500 flex gap-2">
-              <Instagram className="w-4 h-4 text-pink-500 shrink-0 mt-0.5" />
-              <p className="leading-normal">
-                <span className="font-semibold text-stone-400">Gợi ý cho Instagram:</span> Hãy sao chép kết quả luận giải ở trên để đính kèm vào tin nhắn riêng hoặc đăng lên bài viết của bạn.
-              </p>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Offscreen template for PDF generation, fully layouted by browser so html2canvas computes correct dimensions instantly */}
-      <div style={{ position: 'absolute', left: '-9999px', top: '-9999px', width: '800px', overflow: 'hidden' }}>
-        <div id="pdf-report-root-area" style={{ backgroundColor: '#ffffff', color: '#1c1917' }}>
-          <PrintableReport 
-            numerology={report.numerology} 
-            tuvi={report.tuvi} 
-            aiInterpretation={aiInterpretation} 
+      {/* CONTAINER CHỨA NỘI DUNG BÁO CÁO PHỤC VỤ XUẤT PDF & IN ẤN */}
+      {/* Sử dụng opacity: 0.001 và fixed coordinates để html2canvas tính đúng kích thước mà không bị lệch hay treo */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '0px',
+          left: '0px',
+          width: '800px',
+          opacity: 0.001,
+          pointerEvents: 'none',
+          zIndex: -999,
+          overflow: 'visible',
+        }}
+      >
+        <div id="pdf-report-root-area">
+          <PrintableReport
+            numerology={report.numerology}
+            tuvi={report.tuvi}
+            aiInterpretation={aiInterpretation}
             isForPdf={true}
           />
         </div>

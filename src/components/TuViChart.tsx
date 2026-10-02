@@ -1,9 +1,10 @@
 import React, { useRef } from 'react';
 import { TuViChartReport, CungInfo } from '../utils/tuvi';
-import { Download, AlertCircle } from 'lucide-react';
+import { Download, AlertCircle, Share2 } from 'lucide-react';
 
 interface TuViChartProps {
   chart: TuViChartReport;
+  onShare?: () => void;
 }
 
 // Bố cục lưới 4x4 truyền thống của Lá số Tử Vi:
@@ -26,7 +27,7 @@ const GRID_CELLS: { [key: string]: number } = {
   '3-3': 11, // Hợi
 };
 
-export const TuViChart: React.FC<TuViChartProps> = ({ chart }) => {
+export const TuViChart: React.FC<TuViChartProps> = ({ chart, onShare }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const { info, cungs, warning } = chart;
 
@@ -56,13 +57,27 @@ export const TuViChart: React.FC<TuViChartProps> = ({ chart }) => {
         <div className="text-xs text-stone-400">
           Bản quyền thuật toán: Lịch Âm Hồ Ngọc Đức & Tử Vi Đẩu Số truyền thống
         </div>
-        <button
-          onClick={handleDownloadImage}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-600/40 rounded-lg transition-colors cursor-pointer"
-        >
-          <Download className="w-3.5 h-3.5" />
-          In hoặc Lưu PDF Lá Số
-        </button>
+        <div className="flex items-center gap-2">
+          {onShare && (
+            <button
+              onClick={onShare}
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg transition-colors cursor-pointer"
+              title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh và chia sẻ"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Tổng Hợp & Chia Sẻ PDF</span>
+            </button>
+          )}
+          <button
+            onClick={handleDownloadImage}
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 rounded-lg transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            In hoặc Lưu PDF Lá Số
+          </button>
+        </div>
       </div>
 
       {/* Lưới Lá Số 4x4 */}

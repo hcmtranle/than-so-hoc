@@ -354,16 +354,15 @@ export default function App() {
               )}
             </button>
 
-            {/* Nút In Báo Cáo */}
             {/* Nút Chia Sẻ Báo Cáo */}
             <button
               onClick={handleShare}
               type="button"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 border-amber-500 shadow-sm"
-              title="Chia sẻ hồ sơ Thần số học & Tử Vi qua Web Share API hoặc liên kết"
+              title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh gồm đầy đủ nội dung để chia sẻ"
             >
               <Share2 className="w-3.5 h-3.5 text-stone-950" />
-              <span>Chia Sẻ Hồ Sơ</span>
+              <span>Tổng Hợp & Chia Sẻ PDF</span>
             </button>
           </div>
         </div>
@@ -1257,7 +1256,7 @@ export default function App() {
             )}
 
             {/* TAB 6: LÁ SỐ TỬ VI */}
-            {activeTab === 'tuvi' && <TuViChart chart={report.tuvi} />}
+            {activeTab === 'tuvi' && <TuViChart chart={report.tuvi} onShare={handleShare} />}
 
             {/* TAB 7: DIỄN GIẢI GEMINI AI */}
             {activeTab === 'ai' && (

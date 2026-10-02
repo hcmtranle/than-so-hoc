@@ -1,6 +1,7 @@
 import React from 'react';
 import { FullNumerologyReport } from '../utils/numerology';
-import { TuViChartReport } from '../utils/tuvi';
+import { TuViChartReport, CungInfo } from '../utils/tuvi';
+import { calculateDailyAlignment } from '../utils/dailyEnergy';
 import numerologyKnowledge from '../data/numerologyKnowledge.json';
 
 interface PrintableReportProps {
@@ -10,27 +11,81 @@ interface PrintableReportProps {
   isForPdf?: boolean;
 }
 
-const CungMiniBox: React.FC<{ cung: any }> = ({ cung }) => {
-  if (!cung) return <div className="border border-stone-200 min-h-[55px] bg-stone-50/5" />;
-  
+// Bảng tra cứu ý nghĩa ngắn gọn của 12 cung Tử Vi khi lập báo cáo
+const CUNG_DESCRIPTIONS: Record<string, string> = {
+  'Mệnh': 'Bản thể, tính cách cốt lõi, tư chất thông tuệ, tướng mạo và mức độ thụ hưởng phúc thọ trong cả cuộc đời.',
+  'Phụ Mẫu': 'Mối quan hệ với song thân phụ mẫu, gia đạo thời thơ ấu, phúc đức và sự nâng đỡ từ gia đình.',
+  'Phúc Đức': 'Phúc trạch tổ tiên truyền lại, đời sống tâm linh, thọ yểu và khả năng hóa giải tai ương trong những lúc ngặt nghèo.',
+  'Điền Trạch': 'Cơ nghiệp gia sản, nhà cửa đất đai, khả năng tích lũy bất động sản và môi trường sinh sống.',
+  'Quan Lộc': 'Con đường công danh sự nghiệp, chức vị, học vấn, phong cách làm việc và mức độ thăng tiến xã hội.',
+  'Nô Bộc': 'Mối quan hệ với bạn bè, đồng nghiệp, cấp dưới, đối tác làm ăn và khả năng quy tụ nhân tâm.',
+  'Thiên Di': 'Môi trường xã hội bên ngoài, những chuyến đi xa, xuất ngoại, tài ngoại giao và vận may khi rời quê hương.',
+  'Tật Ách': 'Sức khỏe cơ thể, các bệnh lý tiềm ẩn, tai ương tật ách cần phòng ngừa và cách dưỡng sinh phù hợp.',
+  'Tài Bạch': 'Tiền tài vật chất, khả năng tạo ra thu nhập, phương thức quản lý tài chính và mức độ giàu có bền vững.',
+  'Tử Tức': 'Đường con cái, số lượng, tư chất hậu duệ, sự hòa hợp và hiếu thuận của con cái với cha mẹ.',
+  'Phu Thê': 'Duyên nợ trăm năm, tính cách và phẩm chất của người phối ngẫu, hạnh phúc và thử thách trong hôn nhân.',
+  'Huynh Đệ': 'Tình cảm anh chị em ruột thịt, sự tương trợ giúp đỡ lẫn nhau và hòa khí trong nội tộc.',
+};
+
+// Khối hiển thị 1 Cung trong Lưới 4x4
+const CungMiniCell: React.FC<{ cung?: CungInfo }> = ({ cung }) => {
+  if (!cung) {
+    return <div style={{ border: '1px solid #e5e7eb', minHeight: '68px', backgroundColor: '#f9fafb', borderRadius: '6px' }} />;
+  }
+
+  const isMenh = cung.isMenh;
+  const isThan = cung.isThan;
+
+  let bg = '#ffffff';
+  let border = '1px solid #d1d5db';
+  if (isMenh) {
+    bg = '#fef3c7';
+    border = '1.5px solid #b45309';
+  } else if (isThan) {
+    bg = '#f5f3ff';
+    border = '1px solid #7c3aed';
+  }
+
   return (
-    <div 
-      className={`p-1.5 border border-stone-300 flex flex-col justify-between min-h-[55px] text-[8px] rounded-lg ${
-        cung.isMenh 
-          ? 'bg-amber-50/70 border-amber-800/60 font-semibold shadow-xs' 
-          : cung.isThan 
-          ? 'bg-stone-50 border-stone-500/60 font-medium shadow-xs' 
-          : 'bg-stone-50/10'
-      }`}
+    <div
+      style={{
+        padding: '5px',
+        backgroundColor: bg,
+        border: border,
+        borderRadius: '6px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        minHeight: '68px',
+        fontSize: '8px',
+        lineHeight: 1.2,
+      }}
     >
-      <div className="flex justify-between items-center border-b border-stone-200/50 pb-0.5 mb-1">
-        <span className="font-bold text-amber-950 text-[9px]">{cung.cungName}</span>
-        <span className="text-stone-400 font-mono text-[7px]">{cung.cungChi}</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e5e7eb', paddingBottom: '2px', marginBottom: '3px' }}>
+        <span style={{ fontWeight: 'bold', color: isMenh ? '#92400e' : '#1c1917', fontSize: '9px' }}>
+          {cung.cungName}
+          {isThan && <span style={{ marginLeft: '2px', color: '#7c3aed', fontSize: '7px' }}>(Thân)</span>}
+        </span>
+        <span style={{ color: '#6b7280', fontSize: '7.5px', fontFamily: 'monospace' }}>
+          {cung.cungCan} {cung.cungChi}
+        </span>
       </div>
-      <div className="text-[7px] text-stone-600 leading-tight">
-        {cung.chinhTinh.length > 0
-          ? cung.chinhTinh.map((ct: any) => `${ct.name}${ct.dacTinh ? `(${ct.dacTinh})` : ''}`).join(', ')
-          : 'Vô chính diệu'}
+
+      <div style={{ margin: '2px 0', minHeight: '22px' }}>
+        {cung.chinhTinh.length > 0 ? (
+          cung.chinhTinh.map((ct, idx) => (
+            <div key={idx} style={{ color: '#b45309', fontWeight: 'bold', fontSize: '7.5px' }}>
+              {ct.name} {ct.dacTinh ? `(${ct.dacTinh})` : ''}
+            </div>
+          ))
+        ) : (
+          <span style={{ color: '#9ca3af', fontStyle: 'italic', fontSize: '7.5px' }}>Vô chính diệu</span>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f3f4f6', paddingTop: '2px', fontSize: '7px', color: '#6b7280' }}>
+        <span>ĐH: <strong style={{ color: '#92400e' }}>{cung.daiHan}</strong></span>
+        <span>{cung.phuTinh.length} sao phụ</span>
       </div>
     </div>
   );
@@ -42,287 +97,506 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
   aiInterpretation,
   isForPdf = false,
 }) => {
-  const { input, lifePath, nameAnalysis, timeNumbers, pyramids, birthChart, arrows, allKarmicDebts, dayNumber } =
+  const { input, lifePath, nameAnalysis, timeNumbers, pyramids, birthChart, arrows, allKarmicDebts, dayNumber, attitudeNumber, maturityNumber } =
     numerology;
   const { info, cungs } = tuvi;
 
   const lpKey = lifePath.formatted;
   const lpInfo = (numerologyKnowledge.lifePathNumbers as any)[lpKey];
 
+  // Tính năng lượng ngày hôm nay
+  const dailyData = calculateDailyAlignment(numerology, tuvi, new Date());
+
+  // Tìm cung Mệnh và Thân
+  const menhCung = cungs.find((c) => c.isMenh);
+  const thanCung = cungs.find((c) => c.isThan);
+
+  // Lấy các cung theo vị trí 4x4
+  const getCungByIndex = (idx: number) => cungs.find((c) => c.cungIndex === idx);
+
   return (
-    <div 
-      className={`${
-        isForPdf 
-          ? "w-[800px] text-stone-900 bg-white p-10 font-serif relative overflow-hidden" 
-          : "print-report-container hidden print:block text-black bg-white p-4 font-serif"
-      }`}
-      style={isForPdf ? { minHeight: '1120px', boxSizing: 'border-box' } : undefined}
+    <div
+      id="printable-full-report"
+      style={{
+        width: '800px',
+        backgroundColor: '#ffffff',
+        color: '#1c1917',
+        padding: '36px',
+        boxSizing: 'border-box',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        fontSize: '11px',
+        lineHeight: 1.5,
+        margin: '0 auto',
+      }}
     >
-      {/* Decorative Gold Border for Premium Feel in PDF */}
-      {isForPdf && (
-        <div className="absolute inset-4 border-2 border-amber-800/20 pointer-events-none rounded-lg" />
-      )}
-
-      <div className={isForPdf ? "px-6 py-4" : ""}>
-        {/* 1. Header Báo Cáo */}
-        <div className="border-b-4 border-amber-800 pb-4 mb-6 flex justify-between items-end">
-          <div>
-            <h1 className="text-2xl font-bold tracking-wide text-amber-950 uppercase font-serif">
-              Báo Cáo Tổng Hợp Bản Mệnh & Nhân Số Học
-            </h1>
-            <p className="text-[11px] text-stone-600 font-sans mt-1">
-              Hệ thống luận giải tích hợp Phương Đông & Phương Tây chính tông
-            </p>
+      {/* KHUNG VIỀN VÀNG TRANG TRỌNG */}
+      <div
+        style={{
+          border: '2px solid #b45309',
+          padding: '24px',
+          borderRadius: '12px',
+          backgroundColor: '#ffffff',
+        }}
+      >
+        {/* ========================================================= */}
+        {/* 1. TRANG TIÊU ĐỀ & BÌA BÁO CÁO */}
+        {/* ========================================================= */}
+        <div style={{ borderBottom: '3px double #b45309', paddingBottom: '16px', marginBottom: '24px', textAlign: 'center' }}>
+          <div style={{ color: '#b45309', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: 'bold', marginBottom: '6px' }}>
+            HỆ THỐNG PHÂN TÍCH TỔNG HỢP PHƯƠNG ĐÔNG & PHƯƠNG TÂY
           </div>
-          <div className="text-right text-[10px] font-sans text-stone-500 shrink-0">
-            <div>Ngày xuất bản: {new Date().toLocaleDateString('vi-VN')}</div>
-            <div className="font-bold text-amber-900 uppercase">Hồ sơ cá nhân</div>
+          <h1 style={{ fontSize: '22px', fontWeight: 'bold', color: '#78350f', margin: '0 0 6px 0', textTransform: 'uppercase', letterSpacing: '0.5px', fontFamily: 'Georgia, serif' }}>
+            BÁO CÁO TOÀN DIỆN NHÂN SỐ HỌC & TỬ VI ĐẨU SỐ
+          </h1>
+          <p style={{ fontSize: '11px', color: '#4b5563', margin: '0' }}>
+            Tổng hợp đồng bộ theo trường phái Pythagoras (TS. David A. Phillips) & Tử Vi Đẩu Số truyền thống
+          </p>
+          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'center', gap: '20px', fontSize: '10px', color: '#6b7280' }}>
+            <span>Đương số: <strong style={{ color: '#1c1917' }}>{input.fullName.toUpperCase()}</strong></span>
+            <span>•</span>
+            <span>Ngày lập báo cáo: <strong>{new Date().toLocaleDateString('vi-VN')}</strong></span>
+            <span>•</span>
+            <span>Mã hồ sơ: <strong>TSH-{input.year}{input.month.toString().padStart(2, '0')}{input.day.toString().padStart(2, '0')}</strong></span>
           </div>
         </div>
 
-        {/* 2. Thông tin đương số */}
-        <div className="mb-6 p-4 border border-amber-800/20 rounded-xl bg-amber-50/10 text-xs font-sans">
-          <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider">
-            I. Thông Tin Cá Nhân Đương Số
-          </h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-            <div>
-              <span className="text-stone-500">Họ và tên khai sinh:</span>{' '}
-              <span className="font-bold text-amber-950 uppercase">{input.fullName}</span>
+        {/* ========================================================= */}
+        {/* THÔNG TIN CÁ NHÂN ĐƯƠNG SỐ */}
+        {/* ========================================================= */}
+        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '14px', marginBottom: '24px' }}>
+          <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px', borderBottom: '1px dashed #fcd34d', paddingBottom: '4px' }}>
+            HỒ SƠ CÁ NHÂN & THIÊN BÀN ĐƯƠNG SỐ
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', columnGap: '20px', rowGap: '8px', fontSize: '10.5px' }}>
+            <div><span style={{ color: '#6b7280' }}>Họ và tên khai sinh:</span> <strong style={{ color: '#1c1917', textTransform: 'uppercase' }}>{input.fullName}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Tên gọi / Biệt danh:</span> <strong>{input.aliasName || 'Không có'}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Giới tính:</span> <strong>{info.gender}</strong> ({info.amDuongNamNu})</div>
+            <div><span style={{ color: '#6b7280' }}>Ngày sinh dương lịch:</span> <strong style={{ color: '#92400e' }}>{input.day}/{input.month}/{input.year}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Ngày sinh âm lịch:</span> <strong>{info.lunarDate}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Giờ sinh:</span> <strong>{info.hasBirthHour ? `${info.solarHour} (Giờ ${info.canChiHour})` : 'Không xác định chính xác'}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Bản Mệnh Nạp Âm:</span> <strong style={{ color: '#047857' }}>{info.banMenh}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Cục số:</span> <strong style={{ color: '#b45309' }}>{info.cuc}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Sao Chủ Mệnh:</span> <strong>{info.chuMenh}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Sao Chủ Thân:</span> <strong>{info.chuThan}</strong></div>
+          </div>
+        </div>
+
+        {/* ========================================================= */}
+        {/* MỤC I: TỔNG HỢP GIAO THOA ĐÔNG - TÂY */}
+        {/* ========================================================= */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #b45309', paddingBottom: '6px', marginBottom: '12px' }}>
+            <span style={{ backgroundColor: '#78350f', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>MỤC I</span>
+            <h2 style={{ fontSize: '14px', fontWeight: 'bold', color: '#78350f', margin: 0, textTransform: 'uppercase' }}>
+              TỔNG LUẬN GIAO THOA PHƯƠNG ĐÔNG & PHƯƠNG TÂY
+            </h2>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '6px', fontSize: '11px' }}>
+                ⭐ Tương Quan Số Chủ Đạo & Bản Mệnh:
+              </div>
+              <p style={{ margin: 0, fontSize: '10px', color: '#374151', textAlign: 'justify' }}>
+                Đương số mang Con Số Chủ Đạo <strong>{lifePath.formatted}</strong> phối hợp với Bản Mệnh Tử Vi <strong>{info.banMenh}</strong> ({info.cuc}). Sự giao hòa giữa ý chí chủ động phương Tây và dòng vận khí phương Đông tạo nên nền tảng nội lực vững vàng. Khi phát huy đúng thế mạnh, đương số sẽ sớm đạt được sự tự chủ và hanh thông.
+              </p>
             </div>
-            <div>
-              <span className="text-stone-500">Tên thường gọi / Biệt danh:</span>{' '}
-              <span className="font-semibold text-stone-800">{input.aliasName || 'Không'}</span>
+
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '6px', fontSize: '11px' }}>
+                🏛️ Vị Trí Cung Mệnh & Cung Thân:
+              </div>
+              <p style={{ margin: 0, fontSize: '10px', color: '#374151', textAlign: 'justify' }}>
+                Cung Mệnh đóng tại <strong>{menhCung?.cungChi}</strong> ({menhCung?.chinhTinh.map(c => c.name).join(', ') || 'Vô chính diệu'}), chi phối nửa đầu cuộc đời. Cung Thân đóng tại <strong>{thanCung?.cungName}</strong> (Cung {thanCung?.cungChi}), quyết định hậu vận và thành tựu sau tuổi 32.
+              </p>
             </div>
-            <div>
-              <span className="text-stone-500">Giới tính đương số:</span>{' '}
-              <span className="font-semibold text-stone-800">{info.gender}</span>
-            </div>
-            <div>
-              <span className="text-stone-500">Ngày sinh dương lịch:</span>{' '}
-              <span className="font-bold text-amber-950">
-                {input.day}/{input.month}/{input.year}
+          </div>
+
+          {/* Giờ sinh phạm & Cách cục đặc biệt */}
+          <div style={{ border: '1px solid #fed7aa', backgroundColor: '#fff7ed', borderRadius: '8px', padding: '10px', fontSize: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+              <span style={{ fontWeight: 'bold', color: '#c2410c' }}>Khảo sát Giờ Sinh Phạm:</span>
+              <span style={{ color: '#4b5563' }}>
+                {info.badHours && info.badHours.length > 0
+                  ? info.badHours.map(b => `${b.name} (${b.description})`).join('; ')
+                  : 'Không phạm các giờ sinh hiểm (Kim Xà, Quan Sát, Dạ Đề). Bình an cát tường.'}
               </span>
             </div>
-            <div>
-              <span className="text-stone-500">Ngày sinh âm lịch:</span>{' '}
-              <span className="font-semibold text-stone-800">{info.lunarDate}</span>
-            </div>
-            <div>
-              <span className="text-stone-500">Giờ sinh:</span>{' '}
-              <span className="font-semibold text-stone-800">
-                {info.hasBirthHour ? `${info.solarHour} (${info.canChiHour})` : 'Không rõ giờ sinh'}
-              </span>
-            </div>
-            <div>
-              <span className="text-stone-500">Bản Mệnh nạp âm:</span>{' '}
-              <span className="font-bold text-amber-900">{info.banMenh}</span>
-            </div>
-            <div>
-              <span className="text-stone-500">Cục & Âm Dương:</span>{' '}
-              <span className="font-semibold text-stone-800">{info.cuc} ({info.amDuongNamNu})</span>
-            </div>
+            {info.dacBietCachs && info.dacBietCachs.length > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #fdba74', paddingTop: '4px', marginTop: '4px' }}>
+                <span style={{ fontWeight: 'bold', color: '#047857' }}>Cách Cục Tử Vi Nổi Bật:</span>
+                <span style={{ color: '#1f2937' }}>
+                  {info.dacBietCachs.map(c => `${c.name}: ${c.description}`).join('; ')}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* 3. Thần Số Học Cốt Lõi */}
-        <div className="mb-6 page-break-inside-avoid">
-          <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider font-sans">
-            II. Năng Lượng Cốt Lõi Thần Số Học Pythagoras
-          </h2>
+        {/* ========================================================= */}
+        {/* MỤC II: HỆ THỐNG THẦN SỐ HỌC PYTHAGORAS TOÀN DIỆN */}
+        {/* ========================================================= */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #b45309', paddingBottom: '6px', marginBottom: '12px' }}>
+            <span style={{ backgroundColor: '#78350f', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>MỤC II</span>
+            <h2 style={{ fontSize: '14px', fontWeight: 'bold', color: '#78350f', margin: 0, textTransform: 'uppercase' }}>
+              HỆ THỐNG CHỈ SỐ NHÂN SỐ HỌC PYTHAGORAS TOÀN DIỆN
+            </h2>
+          </div>
 
-          {/* Số Chủ Đạo nổi bật */}
-          <div className="p-4 border border-amber-800/40 rounded-xl bg-amber-50/20 mb-4 flex items-center justify-between">
-            <div className="space-y-1">
-              <div className="text-[10px] text-amber-900 font-bold uppercase font-sans tracking-wide">
-                Con Số Chủ Đạo (Life Path Number)
+          {/* 1. Con Số Chủ Đạo chi tiết */}
+          <div style={{ border: '1.5px solid #d97706', borderRadius: '10px', padding: '14px', backgroundColor: '#fef3c7', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div>
+                <span style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 'bold', color: '#92400e' }}>
+                  CON SỐ CHỦ ĐẠO (LIFE PATH NUMBER)
+                </span>
+                <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#78350f', fontFamily: 'Georgia, serif' }}>
+                  Số {lifePath.formatted} - {lpInfo?.name || 'Trục Năng Lượng Đời Người'}
+                </div>
               </div>
-              <div className="text-2xl font-extrabold text-amber-950 font-serif">
-                Số {lifePath.formatted}
-              </div>
-              <div className="text-xs text-stone-700 italic">
-                {lpInfo?.name || 'Trục chính chi phối toàn bộ năng lượng cuộc đời'}
+              <div style={{ textAlign: 'right', fontSize: '9.5px', color: '#78350f', maxWidth: '240px' }}>
+                Tổng ngày sinh: {input.day} + {input.month} + {input.year}
+                <br />
+                {lifePath.masterNumber ? 'Con số Bậc Thầy (Master Number) uy lực lớn' : 'Chỉ số quyết định 60% trường năng lượng'}
               </div>
             </div>
-            <div className="text-[10px] font-sans text-stone-500 text-right max-w-[260px] leading-relaxed">
-              Tính toán rút gọn: Ngày sinh {input.day} + Tháng {input.month} + Năm {input.year}
-              <br />
-              {lifePath.masterNumber ? 'Mang năng lượng Số Bậc Thầy (Master)' : 'Chỉ số quyết định hướng đi'}
+
+            {lpInfo && (
+              <div style={{ fontSize: '10px', color: '#374151', lineHeight: 1.5, display: 'grid', gridTemplateColumns: '1fr', gap: '6px' }}>
+                <div><strong>• Đặc điểm cốt lõi:</strong> {lpInfo.traits}</div>
+                <div><strong>• Sứ mệnh cuộc đời:</strong> {lpInfo.mission}</div>
+                <div><strong>• Khuynh hướng cần khắc phục:</strong> {lpInfo.remedies}</div>
+                <div><strong>• Nghề nghiệp tương thích:</strong> {lpInfo.careers}</div>
+              </div>
+            )}
+          </div>
+
+          {/* 2. Bảng 6 chỉ số năng lượng cốt lõi */}
+          <div style={{ marginBottom: '14px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '6px' }}>
+              Bảng 6 Chỉ Số Năng Lượng Nền Tảng:
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', textAlign: 'center' }}>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Ngày Sinh</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{dayNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Năng khiếu bẩm sinh</div>
+              </div>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Linh Hồn</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.soulNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Khát khao thầm kín</div>
+              </div>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Nhân Cách</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.personalityNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Hình ảnh ngoại diện</div>
+              </div>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Sứ Mệnh</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.destinyNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Đích đến cuộc đời</div>
+              </div>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Thái Độ</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{attitudeNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Phản xạ trước biến cố</div>
+              </div>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#fef3c7' }}>
+                <div style={{ fontSize: '8px', color: '#92400e', textTransform: 'uppercase' }}>Số Trưởng Thành</div>
+                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#92400e', margin: '2px 0' }}>{maturityNumber.formatted}</div>
+                <div style={{ fontSize: '7.5px', color: '#b45309' }}>Năng lực sau tuổi 35</div>
+              </div>
             </div>
           </div>
 
-          {/* Bảng các chỉ số phụ */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-xs font-sans mb-4">
-            <div className="border border-stone-200 p-2 rounded-xl bg-stone-50/50">
-              <div className="text-[9px] text-stone-500 uppercase">Số Ngày Sinh</div>
-              <div className="text-sm font-bold text-stone-900 font-mono mt-0.5">{dayNumber.formatted}</div>
+          {/* 3. Bốn Đỉnh Cao Kim Tự Tháp */}
+          <div style={{ marginBottom: '14px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '6px' }}>
+              Bốn Đỉnh Cao Đời Người (Kim Tự Tháp Pythagoras & Thử Thách):
             </div>
-            <div className="border border-stone-200 p-2 rounded-xl bg-stone-50/50">
-              <div className="text-[9px] text-stone-500 uppercase">Số Linh Hồn</div>
-              <div className="text-sm font-bold text-stone-900 font-mono mt-0.5">{nameAnalysis.soulNumber.formatted}</div>
-            </div>
-            <div className="border border-stone-200 p-2 rounded-xl bg-stone-50/50">
-              <div className="text-[9px] text-stone-500 uppercase">Số Nhân Cách</div>
-              <div className="text-sm font-bold text-stone-900 font-mono mt-0.5">{nameAnalysis.personalityNumber.formatted}</div>
-            </div>
-            <div className="border border-stone-200 p-2 rounded-xl bg-stone-50/50">
-              <div className="text-[9px] text-stone-500 uppercase">Số Sứ Mệnh</div>
-              <div className="text-sm font-bold text-stone-900 font-mono mt-0.5">{nameAnalysis.destinyNumber.formatted}</div>
-            </div>
-            <div className="border border-stone-200 p-2 rounded-xl bg-stone-50/50">
-              <div className="text-[9px] text-stone-500 uppercase">Số Thái Độ</div>
-              <div className="text-sm font-bold text-stone-900 font-mono mt-0.5">{numerology.attitudeNumber.formatted}</div>
-            </div>
-            <div className="border border-stone-200 p-2 rounded-xl bg-amber-50/40 border-amber-800/10">
-              <div className="text-[9px] text-amber-900 uppercase font-semibold">Năm Cá Nhân</div>
-              <div className="text-sm font-bold text-amber-900 font-mono mt-0.5">{timeNumbers.personalYearNumber}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+              {pyramids.map((peak) => (
+                <div key={peak.peakNumber} style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px 8px', textAlign: 'center', backgroundColor: '#fafaf9' }}>
+                  <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '11px' }}>Đỉnh Cao {peak.peakNumber}</div>
+                  <div style={{ fontSize: '9px', color: '#6b7280', marginTop: '2px' }}>
+                    {peak.age} tuổi (Năm {peak.targetYear})
+                  </div>
+                  <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#b45309', margin: '4px 0', fontFamily: 'monospace' }}>
+                    Số {peak.value}
+                  </div>
+                  <div style={{ fontSize: '8.5px', color: '#374151', lineHeight: 1.3, minHeight: '32px' }}>
+                    {peak.meaning.split(':')[0]}
+                  </div>
+                  <div style={{ fontSize: '8px', color: '#b91c1c', marginTop: '4px', borderTop: '1px dashed #e5e7eb', paddingTop: '3px' }}>
+                    Thử thách: Số {peak.challengeValue}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Ý nghĩa chi tiết Số chủ đạo */}
-          {lpInfo && (
-            <div className="text-[11px] text-stone-700 space-y-1.5 p-3.5 border border-stone-200 rounded-xl bg-stone-50/30 leading-relaxed">
-              <div>
-                <span className="font-bold text-stone-900 font-sans">Đặc điểm nổi bật:</span> {lpInfo.traits}
+          {/* 4. Mũi tên cá tính & Nợ nghiệp */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', fontSize: '10.5px', marginBottom: '6px' }}>
+                Hệ Thống Mũi Tên Cá Tính (Biểu đồ Ngày sinh):
               </div>
-              <div>
-                <span className="font-bold text-stone-900 font-sans">Mục đích sống:</span> {lpInfo.mission}
-              </div>
-              <div>
-                <span className="font-bold text-stone-900 font-sans">Khuynh hướng cần khắc phục:</span> {lpInfo.remedies}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 4. Bốn Đỉnh Cao Kim Tự Tháp */}
-        <div className="mb-6 page-break-inside-avoid">
-          <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider font-sans">
-            III. Bốn Đỉnh Cao Đời Người (Kim Tự Tháp)
-          </h2>
-          <div className="grid grid-cols-4 gap-3.5 text-xs font-sans">
-            {pyramids.map((peak) => (
-              <div key={peak.peakNumber} className="border border-stone-200 p-3 rounded-xl text-center bg-stone-50/50">
-                <div className="font-bold text-amber-900 text-xs">Đỉnh Cao {peak.peakNumber}</div>
-                <div className="text-[10px] text-stone-500 mt-0.5">
-                  {peak.age} tuổi ({peak.targetYear})
-                </div>
-                <div className="text-lg font-extrabold text-amber-800 my-1 font-mono">
-                  Số {peak.value}
-                </div>
-                <div className="text-[9px] text-stone-600 leading-tight">
-                  {peak.meaning.split(':')[0]}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 5. Nợ Nghiệp & Mũi Tên */}
-        <div className="mb-6 page-break-inside-avoid text-xs font-sans">
-          <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider">
-            IV. Nghiệp Thức & Mũi Tên Cá Tính
-          </h2>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="border border-stone-200 p-3.5 rounded-xl bg-stone-50/30">
-              <div className="font-bold text-stone-900 mb-1.5">Nhận diện Nợ Nghiệp (Karmic Debts):</div>
-              {allKarmicDebts.length === 0 ? (
-                <p className="text-stone-500 text-[11px]">Không phát hiện các con số nợ nghiệp 13/4, 14/5, 16/7, 19/1.</p>
-              ) : (
-                <ul className="list-disc list-inside text-stone-700 space-y-1 text-[11px]">
-                  {allKarmicDebts.map((d) => (
-                    <li key={d} className="font-semibold text-rose-800">
-                      Nợ nghiệp {d}: {(numerologyKnowledge.karmicDebts as any)[d]?.name || ''}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="border border-stone-200 p-3.5 rounded-xl bg-stone-50/30">
-              <div className="font-bold text-stone-900 mb-1.5">Mũi Tên Bản Sắc Tròn Biểu Đồ:</div>
-              {arrows.length === 0 ? (
-                <p className="text-stone-500 text-[11px]">Không có mũi tên 3 số đặc thù nổi bật.</p>
-              ) : (
-                <ul className="list-disc list-inside text-stone-700 space-y-1 text-[11px]">
+              {arrows.length > 0 ? (
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '9.5px', color: '#374151', lineHeight: 1.4 }}>
                   {arrows.map((arr) => (
-                    <li key={arr.name}>
-                      <span className="font-semibold text-amber-900">{arr.name}</span> ({arr.type === 'present' ? 'Thế mạnh' : 'Thế trống cần bù'})
+                    <li key={arr.key} style={{ marginBottom: '3px' }}>
+                      <strong style={{ color: arr.type === 'present' ? '#047857' : '#b91c1c' }}>{arr.name}</strong> ({arr.type === 'present' ? 'Thế mạnh bẩm sinh' : 'Thế trống cần rèn luyện'})
                     </li>
                   ))}
                 </ul>
+              ) : (
+                <div style={{ fontSize: '9.5px', color: '#6b7280' }}>Biểu đồ ngày sinh phân bổ cân bằng, không xuất hiện mũi tên 3 số đặc biệt.</div>
+              )}
+            </div>
+
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', fontSize: '10.5px', marginBottom: '6px' }}>
+                Khảo Sát Nợ Nghiệp (Karmic Debts):
+              </div>
+              {allKarmicDebts.length > 0 ? (
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '9.5px', color: '#991b1b', lineHeight: 1.4 }}>
+                  {allKarmicDebts.map((debt) => (
+                    <li key={debt} style={{ marginBottom: '3px' }}>
+                      <strong>Nợ nghiệp {debt}:</strong> {(numerologyKnowledge.karmicDebts as any)[debt]?.name || 'Bài học cần tích lũy công đức'}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div style={{ fontSize: '9.5px', color: '#047857', fontWeight: '500' }}>
+                  Không phát hiện các con số nợ nghiệp 13/4, 14/5, 16/7, 19/1. Tâm tính an lành.
+                </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* 6. Tóm Tắt Lá Số Tử Vi */}
-        <div className="mb-6 page-break-inside-avoid text-xs font-sans">
-          <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider">
-            V. Lá Số Tử Vi Đẩu Số (Bố Cục 12 Cung Truyền Thống)
-          </h2>
-          
-          {/* Lưới Lá Số 4x4 Compact Cho Bản PDF/Bản In */}
-          <div className="grid grid-cols-4 grid-rows-4 gap-1 sm:gap-1.5 text-xs max-w-xl mx-auto border-2 border-amber-800/10 p-2 rounded-2xl bg-stone-50/10 shadow-xs">
-            {/* Hàng 0 (trên cùng): Tỵ (5), Ngọ (6), Mùi (7), Thân (8) */}
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 5)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 6)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 7)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 8)} />
+        {/* ========================================================= */}
+        {/* MỤC III: BẢN ĐỒ LÁ SỐ TỬ VI ĐẨU SỐ 12 CUNG TOÀN DIỆN */}
+        {/* ========================================================= */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #b45309', paddingBottom: '6px', marginBottom: '12px' }}>
+            <span style={{ backgroundColor: '#78350f', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>MỤC III</span>
+            <h2 style={{ fontSize: '14px', fontWeight: 'bold', color: '#78350f', margin: 0, textTransform: 'uppercase' }}>
+              BẢN ĐỒ LÁ SỐ TỬ VI ĐẨU SỐ 12 CUNG TRUYỀN THỐNG
+            </h2>
+          </div>
 
-            {/* Hàng 1: Thìn (4) ở trái | Thiên Bàn (col-span-2 row-span-2) | Dậu (9) ở phải */}
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 4)} />
-            
-            {/* Thiên Bàn Trung Tâm */}
-            <div className="col-span-2 row-span-2 border border-amber-800/30 bg-amber-50/20 rounded-xl p-2 flex flex-col justify-between text-center relative overflow-hidden self-stretch my-auto">
-              <div className="space-y-0.5">
-                <div className="text-[7px] uppercase tracking-widest text-amber-900 font-bold">
-                  Thiên Bàn Tử Vi
+          {/* SƠ ĐỒ LƯỚI 4x4 */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gridTemplateRows: 'repeat(4, auto)',
+              gap: '6px',
+              padding: '10px',
+              border: '2px solid #b45309',
+              borderRadius: '10px',
+              backgroundColor: '#fafaf9',
+              marginBottom: '16px',
+            }}
+          >
+            {/* Hàng 0: Tỵ (5), Ngọ (6), Mùi (7), Thân (8) */}
+            <CungMiniCell cung={getCungByIndex(5)} />
+            <CungMiniCell cung={getCungByIndex(6)} />
+            <CungMiniCell cung={getCungByIndex(7)} />
+            <CungMiniCell cung={getCungByIndex(8)} />
+
+            {/* Hàng 1: Thìn (4) ở trái | THIÊN BÀN (col 2-3, row 2-3) | Dậu (9) ở phải */}
+            <CungMiniCell cung={getCungByIndex(4)} />
+
+            {/* THIÊN BÀN TRUNG TÂM */}
+            <div
+              style={{
+                gridColumn: 'span 2',
+                gridRow: 'span 2',
+                border: '1.5px solid #b45309',
+                backgroundColor: '#fffbeb',
+                borderRadius: '8px',
+                padding: '10px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                textAlign: 'center',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '8px', textTransform: 'uppercase', letterSpacing: '1.5px', color: '#92400e', fontWeight: 'bold' }}>
+                  THIÊN BÀN TỬ VI ĐẨU SỐ
                 </div>
-                <div className="text-[10px] font-bold text-amber-950 truncate">
-                  {info.fullName}
+                <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#78350f', marginTop: '2px' }}>
+                  {info.fullName.toUpperCase()}
+                </div>
+                <div style={{ fontSize: '9px', color: '#6b7280' }}>
+                  {info.amDuongNamNu} • Năm {info.canChiYear}
                 </div>
               </div>
-              <div className="text-[7px] text-stone-600 leading-normal space-y-0.5 my-1 text-left px-1.5">
-                <div>• Bản Mệnh: <span className="font-bold text-emerald-800">{info.banMenh}</span></div>
-                <div>• Cục & Lập: <span className="font-semibold text-amber-900">{info.cuc} ({info.amDuongNamNu})</span></div>
-                <div>• Tứ Trụ: {info.canChiYear} · {info.canChiMonth}</div>
+
+              <div style={{ borderTop: '1px solid #fde68a', borderBottom: '1px solid #fde68a', padding: '6px 0', margin: '4px 0', fontSize: '8.5px', textAlign: 'left', lineHeight: 1.4 }}>
+                <div>• Dương lịch: <strong>{info.solarDate}</strong> ({info.solarHour})</div>
+                <div>• Âm lịch: <strong>{info.lunarDate}</strong> ({info.canChiHour})</div>
+                <div>• Bản Mệnh: <strong style={{ color: '#047857' }}>{info.banMenh}</strong></div>
+                <div>• Cục số: <strong style={{ color: '#92400e' }}>{info.cuc}</strong></div>
+                <div>• Chủ Mệnh: <strong>{info.chuMenh}</strong> | Chủ Thân: <strong>{info.chuThan}</strong></div>
               </div>
-              <div className="text-[6px] text-stone-400 italic">
-                Bản Quyền Đồ Bản © Than-so-hoc
+
+              <div style={{ fontSize: '7.5px', color: '#9ca3af', fontStyle: 'italic' }}>
+                Bản đồ sao lập theo thuật toán Lịch Âm Hồ Ngọc Đức
               </div>
             </div>
 
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 9)} />
+            <CungMiniCell cung={getCungByIndex(9)} />
 
-            {/* Hàng 2: Mão (3) ở trái | (Thiên Bàn) | Tuất (10) ở phải */}
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 3)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 10)} />
+            {/* Hàng 2: Mão (3) | (Thiên Bàn) | Tuất (10) */}
+            <CungMiniCell cung={getCungByIndex(3)} />
+            <CungMiniCell cung={getCungByIndex(10)} />
 
             {/* Hàng 3: Dần (2), Sửu (1), Tý (0), Hợi (11) */}
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 2)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 1)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 0)} />
-            <CungMiniBox cung={cungs.find((c) => c.cungIndex === 11)} />
+            <CungMiniCell cung={getCungByIndex(2)} />
+            <CungMiniCell cung={getCungByIndex(1)} />
+            <CungMiniCell cung={getCungByIndex(0)} />
+            <CungMiniCell cung={getCungByIndex(11)} />
+          </div>
+
+          {/* BẢNG LUẬN GIẢI CHI TIẾT 12 CUNG LÁ SỐ */}
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '8px' }}>
+              Luận Giải Chi Tiết Cấu Trúc Toàn Bộ 12 Cung:
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', fontSize: '9.5px' }}>
+              {cungs.map((c) => {
+                const isM = c.isMenh;
+                const isT = c.isThan;
+                const desc = CUNG_DESCRIPTIONS[c.cungName] || '';
+                return (
+                  <div
+                    key={c.cungIndex}
+                    style={{
+                      border: isM ? '1.5px solid #b45309' : '1px solid #e5e7eb',
+                      backgroundColor: isM ? '#fef3c7' : '#ffffff',
+                      borderRadius: '6px',
+                      padding: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px', borderBottom: '1px solid #e5e7eb', paddingBottom: '2px' }}>
+                      <span style={{ fontWeight: 'bold', color: isM ? '#92400e' : '#1c1917', fontSize: '10.5px' }}>
+                        Cung {c.cungName} ({c.cungCan} {c.cungChi})
+                        {isM && ' [MỆNH]'}
+                        {isT && ' [THÂN]'}
+                      </span>
+                      <span style={{ fontSize: '8px', color: '#6b7280' }}>Khởi ĐH: {c.daiHan} tuổi</span>
+                    </div>
+
+                    <div style={{ marginBottom: '3px' }}>
+                      <span style={{ color: '#4b5563', fontWeight: '500' }}>Chính tinh: </span>
+                      {c.chinhTinh.length > 0 ? (
+                        c.chinhTinh.map((s, idx) => (
+                          <strong key={idx} style={{ color: '#b45309' }}>
+                            {s.name} {s.dacTinh ? `(${s.dacTinh})` : ''}{idx < c.chinhTinh.length - 1 ? ', ' : ''}
+                          </strong>
+                        ))
+                      ) : (
+                        <span style={{ color: '#9ca3af', fontStyle: 'italic' }}>Vô chính diệu</span>
+                      )}
+                    </div>
+
+                    <div style={{ marginBottom: '3px', color: '#6b7280', fontSize: '8.5px' }}>
+                      <span>Phụ tinh: </span>
+                      {c.phuTinh.slice(0, 5).map(s => s.name).join(', ') || 'Không có'}
+                      {c.phuTinh.length > 5 ? '...' : ''}
+                    </div>
+
+                    <div style={{ fontSize: '8.5px', color: '#374151', lineHeight: 1.3, fontStyle: 'normal' }}>
+                      {desc}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* 7. Luận giải AI (Nếu có) */}
-        {aiInterpretation && (
-          <div className="page-break-inside-avoid text-xs mt-6">
-            <h2 className="text-xs font-bold text-amber-950 border-b border-amber-800/20 pb-1.5 mb-3 uppercase tracking-wider font-sans">
-              VI. Bản Luận Giải Chuyên Sâu Tích Hợp (Gemini AI)
+        {/* ========================================================= */}
+        {/* MỤC IV: ĐIỀU CHỈNH BẢN THÂN THEO NHỊP ĐIỆU VŨ TRỤ */}
+        {/* ========================================================= */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #b45309', paddingBottom: '6px', marginBottom: '12px' }}>
+            <span style={{ backgroundColor: '#78350f', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>MỤC IV</span>
+            <h2 style={{ fontSize: '14px', fontWeight: 'bold', color: '#78350f', margin: 0, textTransform: 'uppercase' }}>
+              ĐIỀU CHỈNH BẢN THÂN THEO NHỊP ĐIỆU VŨ TRỤ & PHONG THỦY
             </h2>
-            <div className="p-4 border border-stone-200 rounded-xl bg-stone-50/30 leading-relaxed text-stone-800 whitespace-pre-line font-serif text-[11px]">
-              {aiInterpretation}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '10px' }}>
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>🌿 Chu Kỳ Năm Cá Nhân {timeNumbers.personalYearNumber}:</div>
+              <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4 }}>
+                Năm hiện tại mang rung động số <strong>{timeNumbers.personalYearNumber}</strong>. Đây là giai đoạn lý tưởng để củng cố nội lực, lên kế hoạch chiến lược và thích ứng linh hoạt trước những vận hội mới.
+              </div>
+            </div>
+
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>⚡ Năng Lượng Hôm Nay (Ngày số {dailyData.personalDay}):</div>
+              <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4 }}>
+                <strong>{dailyData.dayTheme}</strong>: {dailyData.dayDescription}. Ngũ hành: {dailyData.elemental.relationshipTitle}.
+              </div>
+            </div>
+
+            <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>✨ Tâm Niệm Khẳng Định Ngày:</div>
+              <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4, fontStyle: 'italic' }}>
+                "{dailyData.contributionGuidance.dailyAffirmation}"
+              </div>
             </div>
           </div>
-        )}
+        </div>
 
-        {/* Footer bản in */}
-        <div className="mt-8 pt-3 border-t border-stone-200 text-[9px] text-stone-400 font-sans flex justify-between items-center">
-          <span>Hồ Sơ Nhân Số Học Pythagoras & Lá Số Tử Vi Đẩu Số Phương Đông</span>
-          <span>Bản quyền © Than-so-hoc</span>
+        {/* ========================================================= */}
+        {/* MỤC V: BẢN LUẬN GIẢI CHUYÊN SÂU TÍCH HỢP */}
+        {/* ========================================================= */}
+        <div style={{ marginBottom: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '2px solid #b45309', paddingBottom: '6px', marginBottom: '12px' }}>
+            <span style={{ backgroundColor: '#78350f', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>MỤC V</span>
+            <h2 style={{ fontSize: '14px', fontWeight: 'bold', color: '#78350f', margin: 0, textTransform: 'uppercase' }}>
+              LUẬN GIẢI CHUYÊN SÂU TÍCH HỢP & LỜI KẾT
+            </h2>
+          </div>
+
+          <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '14px', backgroundColor: '#fafaf9', fontSize: '10px', color: '#374151', lineHeight: 1.6, textAlign: 'justify' }}>
+            {aiInterpretation ? (
+              <div style={{ whiteSpace: 'pre-line' }}>{aiInterpretation}</div>
+            ) : (
+              <div>
+                <p style={{ marginTop: 0 }}>
+                  <strong>Lời đúc kết từ Hội đồng Chuyên môn:</strong> Bản mệnh và những con số Pythagoras không sinh ra để định đoạt bất biến cuộc đời con người, mà là tấm bản đồ định vị giúp đương số thấu tỏ căn nguyên tính cách, nhận biết thời vận thăng trầm và phát huy tối đa tiềm năng tiềm ẩn.
+                </p>
+                <p>
+                  Bằng việc kết hợp tinh hoa chiêm tinh Đông phương (Tử Vi Đẩu Số) với khoa học nhân số Tây phương (Pythagoras), đương số nắm trong tay chiếc chìa khóa để "Tri Mệnh - Thuận Mệnh - Lập Mệnh". Đức năng thắng số, tu tâm dưỡng tính chính là cội nguồn của mọi phước lành lâu dài.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ========================================================= */}
+        {/* CHÂN TRANG BẢN IN */}
+        {/* ========================================================= */}
+        <div style={{ borderTop: '2px solid #e5e7eb', paddingTop: '12px', marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '8.5px', color: '#9ca3af' }}>
+          <div>
+            <strong>Hồ Sơ Nhân Số Học Pythagoras & Lá Số Tử Vi Đẩu Số Phương Đông</strong>
+            <br />
+            Bản quyền thuật toán & dữ liệu © Than-so-hoc. Hệ thống tự động biên soạn chuẩn xác.
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <div>Bảo mật thông tin cá nhân 100%</div>
+            <div>Trang xuất bản độc quyền</div>
+          </div>
         </div>
       </div>
     </div>

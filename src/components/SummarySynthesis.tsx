@@ -179,10 +179,10 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                       ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border-amber-500/40'
                       : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
                   }`}
-                  title="Chia sẻ hồ sơ Thần số học & Tử Vi"
+                  title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh và chia sẻ"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Chia Sẻ</span>
+                  <span>Tổng Hợp & Chia Sẻ PDF</span>
                 </button>
               )}
             </div>
