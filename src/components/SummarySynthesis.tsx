@@ -151,11 +151,11 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-500 border border-amber-500/30">
               <Layers className="w-3.5 h-3.5" />
-              Tổng Hợp Đa Chiều Đông - Tây
+              Tổng hợp đa chiều Đông - Tây
             </div>
             <div className="flex items-center gap-2">
               <div className="text-xs font-mono text-stone-400">
-                {info.canChiYear} · {info.banMenh} · Số Chủ Đạo {lifePath.formatted}
+                {info.canChiYear} · {info.banMenh} · Số chủ đạo {lifePath.formatted}
               </div>
               <button
                 type="button"
@@ -168,7 +168,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                 title="Tải tóm tắt báo cáo (.txt) bảo vệ quyền riêng tư"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Tải Báo Cáo (.txt)</span>
+                <span>Tải báo cáo (.txt)</span>
               </button>
               {onShare && (
                 <button
@@ -182,7 +182,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                   title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh và chia sẻ"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Tổng Hợp & Chia Sẻ PDF</span>
+                  <span>Tổng hợp & chia sẻ PDF</span>
                 </button>
               )}
             </div>
@@ -234,7 +234,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="so-chu-dao" theme={theme} className="font-semibold text-amber-500">
-                  Số Chủ Đạo (Life Path)
+                  Số chủ đạo (Life Path)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Con đường chính và bài học lớn nhất đời người</p>
               </div>
@@ -250,7 +250,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="so-su-menh" theme={theme} className="font-semibold text-amber-500">
-                  Số Sứ Mệnh (Destiny)
+                  Số sứ mệnh (Destiny)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Mục đích tối hậu cần hoàn thành trong kiếp sống</p>
               </div>
@@ -266,7 +266,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="so-linh-hon" theme={theme} className="font-semibold text-amber-500">
-                  Số Linh Hồn (Soul Urge)
+                  Số linh hồn (Soul Urge)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Khát vọng sâu thẳm trong tâm thức</p>
               </div>
@@ -282,7 +282,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="nam-ca-nhan" theme={theme} className="font-semibold text-amber-500">
-                  Năm Cá Nhân Hiện Tại (PYN)
+                  Năm cá nhân hiện tại (PYN)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Nhịp điệu biến chuyển trong chu kỳ 9 năm</p>
               </div>
@@ -298,7 +298,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div className="mb-1">
                 <TermTooltip termKey="dinh-cao" theme={theme} className="font-semibold text-amber-500">
-                  4 Đỉnh Cao Kim Tự Tháp
+                  4 đỉnh cao kim tự tháp
                 </TermTooltip>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
@@ -344,7 +344,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="ban-menh" theme={theme} className="font-semibold text-emerald-400">
-                  Bản Mệnh (Ngũ Hành Nạp Âm)
+                  Bản mệnh (Ngũ hành nạp âm)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">Gốc rễ nguyên khí của đương số</p>
               </div>
@@ -398,7 +398,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             >
               <div>
                 <TermTooltip termKey="cung-than" theme={theme} className="font-semibold text-emerald-400">
-                  Cung Thân (Hậu Vận)
+                  Cung Thân (hậu vận)
                 </TermTooltip>
                 <p className="text-[11px] text-stone-400 mt-0.5">
                   An định tại cung {thanCung?.cungName} ({thanCung?.cungChi})
@@ -466,7 +466,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                           c.type === 'Cát' ? 'bg-emerald-950/80 text-emerald-400' : 'bg-rose-950/80 text-rose-400'
                         }`}
                       >
-                        {c.type} Cục
+                        {c.type} cục
                       </span>
                     </div>
                     <p className="text-stone-400 text-[11px] leading-relaxed">{c.description}</p>
@@ -549,7 +549,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               2. Khát vọng & cung Thân
             </div>
             <p className={theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}>
-              Số Linh Hồn {nameAnalysis.soulNumber.formatted} phản ánh mong cầu tự tâm, khi bước vào tuổi trưởng thành (từ 30 tuổi trở đi) sẽ dần hội tụ và tìm về xu hướng của Cung Thân cư tại cung {thanCung?.cungName}.
+              Số linh hồn {nameAnalysis.soulNumber.formatted} phản ánh mong cầu tự tâm, khi bước vào tuổi trưởng thành (từ 30 tuổi trở đi) sẽ dần hội tụ và tìm về xu hướng của Cung Thân cư tại cung {thanCung?.cungName}.
             </p>
           </div>
 
@@ -563,7 +563,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               3. Năm cá nhân & lưu niên
             </div>
             <p className={theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}>
-              Năm nay bạn ở Năm Cá Nhân Số {timeNumbers.personalYearNumber}. Kết hợp các cung hạn Tử Vi trong năm {info.canChiYear}, hãy nắm bắt nhịp điệu sinh khắc để tiến thoái có chừng mực, vững vàng tâm trí.
+              Năm nay bạn ở năm cá nhân số {timeNumbers.personalYearNumber}. Kết hợp các cung hạn Tử Vi trong năm {info.canChiYear}, hãy nắm bắt nhịp điệu sinh khắc để tiến thoái có chừng mực, vững vàng tâm trí.
             </p>
           </div>
         </div>
@@ -578,10 +578,10 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
                 <Compass className="w-4 h-4" />
-                Khám phá năng lượng vũ trụ hôm nay & Định hướng cống hiến cho cuộc sống
+                Khám phá năng lượng vũ trụ hôm nay & định hướng cống hiến cho cuộc sống
               </div>
               <p className={`text-[11px] ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
-                Xem phân tích 4 trục năng lượng, tương sinh tương khắc Ngũ Hành của ngày với Bản Mệnh, và nhận lời khuyên điều chỉnh thân tâm tích cực.
+                Xem phân tích 4 trục năng lượng, tương sinh tương khắc ngũ hành của ngày với bản mệnh, và nhận lời khuyên điều chỉnh thân tâm tích cực.
               </p>
             </div>
 
@@ -591,7 +591,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               className="px-3.5 py-2 text-xs font-bold text-stone-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
               <Compass className="w-3.5 h-3.5 text-stone-950" />
-              Điều Chỉnh Bản Thân
+              Điều chỉnh bản thân
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -621,7 +621,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
               className="px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-amber-600 hover:from-purple-500 hover:to-amber-500 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              {isAiLoading ? 'Đang tổng hợp luận giải...' : 'Kích Hoạt Diễn Giải AI'}
+              {isAiLoading ? 'Đang tổng hợp luận giải...' : 'Kích hoạt diễn giải AI'}
             </button>
             <button
               type="button"
@@ -632,7 +632,7 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
                   : 'bg-white hover:bg-stone-100 text-stone-800 border-stone-300'
               }`}
             >
-              Xem Chi Tiết AI
+              Xem chi tiết AI
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

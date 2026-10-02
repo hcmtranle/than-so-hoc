@@ -5,7 +5,7 @@ import { generateAccessCode, registerUser, loginWithAccessCode } from '../src/se
 describe('Dual Birth Harmonization Algorithm', () => {
   it('correctly handles identical birthdates with 100% harmony', () => {
     const report = analyzeDualBirth(
-      'Trần Thị Thu Hương',
+      'Nguyễn Thị Mai',
       { day: 2, month: 11, year: 1989, hour: 8 },
       { day: 2, month: 11, year: 1989 },
       '',

@@ -25,10 +25,10 @@ export const NameEnhancer: React.FC<NameEnhancerProps> = ({ theme = 'dark' }) =>
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             <Compass className="w-3.5 h-3.5 text-emerald-400" />
-            Cải Thiện Tên Gọi & Số Thiếu (Karmic Lessons)
+            Cải thiện tên gọi & số thiếu (Karmic Lessons)
           </div>
           <h3 className={`font-serif font-bold text-xl sm:text-2xl ${theme === 'dark' ? 'text-emerald-200' : 'text-emerald-950'}`}>
-            Công Cụ Gợi Ý Bổ Sung Năng Lượng Tên Gọi
+            Công cụ gợi ý bổ sung năng lượng tên gọi
           </h3>
           <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}`}>
             Theo sách "Thay đổi cuộc sống với Nhân số học", việc sử dụng thêm tên thường gọi hoặc biệt hiệu chứa các ký tự đặc biệt giúp điền đầy "số thiếu" (karmic lessons) và cân bằng biểu đồ ngày sinh.
@@ -45,7 +45,7 @@ export const NameEnhancer: React.FC<NameEnhancerProps> = ({ theme = 'dark' }) =>
         >
           <h4 className={`font-serif font-bold text-base flex items-center gap-2 ${theme === 'dark' ? 'text-amber-300' : 'text-amber-900'}`}>
             <Sparkles className="w-4 h-4 text-amber-500" />
-            Thử Nghiệm Tên Gọi & Biệt Hiệu
+            Thử nghiệm tên gọi & biệt hiệu
           </h4>
 
           <div className="space-y-3 text-xs">
@@ -103,7 +103,7 @@ export const NameEnhancer: React.FC<NameEnhancerProps> = ({ theme = 'dark' }) =>
         >
           <h4 className={`font-serif font-bold text-base flex items-center gap-2 ${theme === 'dark' ? 'text-amber-300' : 'text-amber-900'}`}>
             <BookOpen className="w-4 h-4 text-emerald-400" />
-            Nguyên Tắc Bổ Sung Theo David A. Phillips
+            Nguyên tắc bổ sung theo David A. Phillips
           </h4>
 
           <div className="space-y-3 text-xs">

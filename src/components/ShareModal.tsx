@@ -86,12 +86,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 ==================================================
 👤 Đương số: ${fullName.toUpperCase()} (${gender})
 📅 Ngày sinh: ${birthDay}/${birthMonth}/${birthYear} (${report.tuvi.info.canChiYear}) - Giờ sinh: ${report.tuvi.info.solarHour}
-✨ Bản Mệnh: ${report.tuvi.info.banMenh} - Cục: ${report.tuvi.info.cuc}
+✨ Bản mệnh: ${report.tuvi.info.banMenh} - Cục: ${report.tuvi.info.cuc}
 🏛️ Cung Mệnh: Cung ${menhCung?.cungChi || 'Mệnh'} (${chinhTinhStr})
-⭐ Con Số Chủ Đạo (Life Path): Số ${report.numerology.lifePath.formatted}
-🎯 Số Sứ Mệnh: Số ${report.numerology.nameAnalysis.destinyNumber.formatted}
-💫 Số Linh Hồn: Số ${report.numerology.nameAnalysis.soulNumber.formatted}
-🌿 Năm Cá Nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}
+⭐ Con số chủ đạo (Life Path): Số ${report.numerology.lifePath.formatted}
+🎯 Số sứ mệnh: Số ${report.numerology.nameAnalysis.destinyNumber.formatted}
+💫 Số linh hồn: Số ${report.numerology.nameAnalysis.soulNumber.formatted}
+🌿 Năm cá nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}
 ==================================================
 Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được biên soạn tự động theo thuật toán Pythagoras & Lịch Âm Hồ Ngọc Đức.`;
 
@@ -297,7 +297,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             </span>
           </div>
           <h2 className="text-xl font-bold font-serif mt-1 text-amber-200 tracking-wide">
-            Chia Sẻ Sản Phẩm Báo Cáo PDF
+            Chia sẻ tệp báo cáo PDF
           </h2>
           <p className={`text-xs mt-1 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
             Hệ thống biên soạn tất cả các mục nội dung (Thông tin đương số, Luận giải Đông - Tây, Thần số học Pythagoras, Bản đồ 12 Cung Tử Vi, Năng lượng phong thủy và Luận giải chuyên sâu) thành <strong>1 file PDF hoàn chỉnh</strong> để bạn lưu trữ hoặc chia sẻ.
@@ -342,7 +342,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             {/* Kích thước / Trạng thái */}
             {pdfResult && (
               <span className="hidden sm:inline-block px-2.5 py-1 text-[10px] font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                Sẵn Sàng
+                Sẵn sàng
               </span>
             )}
           </div>
@@ -400,7 +400,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             ) : (
               <>
                 <Share2 className="w-4 h-4 text-stone-950" />
-                <span>Chia Sẻ File PDF Sản Phẩm</span>
+                <span>Chia sẻ tệp PDF báo cáo</span>
               </>
             )}
           </button>
@@ -414,7 +414,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             title="Lưu file PDF báo cáo đầy đủ về máy tính hoặc điện thoại"
           >
             <Download className="w-4 h-4 text-amber-400" />
-            <span>Tải Xuống Báo Cáo PDF (.pdf)</span>
+            <span>Tải xuống báo cáo PDF (.pdf)</span>
           </button>
         </div>
 
@@ -432,7 +432,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
               title="Mở hộp thoại in ấn độ phân giải cao chuẩn vector (Lưu PDF sắc nét)"
             >
               <Printer className="w-3.5 h-3.5 text-amber-400" />
-              <span>Xem & In Báo Cáo PDF</span>
+              <span>Xem & in báo cáo PDF</span>
             </button>
 
             <button
@@ -447,7 +447,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
               }`}
             >
               {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedSummary ? 'Đã Sao Chép Báo Cáo!' : 'Sao Chép Tóm Tắt'}</span>
+              <span>{copiedSummary ? 'Đã sao chép báo cáo!' : 'Sao chép tóm tắt'}</span>
             </button>
           </div>
 

@@ -126,7 +126,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
         color: '#1c1917',
         padding: '36px',
         boxSizing: 'border-box',
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
         fontSize: '11px',
         lineHeight: 1.5,
         margin: '0 auto',
@@ -177,10 +177,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
             <div><span style={{ color: '#6b7280' }}>Ngày sinh dương lịch:</span> <strong style={{ color: '#92400e' }}>{input.day}/{input.month}/{input.year}</strong></div>
             <div><span style={{ color: '#6b7280' }}>Ngày sinh âm lịch:</span> <strong>{info.lunarDate}</strong></div>
             <div><span style={{ color: '#6b7280' }}>Giờ sinh:</span> <strong>{info.hasBirthHour ? `${info.solarHour} (Giờ ${info.canChiHour})` : 'Không xác định chính xác'}</strong></div>
-            <div><span style={{ color: '#6b7280' }}>Bản Mệnh Nạp Âm:</span> <strong style={{ color: '#047857' }}>{info.banMenh}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Bản mệnh nạp âm:</span> <strong style={{ color: '#047857' }}>{info.banMenh}</strong></div>
             <div><span style={{ color: '#6b7280' }}>Cục số:</span> <strong style={{ color: '#b45309' }}>{info.cuc}</strong></div>
-            <div><span style={{ color: '#6b7280' }}>Sao Chủ Mệnh:</span> <strong>{info.chuMenh}</strong></div>
-            <div><span style={{ color: '#6b7280' }}>Sao Chủ Thân:</span> <strong>{info.chuThan}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Sao chủ Mệnh:</span> <strong>{info.chuMenh}</strong></div>
+            <div><span style={{ color: '#6b7280' }}>Sao chủ Thân:</span> <strong>{info.chuThan}</strong></div>
           </div>
         </div>
 
@@ -198,7 +198,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '12px' }}>
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#fafaf9' }}>
               <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '6px', fontSize: '11px' }}>
-                ⭐ Tương Quan Số Chủ Đạo & Bản Mệnh:
+                ⭐ Tương quan số chủ đạo & bản mệnh:
               </div>
               <p style={{ margin: 0, fontSize: '10px', color: '#374151', textAlign: 'justify' }}>
                 Đương số mang Con Số Chủ Đạo <strong>{lifePath.formatted}</strong> phối hợp với Bản Mệnh Tử Vi <strong>{info.banMenh}</strong> ({info.cuc}). Sự giao hòa giữa ý chí chủ động phương Tây và dòng vận khí phương Đông tạo nên nền tảng nội lực vững vàng. Khi phát huy đúng thế mạnh, đương số sẽ sớm đạt được sự tự chủ và hanh thông.
@@ -207,7 +207,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
 
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#fafaf9' }}>
               <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '6px', fontSize: '11px' }}>
-                🏛️ Vị Trí Cung Mệnh & Cung Thân:
+                🏛️ Vị trí cung Mệnh & cung Thân:
               </div>
               <p style={{ margin: 0, fontSize: '10px', color: '#374151', textAlign: 'justify' }}>
                 Cung Mệnh đóng tại <strong>{menhCung?.cungChi}</strong> ({menhCung?.chinhTinh.map(c => c.name).join(', ') || 'Vô chính diệu'}), chi phối nửa đầu cuộc đời. Cung Thân đóng tại <strong>{thanCung?.cungName}</strong> (Cung {thanCung?.cungChi}), quyết định hậu vận và thành tựu sau tuổi 32.
@@ -218,7 +218,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           {/* Giờ sinh phạm & Cách cục đặc biệt */}
           <div style={{ border: '1px solid #fed7aa', backgroundColor: '#fff7ed', borderRadius: '8px', padding: '10px', fontSize: '10px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-              <span style={{ fontWeight: 'bold', color: '#c2410c' }}>Khảo sát Giờ Sinh Phạm:</span>
+              <span style={{ fontWeight: 'bold', color: '#c2410c' }}>Khảo sát giờ sinh phạm:</span>
               <span style={{ color: '#4b5563' }}>
                 {info.badHours && info.badHours.length > 0
                   ? info.badHours.map(b => `${b.name} (${b.description})`).join('; ')
@@ -227,7 +227,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
             </div>
             {info.dacBietCachs && info.dacBietCachs.length > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #fdba74', paddingTop: '4px', marginTop: '4px' }}>
-                <span style={{ fontWeight: 'bold', color: '#047857' }}>Cách Cục Tử Vi Nổi Bật:</span>
+                <span style={{ fontWeight: 'bold', color: '#047857' }}>Cách cục Tử vi nổi bật:</span>
                 <span style={{ color: '#1f2937' }}>
                   {info.dacBietCachs.map(c => `${c.name}: ${c.description}`).join('; ')}
                 </span>
@@ -250,12 +250,12 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
               <div style={{ backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e0f2fe' }}>
                 <strong style={{ color: '#0369a1' }}>• Ngày sinh thực tế (70% Cốt lõi):</strong> {dualBirthReport.realBirth.day}/{dualBirthReport.realBirth.month}/{dualBirthReport.realBirth.year}
                 <br />
-                Số Chủ Đạo: <strong style={{ color: '#92400e' }}>Số {dualBirthReport.harmonyAnalysis.realLifePath}</strong>
+                Số chủ đạo: <strong style={{ color: '#92400e' }}>Số {dualBirthReport.harmonyAnalysis.realLifePath}</strong>
               </div>
               <div style={{ backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e0f2fe' }}>
                 <strong style={{ color: '#0369a1' }}>• Ngày sinh giấy tờ (30% Ngoại giao):</strong> {dualBirthReport.docBirth.day}/{dualBirthReport.docBirth.month}/{dualBirthReport.docBirth.year}
                 <br />
-                Số Chủ Đạo: <strong style={{ color: '#0284c7' }}>Số {dualBirthReport.harmonyAnalysis.docLifePath}</strong>
+                Số chủ đạo: <strong style={{ color: '#0284c7' }}>Số {dualBirthReport.harmonyAnalysis.docLifePath}</strong>
               </div>
             </div>
 
@@ -290,14 +290,14 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
                 <span style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 'bold', color: '#92400e' }}>
                   CON SỐ CHỦ ĐẠO (LIFE PATH NUMBER)
                 </span>
-                <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#78350f', fontFamily: 'Georgia, serif' }}>
-                  Số {lifePath.formatted} - {lpInfo?.name || 'Trục Năng Lượng Đời Người'}
+                <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#78350f', fontFamily: 'Lora, Georgia, serif' }}>
+                  Số {lifePath.formatted} - {lpInfo?.name || 'Trục năng lượng đời người'}
                 </div>
               </div>
               <div style={{ textAlign: 'right', fontSize: '9.5px', color: '#78350f', maxWidth: '240px' }}>
                 Tổng ngày sinh: {input.day} + {input.month} + {input.year}
                 <br />
-                {lifePath.masterNumber ? 'Con số Bậc Thầy (Master Number) uy lực lớn' : 'Chỉ số quyết định 60% trường năng lượng'}
+                {lifePath.masterNumber ? 'Con số bậc thầy (Master Number) uy lực lớn' : 'Chỉ số quyết định 60% trường năng lượng'}
               </div>
             </div>
 
@@ -314,36 +314,36 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           {/* 2. Bảng 6 chỉ số năng lượng cốt lõi */}
           <div style={{ marginBottom: '14px' }}>
             <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '6px' }}>
-              Bảng 6 Chỉ Số Năng Lượng Nền Tảng:
+              Bảng 6 chỉ số năng lượng nền tảng:
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', textAlign: 'center' }}>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
-                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Ngày Sinh</div>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số ngày sinh</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{dayNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Năng khiếu bẩm sinh</div>
               </div>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
-                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Linh Hồn</div>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số linh hồn</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.soulNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Khát khao thầm kín</div>
               </div>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
-                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Nhân Cách</div>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số nhân cách</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.personalityNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Hình ảnh ngoại diện</div>
               </div>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
-                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Sứ Mệnh</div>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số sứ mệnh</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{nameAnalysis.destinyNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Đích đến cuộc đời</div>
               </div>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#f9fafb' }}>
-                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số Thái Độ</div>
+                <div style={{ fontSize: '8px', color: '#6b7280', textTransform: 'uppercase' }}>Số thái độ</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1c1917', margin: '2px 0' }}>{attitudeNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#9ca3af' }}>Phản xạ trước biến cố</div>
               </div>
               <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '8px 4px', backgroundColor: '#fef3c7' }}>
-                <div style={{ fontSize: '8px', color: '#92400e', textTransform: 'uppercase' }}>Số Trưởng Thành</div>
+                <div style={{ fontSize: '8px', color: '#92400e', textTransform: 'uppercase' }}>Số trưởng thành</div>
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#92400e', margin: '2px 0' }}>{maturityNumber.formatted}</div>
                 <div style={{ fontSize: '7.5px', color: '#b45309' }}>Năng lực sau tuổi 35</div>
               </div>
@@ -353,12 +353,12 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           {/* 3. Bốn Đỉnh Cao Kim Tự Tháp */}
           <div style={{ marginBottom: '14px' }}>
             <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '6px' }}>
-              Bốn Đỉnh Cao Đời Người (Kim Tự Tháp Pythagoras & Thử Thách):
+              Bốn đỉnh cao đời người (kim tự tháp Pythagoras & thử thách):
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
               {pyramids.map((peak) => (
                 <div key={peak.peakNumber} style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px 8px', textAlign: 'center', backgroundColor: '#fafaf9' }}>
-                  <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '11px' }}>Đỉnh Cao {peak.peakNumber}</div>
+                  <div style={{ fontWeight: 'bold', color: '#92400e', fontSize: '11px' }}>Đỉnh cao {peak.peakNumber}</div>
                   <div style={{ fontSize: '9px', color: '#6b7280', marginTop: '2px' }}>
                     {peak.age} tuổi (Năm {peak.targetYear})
                   </div>
@@ -380,7 +380,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
               <div style={{ fontWeight: 'bold', color: '#78350f', fontSize: '10.5px', marginBottom: '6px' }}>
-                Hệ Thống Mũi Tên Cá Tính (Biểu đồ Ngày sinh):
+                Hệ thống mũi tên cá tính (biểu đồ ngày sinh):
               </div>
               {arrows.length > 0 ? (
                 <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '9.5px', color: '#374151', lineHeight: 1.4 }}>
@@ -397,7 +397,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
 
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
               <div style={{ fontWeight: 'bold', color: '#78350f', fontSize: '10.5px', marginBottom: '6px' }}>
-                Khảo Sát Nợ Nghiệp (Karmic Debts):
+                Khảo sát nợ nghiệp (Karmic Debts):
               </div>
               {allKarmicDebts.length > 0 ? (
                 <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '9.5px', color: '#991b1b', lineHeight: 1.4 }}>
@@ -506,7 +506,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           {/* BẢNG LUẬN GIẢI CHI TIẾT 12 CUNG LÁ SỐ */}
           <div>
             <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#78350f', marginBottom: '8px' }}>
-              Luận Giải Chi Tiết Cấu Trúc Toàn Bộ 12 Cung:
+              Luận giải chi tiết cấu trúc toàn bộ 12 cung:
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', fontSize: '9.5px' }}>
               {cungs.map((c) => {
@@ -574,21 +574,21 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '10px' }}>
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
-              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>🌿 Chu Kỳ Năm Cá Nhân {timeNumbers.personalYearNumber}:</div>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>🌿 Chu kỳ năm cá nhân {timeNumbers.personalYearNumber}:</div>
               <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4 }}>
                 Năm hiện tại mang rung động số <strong>{timeNumbers.personalYearNumber}</strong>. Đây là giai đoạn lý tưởng để củng cố nội lực, lên kế hoạch chiến lược và thích ứng linh hoạt trước những vận hội mới.
               </div>
             </div>
 
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
-              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>⚡ Năng Lượng Hôm Nay (Ngày số {dailyData.personalDay}):</div>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>⚡ Năng lượng hôm nay (ngày số {dailyData.personalDay}):</div>
               <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4 }}>
                 <strong>{dailyData.dayTheme}</strong>: {dailyData.dayDescription}. Ngũ hành: {dailyData.elemental.relationshipTitle}.
               </div>
             </div>
 
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
-              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>✨ Tâm Niệm Khẳng Định Ngày:</div>
+              <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>✨ Tâm niệm khẳng định ngày:</div>
               <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4, fontStyle: 'italic' }}>
                 "{dailyData.contributionGuidance.dailyAffirmation}"
               </div>
@@ -628,7 +628,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
         {/* ========================================================= */}
         <div style={{ borderTop: '2px solid #e5e7eb', paddingTop: '12px', marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '8.5px', color: '#9ca3af' }}>
           <div>
-            <strong>Hồ Sơ Nhân Số Học Pythagoras & Lá Số Tử Vi Đẩu Số Phương Đông</strong>
+            <strong>Hồ sơ Thần số học Pythagoras & lá số Tử vi Đẩu số phương Đông</strong>
             <br />
             Bản quyền thuật toán & dữ liệu © Than-so-hoc. Hệ thống tự động biên soạn chuẩn xác.
           </div>

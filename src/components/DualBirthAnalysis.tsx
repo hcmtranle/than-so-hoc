@@ -37,7 +37,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
       >
         <Calendar className="w-8 h-8 text-amber-500 mx-auto" />
         <h3 className="font-serif font-bold text-lg text-amber-200">
-          Chế Độ 1 Ngày Sinh Đồng Nhất
+          Chế độ 1 ngày sinh đồng nhất
         </h3>
         <p className="text-xs text-stone-400 max-w-md mx-auto">
           Bạn chưa kích hoạt tùy chọn 2 ngày sinh khác nhau. Toàn bộ trường năng lượng sinh học và
@@ -60,9 +60,9 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
         <div className="relative z-10 space-y-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500 font-mono">
             <Scale className="w-4 h-4 text-amber-500" />
-            <span>Thuật Toán AI Dung Hòa Hai Ngày Sinh</span>
+            <span>Thuật toán AI dung hòa hai ngày sinh</span>
             <span aria-hidden="true">•</span>
-            <span>Thực Tế & Giấy Tờ</span>
+            <span>Thực tế & giấy tờ</span>
           </div>
 
           <h3
@@ -70,7 +70,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
               theme === 'dark' ? 'text-amber-200' : 'text-amber-950'
             }`}
           >
-            Giải Mã Năng Lượng Giao Thoa: Ngày Thực Sinh & Ngày Giấy Tờ
+            Giải mã năng lượng giao thoa: Ngày thực sinh & ngày giấy tờ
           </h3>
 
           <p
@@ -79,8 +79,8 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
             }`}
           >
             Khi ngày sinh trên giấy tờ khác ngày sinh thực tế, bạn đồng thời tiếp nhận hai trường rung động:
-            <strong> Bản Thể Sinh Học (70%)</strong> quyết định tư chất bẩm sinh, trực giác và số phận;
-            và <strong> Diện Mạo Xã Hội (30%)</strong> tác động đến công việc, hành chính, thi cử và cách ngoại giới tiếp cận bạn.
+            <strong> Bản thể sinh học (70%)</strong> quyết định tư chất bẩm sinh, trực giác và số phận;
+            và <strong> Diện mạo xã hội (30%)</strong> tác động đến công việc, hành chính, thi cử và cách ngoại giới tiếp cận bạn.
           </p>
         </div>
       </div>
@@ -96,10 +96,10 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
           <div className="flex items-center justify-between border-b pb-3 border-stone-800">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                Trọng Số 70% · Cốt Lõi Bản Thể
+                Trọng số 70% · Cốt lõi bản thể
               </span>
               <h4 className="font-serif font-bold text-base mt-1 text-amber-300">
-                Ngày Sinh Thực Tế (Thực Sinh)
+                Ngày sinh thực tế (thực sinh)
               </h4>
             </div>
             <span className="font-mono text-xs text-stone-400">
@@ -110,7 +110,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
           <div className="space-y-2.5 text-xs">
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Số Chủ Đạo Thực Sinh</span>
+                <span className="font-semibold text-stone-200">Số chủ đạo thực sinh</span>
                 <p className="text-[11px] text-stone-400">Trục năng lượng linh hồn & trực giác</p>
               </div>
               <span className="text-xl font-bold font-serif text-amber-400 px-3 py-1 bg-amber-500/10 rounded-lg border border-amber-500/30">
@@ -120,7 +120,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
 
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Số Ngày Sinh</span>
+                <span className="font-semibold text-stone-200">Số ngày sinh</span>
                 <p className="text-[11px] text-stone-400">Tài năng bẩm sinh khi cất tiếng khóc</p>
               </div>
               <span className="text-lg font-bold text-stone-200 font-mono">
@@ -130,7 +130,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
 
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Năm Cá Nhân Sinh Học</span>
+                <span className="font-semibold text-stone-200">Năm cá nhân sinh học</span>
                 <p className="text-[11px] text-stone-400">Nhịp điệu biến chuyển tâm sinh lý</p>
               </div>
               <span className="text-lg font-bold text-emerald-400 font-mono">
@@ -149,10 +149,10 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
           <div className="flex items-center justify-between border-b pb-3 border-stone-800">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
-                Trọng Số 30% · Môi Trường Xã Hội
+                Trọng số 30% · Môi trường xã hội
               </span>
               <h4 className="font-serif font-bold text-base mt-1 text-sky-300">
-                Ngày Sinh Giấy Tờ (Hồ Sơ)
+                Ngày sinh giấy tờ (hồ sơ)
               </h4>
             </div>
             <span className="font-mono text-xs text-stone-400">
@@ -163,7 +163,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
           <div className="space-y-2.5 text-xs">
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Số Chủ Đạo Giấy Tờ</span>
+                <span className="font-semibold text-stone-200">Số chủ đạo giấy tờ</span>
                 <p className="text-[11px] text-stone-400">Vỏ bọc ngoại giao & sự đón nhận xã hội</p>
               </div>
               <span className="text-xl font-bold font-serif text-sky-400 px-3 py-1 bg-sky-500/10 rounded-lg border border-sky-500/30">
@@ -173,7 +173,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
 
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Số Ngày Sinh Giấy Tờ</span>
+                <span className="font-semibold text-stone-200">Số ngày sinh giấy tờ</span>
                 <p className="text-[11px] text-stone-400">Phong cách thể hiện nơi công sở</p>
               </div>
               <span className="text-lg font-bold text-stone-200 font-mono">
@@ -183,7 +183,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
 
             <div className="p-3 rounded-xl bg-stone-900/60 border border-stone-800 flex justify-between items-center">
               <div>
-                <span className="font-semibold text-stone-200">Năm Cá Nhân Hành Chính</span>
+                <span className="font-semibold text-stone-200">Năm cá nhân hành chính</span>
                 <p className="text-[11px] text-stone-400">Cơ hội giấy tờ, ký kết & pháp lý</p>
               </div>
               <span className="text-lg font-bold text-sky-400 font-mono">
@@ -257,7 +257,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
           <TrendingUp className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-amber-300">
-              Dự Báo Vận Trình Kép Trong Năm Hiện Tại:
+              Dự báo vận trình kép trong năm hiện tại:
             </span>
             <p className="text-[11px] text-stone-300 mt-1 leading-relaxed">
               {harmonyAnalysis.timeRhythmComparison.explanation}
@@ -268,7 +268,7 @@ export const DualBirthAnalysis: React.FC<DualBirthAnalysisProps> = ({
         {/* Lời khuyên hành động */}
         <div className="space-y-2 pt-2">
           <h5 className="text-xs font-bold text-stone-300 uppercase tracking-wider">
-            Chiến Lược Dung Hòa & Tối Ưu Năng Lượng:
+            Chiến lược dung hòa & tối ưu năng lượng:
           </h5>
           <div className="space-y-2">
             {harmonyAnalysis.actionAdvice.map((adv, idx) => (

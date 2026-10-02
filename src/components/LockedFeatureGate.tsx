@@ -83,7 +83,7 @@ export const LockedFeatureGate: React.FC<LockedFeatureGateProps> = ({
           className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/20 text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-stone-950" />
-          <span>Đăng ký thành viên ngay (Miễn phí)</span>
+          <span>Đăng ký thành viên ngay (miễn phí)</span>
           <ArrowRight className="w-4 h-4 text-stone-950" />
         </button>
 

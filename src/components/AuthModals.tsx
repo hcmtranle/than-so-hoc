@@ -91,7 +91,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
         </div>
 
         <h3 className="font-serif font-bold text-xl text-amber-200 mb-1">
-          Đăng ký sử dụng full tính năng
+          Đăng ký sử dụng toàn bộ tính năng
         </h3>
         <p className={`text-xs mb-4 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
           Người dùng thông thường chỉ xem được 3-5 chỉ số cơ bản. Để xem trọn bộ Tử vi 12 cung, 4 đỉnh cao kim tự tháp, phân tích 2 ngày sinh và luận giải chuyên sâu, vui lòng đăng ký để Admin cấp <strong>Mã sử dụng</strong> qua email.
@@ -347,7 +347,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             ) : (
               <>
                 <Key className="w-4 h-4 text-white" />
-                <span>Đăng Nhập & Mở Khóa Full Tính Năng</span>
+                <span>Đăng nhập & mở khóa toàn bộ tính năng</span>
               </>
             )}
           </button>

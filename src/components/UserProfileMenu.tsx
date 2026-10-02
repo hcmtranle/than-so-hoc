@@ -118,10 +118,10 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
           </span>
           <span className="text-[10px] text-stone-400">
             {user.role === 'admin'
-              ? 'Quản Trị Viên'
+              ? 'Quản trị viên'
               : user.role === 'vip'
-              ? 'Gói Full VIP'
-              : 'Gói Cơ Bản'}
+              ? 'Gói VIP'
+              : 'Gói cơ bản'}
           </span>
         </div>
 
@@ -157,15 +157,15 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                 <div className="mt-1">
                   {user.role === 'admin' ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                      <Shield className="w-2.5 h-2.5" /> Quản Trị Viên (Admin)
+                      <Shield className="w-2.5 h-2.5" /> Quản trị viên (Admin)
                     </span>
                   ) : user.role === 'vip' ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      <Crown className="w-2.5 h-2.5" /> Thành Viên Đầy Đủ (VIP)
+                      <Crown className="w-2.5 h-2.5" /> Thành viên đầy đủ (VIP)
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-stone-800 text-stone-400">
-                      Thành Viên Thường (3-5 số)
+                      Thành viên thường (3-5 số)
                     </span>
                   )}
                 </div>
@@ -211,7 +211,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold"
                   >
                     <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span>Đăng ký sử dụng full tính năng</span>
+                    <span>Đăng ký sử dụng toàn bộ tính năng</span>
                   </button>
 
                   <button

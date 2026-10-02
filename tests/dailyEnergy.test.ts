@@ -9,8 +9,8 @@ import {
 } from '../src/utils/dailyEnergy';
 
 describe('Tính năng Điều Chỉnh Bản Thân - Daily Energy & Self Alignment Tests', () => {
-  const numReport = generateFullNumerology('Trần Thị Thu Hương', 2, 11, 1989, '');
-  const tuviReport = calculateTuViChart('Trần Thị Thu Hương', 2, 11, 1989, 8, 'Nữ');
+  const numReport = generateFullNumerology('Nguyễn Thị Mai', 2, 11, 1989, '');
+  const tuviReport = calculateTuViChart('Nguyễn Thị Mai', 2, 11, 1989, 8, 'Nữ');
 
   it('1. Rút trích đúng ngũ hành từ bản mệnh Lục Thập Hoa Giáp', () => {
     expect(extractElement('Lộ Bàng Thổ')).toBe('Thổ');

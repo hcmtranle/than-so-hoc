@@ -58,23 +58,23 @@ export default function App() {
     localStorage.setItem('than_so_hoc_theme', nextTheme);
   };
 
-  // Trạng thái Form nhập liệu: Ưu tiên ví dụ Trần Thị Thu Hương (nữ), sinh ngày 02/11/1989 tại TP.HCM
-  const [fullName, setFullName] = useState('Trần Thị Thu Hương');
+  // Trạng thái Form nhập liệu: Thông tin mẫu chung
+  const [fullName, setFullName] = useState('Nguyễn Văn An');
   const [aliasName, setAliasName] = useState('');
-  const [birthDay, setBirthDay] = useState<number>(2);
-  const [birthMonth, setBirthMonth] = useState<number>(11);
-  const [birthYear, setBirthYear] = useState<number>(1989);
+  const [birthDay, setBirthDay] = useState<number>(15);
+  const [birthMonth, setBirthMonth] = useState<number>(8);
+  const [birthYear, setBirthYear] = useState<number>(1990);
   const [birthHour, setBirthHour] = useState<number>(8);
   const [unknownHour, setUnknownHour] = useState<boolean>(false);
-  const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nữ');
-  const [birthPlace, setBirthPlace] = useState('Thành phố Hồ Chí Minh');
+  const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nam');
+  const [birthPlace, setBirthPlace] = useState('Hà Nội');
   const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
 
   // Trạng thái 2 ngày sinh (Thực tế vs Giấy tờ)
   const [hasDocBirth, setHasDocBirth] = useState<boolean>(false);
-  const [docBirthDay, setDocBirthDay] = useState<number>(15);
-  const [docBirthMonth, setDocBirthMonth] = useState<number>(10);
-  const [docBirthYear, setDocBirthYear] = useState<number>(1989);
+  const [docBirthDay, setDocBirthDay] = useState<number>(20);
+  const [docBirthMonth, setDocBirthMonth] = useState<number>(8);
+  const [docBirthYear, setDocBirthYear] = useState<number>(1990);
   const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport | null>(null);
 
   // Trạng thái tài khoản người dùng & Quyền Admin
@@ -82,13 +82,16 @@ export default function App() {
     const saved = localStorage.getItem('tsh_user_profile');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (parsed.fullName && !parsed.fullName.includes('Hương')) {
+          return parsed;
+        }
       } catch (e) {}
     }
     return {
-      fullName: 'Trần Thị Thu Hương',
+      fullName: 'Nguyễn Văn An',
       aliasName: '',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
       role: 'guest', // Khách mặc định chỉ xem 3-5 chỉ số cá nhân chính
     };
   });
@@ -117,9 +120,9 @@ export default function App() {
     numerology: FullNumerologyReport;
     tuvi: TuViChartReport;
   } | null>(() => {
-    // Khởi tạo mặc định với dữ liệu ví dụ Trần Thị Thu Hương (02/11/1989, Nữ)
-    const numReport = generateFullNumerology('Trần Thị Thu Hương', 2, 11, 1989, '');
-    const tvReport = calculateTuViChart('Trần Thị Thu Hương', 2, 11, 1989, 8, 'Nữ');
+    // Khởi tạo mặc định với dữ liệu mẫu (15/08/1990, Nam)
+    const numReport = generateFullNumerology('Nguyễn Văn An', 15, 8, 1990, '');
+    const tvReport = calculateTuViChart('Nguyễn Văn An', 15, 8, 1990, 8, 'Nam');
     return { numerology: numReport, tuvi: tvReport };
   });
 
@@ -435,8 +438,8 @@ export default function App() {
                 title="Đăng ký tài khoản thành viên để mở khóa 100% tính năng đầy đủ"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Đăng Ký Full Tính Năng</span>
-                <span className="sm:hidden">Đăng Ký</span>
+                <span className="hidden sm:inline">Đăng ký toàn bộ tính năng</span>
+                <span className="sm:hidden">Đăng ký</span>
               </button>
             )}
 
@@ -454,13 +457,14 @@ export default function App() {
               onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
               onLogout={() => {
                 setCurrentUser({
-                  fullName: 'Trần Thị Thu Hương',
+                  fullName: 'Nguyễn Văn An',
                   aliasName: '',
-                  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+                  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
                   role: 'guest',
                 });
                 setAdminToken('');
                 localStorage.removeItem('tsh_admin_token');
+                localStorage.removeItem('tsh_user_profile');
               }}
               theme={theme}
             />
@@ -480,7 +484,7 @@ export default function App() {
         >
           <div className="relative z-10 max-w-3xl space-y-2">
             <div className="text-xs uppercase tracking-widest text-amber-500 font-semibold font-mono">
-              Khoa Học Khám Phá Bản Thân · Thuật Toán Cố Định 100%
+              Khoa học khám phá bản thân · Thuật toán cố định 100%
             </div>
             <h2
               className={`text-xl sm:text-2xl font-bold font-serif leading-snug ${
@@ -512,7 +516,7 @@ export default function App() {
               }`}
             >
               <User className="w-4 h-4 text-amber-500" />
-              Thông Tin Tra Cứu
+              Thông tin tra cứu
             </h3>
             <span className="text-xs text-stone-400">
               * Dữ liệu chỉ xử lý tại chỗ, không lưu vào máy chủ
@@ -548,7 +552,7 @@ export default function App() {
                 }`}
                 required
               />
-              <span className="text-[10px] text-stone-500">Dùng tính Số Sứ Mệnh, Linh Hồn, Nhân Cách</span>
+              <span className="text-[10px] text-stone-500">Dùng tính số sứ mệnh, linh hồn, nhân cách</span>
             </div>
 
             {/* Tên thường gọi / Biệt danh */}
@@ -611,7 +615,7 @@ export default function App() {
                   Nữ
                 </button>
               </div>
-              <span className="text-[10px] text-stone-500">Xác định Âm Dương thuận nghịch trong Tử Vi</span>
+              <span className="text-[10px] text-stone-500">Xác định âm dương thuận nghịch trong Tử vi</span>
             </div>
 
             {/* Ngày tháng năm sinh (Dương lịch) */}
@@ -804,7 +808,7 @@ export default function App() {
                 <option value={20}>Giờ Tuất (19:00 - 20:59)</option>
                 <option value={22}>Giờ Hợi (21:00 - 22:59)</option>
               </select>
-              <span className="text-[10px] text-stone-500">Dùng an Cung Mệnh, Thân và 14 chính tinh</span>
+              <span className="text-[10px] text-stone-500">Dùng an cung Mệnh, Thân và 14 chính tinh</span>
             </div>
 
             {/* Nơi sinh */}
@@ -836,7 +840,7 @@ export default function App() {
                   theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
                 }`}
               >
-                Định hướng người dùng quan tâm (Dành cho AI Diễn giải)
+                Định hướng người dùng quan tâm (dành cho AI diễn giải)
               </label>
               <select
                 value={focusArea}
@@ -851,7 +855,7 @@ export default function App() {
                 <option value="Tài chính, Kinh doanh & Đầu tư">Tài chính, Kinh doanh & Đầu tư</option>
                 <option value="Tình cảm, Hôn nhân & Gia đình">Tình cảm, Hôn nhân & Gia đình</option>
                 <option value="Sức khỏe, Bình an nội tâm & Tu tập">Sức khỏe, Bình an nội tâm & Tu tập</option>
-                <option value="Chuyển hóa Nợ nghiệp & Hóa giải thế trống">Chuyển hóa Nợ nghiệp & Hóa giải thế trống</option>
+                <option value="Chuyển hóa Nợ nghiệp & Hóa giải thế trống">Chuyển hóa nợ nghiệp & hóa giải thế trống</option>
               </select>
             </div>
 
@@ -862,7 +866,7 @@ export default function App() {
                 className="py-3 px-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
               >
                 <Compass className="w-4 h-4 text-stone-950" />
-                Tra Cứu & Luận Giải Bản Mệnh
+                Tra cứu & luận giải bản mệnh
               </button>
 
               <button
@@ -875,7 +879,7 @@ export default function App() {
                 }`}
               >
                 <Layers className="w-4 h-4 text-amber-500" />
-                Tổng Hợp Đa Chiều (Đông - Tây)
+                Tổng hợp đa chiều (Đông - Tây)
               </button>
             </div>
           </form>
@@ -902,7 +906,7 @@ export default function App() {
                 }`}
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>Tổng Quan (5 Số Chính)</span>
+                <span>Tổng quan (5 số chính)</span>
               </button>
 
               {/* Tab 2 Ngày Sinh (Dung Hòa AI) */}
@@ -920,7 +924,7 @@ export default function App() {
                 title="Dung hòa và phân tích 2 ngày sinh (Thực tế vs Giấy tờ) bằng AI"
               >
                 <Scale className="w-3.5 h-3.5 text-amber-400" />
-                <span>2 Ngày Sinh (Dung Hòa)</span>
+                <span>2 ngày sinh (dung hòa)</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -936,7 +940,7 @@ export default function App() {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Tổng Hợp</span>
+                <span>Tổng hợp</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -952,7 +956,7 @@ export default function App() {
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Điều Chỉnh Bản Thân</span>
+                <span>Điều chỉnh bản thân</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -967,7 +971,7 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <span>Thần Số Học Pythagoras</span>
+                <span>Thần số học Pythagoras</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -982,7 +986,7 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <span>Đỉnh Cao Cuộc Đời</span>
+                <span>Đỉnh cao cuộc đời</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -997,7 +1001,7 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <span>Nợ Nghiệp & Cải Thiện</span>
+                <span>Nợ nghiệp & cải thiện</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1012,7 +1016,7 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <span>Chỉ Số Thời Gian</span>
+                <span>Chỉ số thời gian</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1027,7 +1031,7 @@ export default function App() {
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
-                <span>Lá Số Tử Vi</span>
+                <span>Lá số Tử vi</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1043,7 +1047,7 @@ export default function App() {
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                <span>Diễn Giải AI</span>
+                <span>Diễn giải AI</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1059,7 +1063,7 @@ export default function App() {
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Hợp Tuổi / Cặp Đôi</span>
+                <span>Hợp tuổi / Cặp đôi</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1075,7 +1079,7 @@ export default function App() {
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Cải Thiện Tên Gọi</span>
+                <span>Cải thiện tên gọi</span>
                 {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
@@ -1091,7 +1095,7 @@ export default function App() {
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Nguồn Tri Thức</span>
+                <span>Nguồn tri thức</span>
               </button>
             </div>
 
@@ -1123,7 +1127,7 @@ export default function App() {
             {activeTab === 'alignment' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Điều Chỉnh Bản Thân Theo Nhịp Điệu Vũ Trụ"
+                  featureTitle="Điều chỉnh bản thân theo nhịp điệu vũ trụ"
                   featureDescription="La bàn cá nhân: Năng lượng ngày cá nhân, Giờ hoàng đạo tương hợp, Màu sắc & Phương hướng phong thủy trợ mệnh. Dành riêng cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1143,7 +1147,7 @@ export default function App() {
             {activeTab === 'dual' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Phân Tích & Dung Hòa 2 Ngày Sinh (AI Lưỡng Nguyên Nhật)"
+                  featureTitle="Phân tích & dung hòa 2 ngày sinh (AI Lưỡng Nguyên Nhật)"
                   featureDescription="Thuật toán AI phân tầng Lưỡng Nguyên Nhật: 70% Ngày sinh thực tế (Bản nguyên linh hồn) & 30% Ngày sinh giấy tờ (Trường sóng xã hội/pháp lý), phân tích xung đột và giải pháp chuyển hóa dung hòa."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1171,7 +1175,7 @@ export default function App() {
             {activeTab === 'compatibility' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Phân Tích Tương Hợp Tuổi & Cặp Đôi"
+                  featureTitle="Phân tích tương hợp tuổi & Cặp đôi"
                   featureDescription="Đánh giá mức độ hòa hợp giữa 2 người qua Thần số học và Can Chi ngũ hành Bản mệnh. Dành cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1186,7 +1190,7 @@ export default function App() {
             {activeTab === 'enhancer' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Bộ Công Cụ Cải Thiện Tên Gọi & Bổ Khuyết Mũi Tên"
+                  featureTitle="Bộ công cụ cải thiện tên gọi & Bổ khuyết mũi tên"
                   featureDescription="Khám phá tên đệm, tên thường gọi hoặc biệt danh giúp bổ sung các con số ảo phá thế mũi tên trống. Dành cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1212,7 +1216,7 @@ export default function App() {
                   >
                     <div className="text-xs uppercase tracking-widest text-amber-500 font-medium">
                       <TermTooltip termKey="so-chu-dao" theme={theme}>
-                        Con Số Chủ Đạo (Life Path)
+                        Con số chủ đạo (Life Path)
                       </TermTooltip>
                     </div>
                     <div className="my-4">
@@ -1225,7 +1229,7 @@ export default function App() {
                       </div>
                       <div className="text-xs text-stone-400 mt-2">
                         {report.numerology.lifePath.masterNumber
-                          ? 'Số Bậc Thầy (Master Number)'
+                          ? 'Số bậc thầy (Master Number)'
                           : 'Con số trục chính dẫn lối cuộc đời'}
                       </div>
                     </div>
@@ -1250,7 +1254,7 @@ export default function App() {
                   >
                     <div>
                       <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
-                        <TermTooltip termKey="ban-menh" theme={theme}>Bản Mệnh</TermTooltip> & <TermTooltip termKey="cuc" theme={theme}>Cục</TermTooltip> (Tử Vi)
+                        <TermTooltip termKey="ban-menh" theme={theme}>Bản mệnh</TermTooltip> & <TermTooltip termKey="cuc" theme={theme}>Cục</TermTooltip> (Tử Vi)
                       </div>
                       <div className="my-3 space-y-1.5">
                         <div className="text-xl font-bold text-emerald-400 font-serif">
@@ -1266,11 +1270,11 @@ export default function App() {
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-stone-700/50">
                       <div>
-                        <span className="text-stone-400">Chủ Mệnh:</span>{' '}
+                        <span className="text-stone-400">Chủ mệnh:</span>{' '}
                         <span className="font-semibold text-stone-200">{report.tuvi.info.chuMenh}</span>
                       </div>
                       <div>
-                        <span className="text-stone-400">Chủ Thân:</span>{' '}
+                        <span className="text-stone-400">Chủ thân:</span>{' '}
                         <span className="font-semibold text-stone-200">{report.tuvi.info.chuThan}</span>
                       </div>
                     </div>
@@ -1286,7 +1290,7 @@ export default function App() {
                   >
                     <div className="text-xs uppercase tracking-widest text-stone-400 font-medium">
                       <TermTooltip termKey="nam-ca-nhan" theme={theme}>
-                        Năm Cá Nhân Hiện Tại (PYN)
+                        Năm cá nhân hiện tại (PYN)
                       </TermTooltip>
                     </div>
                     <div className="my-4">
@@ -1320,7 +1324,7 @@ export default function App() {
                             theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
                           }`}
                         >
-                          {lpInfo.name} - Đặc Trưng Cốt Lõi (Sách trang {lpInfo.pages})
+                          {lpInfo.name} - Đặc trưng cốt lõi (Sách trang {lpInfo.pages})
                         </h4>
                         <span className="text-xs text-stone-400 italic">Trích xuất nguyên bản</span>
                       </div>
@@ -1366,12 +1370,12 @@ export default function App() {
                 {/* Các chỉ số Thần số học cốt lõi */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   {[
-                    { label: 'Số Ngày Sinh', val: report.numerology.dayNumber.formatted },
-                    { label: 'Số Linh Hồn', val: report.numerology.nameAnalysis.soulNumber.formatted },
-                    { label: 'Số Biểu Đạt', val: report.numerology.nameAnalysis.personalityNumber.formatted },
-                    { label: 'Số Sứ Mệnh', val: report.numerology.nameAnalysis.destinyNumber.formatted },
-                    { label: 'Số Thái Độ', val: report.numerology.attitudeNumber.formatted },
-                    { label: 'Số Trưởng Thành', val: report.numerology.maturityNumber.formatted },
+                    { label: 'Số ngày sinh', val: report.numerology.dayNumber.formatted },
+                    { label: 'Số linh hồn', val: report.numerology.nameAnalysis.soulNumber.formatted },
+                    { label: 'Số biểu đạt', val: report.numerology.nameAnalysis.personalityNumber.formatted },
+                    { label: 'Số sứ mệnh', val: report.numerology.nameAnalysis.destinyNumber.formatted },
+                    { label: 'Số thái độ', val: report.numerology.attitudeNumber.formatted },
+                    { label: 'Số trưởng thành', val: report.numerology.maturityNumber.formatted },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -1397,10 +1401,10 @@ export default function App() {
                     <div className="space-y-1 text-center sm:text-left">
                       <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold text-amber-500 uppercase tracking-wide">
                         <Sparkles className="w-3.5 h-3.5" />
-                        Chế Độ Khách: 5 Chỉ Số Cá Nhân Cốt Lõi
+                        Chế độ khách: 5 chỉ số cá nhân cốt lõi
                       </div>
                       <p className={`text-xs max-w-xl ${theme === 'dark' ? 'text-stone-300' : 'text-stone-600'}`}>
-                        Bạn đang xem 5 chỉ số cá nhân cốt lõi. Để mở khóa toàn diện Lá số Tử Vi 12 cung, 4 Đỉnh cao Kim Tự Tháp, Phân tích 2 Ngày sinh dung hòa AI và Luận giải chi tiết, quý bạn vui lòng Đăng ký thành viên để Admin cấp Mã Sử Dụng.
+                        Bạn đang xem 5 chỉ số cá nhân cốt lõi. Để mở khóa toàn diện Lá số Tử Vi 12 cung, 4 đỉnh cao Kim tự tháp, phân tích 2 ngày sinh dung hòa AI và luận giải chi tiết, quý bạn vui lòng đăng ký thành viên để Admin cấp mã sử dụng.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -1409,7 +1413,7 @@ export default function App() {
                         onClick={() => setIsRegisterModalOpen(true)}
                         className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 text-stone-950 font-bold rounded-xl text-xs hover:from-amber-500 hover:to-amber-400 shadow-md cursor-pointer whitespace-nowrap"
                       >
-                        Đăng Ký Full Tính Năng
+                        Đăng ký toàn bộ tính năng
                       </button>
                       <button
                         type="button"
@@ -1420,7 +1424,7 @@ export default function App() {
                             : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-700'
                         }`}
                       >
-                        Đăng Nhập Mã
+                        Đăng nhập mã
                       </button>
                     </div>
                   </div>
@@ -1432,7 +1436,7 @@ export default function App() {
             {activeTab === 'numerology' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Thần Số Học Pythagoras Chi Tiết Toàn Diện"
+                  featureTitle="Thần số học Pythagoras chi tiết toàn diện"
                   featureDescription="Khám phá Biểu đồ Ngày sinh, Biểu đồ Tên, 8 Mũi tên cá tính, Chỉ số thiếu, Chỉ số lặp và Bài học linh hồn. Dành cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1447,7 +1451,7 @@ export default function App() {
             {activeTab === 'peaks' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Kim Tự Tháp 4 Đỉnh Cao Cuộc Đời"
+                  featureTitle="Kim tự tháp 4 đỉnh cao cuộc đời"
                   featureDescription="4 mốc niên đại trưởng thành, con số thử thách và sứ mệnh từng đỉnh cao cuộc đời 27 năm. Dành cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1462,7 +1466,7 @@ export default function App() {
             {activeTab === 'karma' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Nợ Nghiệp & Con Đường Chuyển Hóa (13/4, 14/5, 16/7, 19/1)"
+                  featureTitle="Nợ nghiệp & con đường chuyển hóa (13/4, 14/5, 16/7, 19/1)"
                   featureDescription="Nhận diện các con số nợ nghiệp ẩn sâu qua các bước tính toán trung gian và cẩm nang hành động chuyển hóa nghiệp quả. Dành cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1482,7 +1486,7 @@ export default function App() {
                       }`}
                     >
                       <ShieldCheck className="w-5 h-5 text-amber-500" />
-                      Nhận Diện Nợ Nghiệp (Karmic Debt 13/4, 14/5, 16/7, 19/1)
+                      Nhận diện nợ nghiệp (Karmic Debt 13/4, 14/5, 16/7, 19/1)
                     </h4>
                     <span className="text-xs text-stone-400 font-mono">
                       Phát hiện qua các bước rút gọn trung gian
@@ -1510,7 +1514,7 @@ export default function App() {
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-sm text-rose-300">{debtInfo.name}</span>
                               <span className="px-2 py-0.5 rounded bg-rose-900/60 text-rose-200 font-mono">
-                                Nợ Nghiệp {debtKey}
+                                Nợ nghiệp {debtKey}
                               </span>
                             </div>
                             <p className="text-stone-300 leading-relaxed">{debtInfo.meaning}</p>
@@ -1531,7 +1535,7 @@ export default function App() {
                         theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
                       }`}
                     >
-                      Bài Học Nghiệp Quả (Các con số vắng mặt từ 1 đến 9 trong họ tên)
+                      Bài học nghiệp quả (Các con số vắng mặt từ 1 đến 9 trong họ tên)
                     </h5>
                     {report.numerology.nameAnalysis.karmicLessons.length === 0 ? (
                       <p className="text-xs text-stone-300">
@@ -1572,7 +1576,7 @@ export default function App() {
             {activeTab === 'timeline' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Chu Kỳ Thời Gian & Dự Báo Vận Hạn"
+                  featureTitle="Chu kỳ thời gian & dự báo vận hạn"
                   featureDescription="Chu kỳ 9 năm biến đổi, Năm cá nhân, Tháng cá nhân, Ngày cá nhân và Tuần cá nhân theo múi giờ Việt Nam. Dành riêng cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1592,7 +1596,7 @@ export default function App() {
                         }`}
                       >
                         <TrendingUp className="w-5 h-5 text-amber-500" />
-                        Chu Kỳ 9 Năm Thay Đổi & Chỉ Số Thời Gian
+                        Chu kỳ 9 năm thay đổi & chỉ số thời gian
                       </h4>
                       <span className="text-xs text-stone-400">
                         Tính toán theo ngày giờ hiện tại tại Việt Nam (Asia/Ho_Chi_Minh)
@@ -1605,10 +1609,10 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
                     {[
-                      { label: 'Năm Cá Nhân (PYN)', val: report.numerology.timeNumbers.personalYearNumber },
-                      { label: 'Tháng Cá Nhân', val: report.numerology.timeNumbers.personalMonthNumber },
-                      { label: 'Ngày Cá Nhân', val: report.numerology.timeNumbers.personalDayNumber },
-                      { label: 'Tuần Cá Nhân', val: report.numerology.timeNumbers.personalWeekNumber },
+                      { label: 'Năm cá nhân (PYN)', val: report.numerology.timeNumbers.personalYearNumber },
+                      { label: 'Tháng cá nhân', val: report.numerology.timeNumbers.personalMonthNumber },
+                      { label: 'Ngày cá nhân', val: report.numerology.timeNumbers.personalDayNumber },
+                      { label: 'Tuần cá nhân', val: report.numerology.timeNumbers.personalWeekNumber },
                     ].map((t) => (
                       <div
                         key={t.label}
@@ -1628,7 +1632,7 @@ export default function App() {
                     }`}
                   >
                     <div className="font-bold text-amber-500 text-sm">
-                      Ý nghĩa Năm Cá Nhân Số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
+                      Ý nghĩa năm cá nhân số {report.numerology.timeNumbers.personalYearNumber} (Sách trang 266-276):
                     </div>
                     <p className="leading-relaxed text-stone-300">
                       {report.numerology.timeNumbers.yearDescription}
@@ -1642,7 +1646,7 @@ export default function App() {
             {activeTab === 'tuvi' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Bản Đồ Lá Số Tử Vi Đẩu Số 12 Cung Phương Đông"
+                  featureTitle="Bản đồ lá số Tử vi Đẩu số 12 cung phương Đông"
                   featureDescription="Bản đồ 4x4 truyền thống: 14 Chính tinh, Phụ tinh cát hung, Vòng Thái Tuế, Vòng Tràng Sinh, Cung Mệnh/Thân và Đại Hạn 10 năm. Dành riêng cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1657,7 +1661,7 @@ export default function App() {
             {activeTab === 'ai' && (
               !isVip ? (
                 <LockedFeatureGate
-                  featureTitle="Luận Giải Chuyên Sâu Tích Hợp Bằng Google Gemini AI"
+                  featureTitle="Luận giải chuyên sâu tích hợp bằng Google Gemini AI"
                   featureDescription="Hệ thống AI xử lý 4 tầng nguyên lý kết nối nhịp nhàng Thần số học và Tử Vi, tổng hợp cẩm nang phát triển bản thân. Dành riêng cho thành viên đã đăng ký."
                   onOpenRegister={() => setIsRegisterModalOpen(true)}
                   onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -1677,7 +1681,7 @@ export default function App() {
                         }`}
                       >
                         <Sparkles className="w-5 h-5 text-purple-400" />
-                        Luận Giải Chuyên Sâu Tích Hợp (Google Gemini AI)
+                        Luận giải chuyên sâu tích hợp (Google Gemini AI)
                       </h4>
                       <p className="text-xs text-stone-400">
                         Tầng 4 Kiểm soát đầu ra: Giọng ấm áp, tích cực, không định mệnh hóa, bám sát các số đã tính
@@ -1697,7 +1701,7 @@ export default function App() {
                       ) : (
                         <>
                           <Send className="w-3.5 h-3.5" />
-                          {aiInterpretation ? 'Tạo Lại Luận Giải Mới' : 'Tạo Luận Giải Chuyên Sâu'}
+                          {aiInterpretation ? 'Tạo lại luận giải mới' : 'Tạo luận giải chuyên sâu'}
                         </>
                       )}
                     </button>
@@ -1728,7 +1732,7 @@ export default function App() {
                           theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
                         }`}
                       >
-                        Sẵn Sàng Luận Giải Toàn Diện Với AI
+                        Sẵn sàng luận giải toàn diện với AI
                       </h5>
                       <p className="text-xs text-stone-400 max-w-md mx-auto">
                         Nhấn nút bên trên để Gemini tổng hợp toàn bộ các con số Pythagoras và lá số Tử Vi thành bản báo cáo hành động thực tiễn cho bạn.
@@ -1753,7 +1757,7 @@ export default function App() {
                     }`}
                   >
                     <BookOpen className="w-5 h-5 text-amber-500" />
-                    Bảng Tra Cứu Nguồn Tri Thức Minh Bạch
+                    Bảng tra cứu nguồn tri thức minh bạch
                   </h4>
                   <p className="text-xs text-stone-400">
                     Tầng 3 Kiểm soát tri thức: Mọi nội dung diễn giải đều có nhãn nguồn chính thống, không bịa ý nghĩa hay trích dẫn sai.
@@ -1767,7 +1771,7 @@ export default function App() {
                     }`}
                   >
                     <div className="font-bold text-amber-500 text-sm">
-                      1. Nguồn Gốc Chính: Sách "Thay đổi cuộc sống với Nhân số học"
+                      1. Nguồn gốc chính: Sách "Thay đổi cuộc sống với Nhân số học"
                     </div>
                     <p className="text-stone-300">
                       Tác giả: Lê Đỗ Quỳnh Hương phát triển từ tác phẩm gốc "The Complete Book of Numerology" của TS. David A. Phillips (1992).
@@ -1776,11 +1780,11 @@ export default function App() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-400 pt-2 border-t border-stone-700/50 text-[11px]">
                       <div>· Phần 5 (Trang 22-62): Con số chủ đạo từ 2 đến 11, 22/4</div>
                       <div>· Phần 6 (Trang 63-72): Biểu đồ ngày sinh 3x3</div>
-                      <div>· Phần 7 (Trang 125-224): 15 Mũi tên chỉ đặc điểm & Điền số ảo</div>
-                      <div>· Phần 8 (Trang 225-253): Con số ngày sinh & Tương quan</div>
-                      <div>· Phần 9 (Trang 254-278): Chu kỳ 9 năm & Năm cá nhân</div>
-                      <div>· Phần 11 (Trang 284-309): 4 Đỉnh cao Kim tự tháp</div>
-                      <div>· Phần 12 (Trang 310-358): Sức mạnh của tên riêng & Biểu đồ tên</div>
+                      <div>· Phần 7 (Trang 125-224): 15 mũi tên chỉ đặc điểm & Điền số ảo</div>
+                      <div>· Phần 8 (Trang 225-253): Con số ngày sinh & tương quan</div>
+                      <div>· Phần 9 (Trang 254-278): Chu kỳ 9 năm & năm cá nhân</div>
+                      <div>· Phần 11 (Trang 284-309): 4 đỉnh cao Kim tự tháp</div>
+                      <div>· Phần 12 (Trang 310-358): Sức mạnh của tên riêng & biểu đồ tên</div>
                     </div>
                   </div>
 
@@ -1790,7 +1794,7 @@ export default function App() {
                     }`}
                   >
                     <div className="font-bold text-amber-500 text-sm">
-                      2. Thuật toán Lịch Âm Việt Nam (Múi giờ UTC+7)
+                      2. Thuật toán lịch Âm Việt Nam (Múi giờ UTC+7)
                     </div>
                     <p className="text-stone-300">
                       Tác giả: TS. Hồ Ngọc Đức (Viện Công nghệ Thông tin Leipzig, Đức).
@@ -1813,7 +1817,7 @@ export default function App() {
                     }`}
                   >
                     <div className="font-bold text-amber-500 text-sm">
-                      3. Học Thuyết Tử Vi Đẩu Số Phương Đông
+                      3. Học thuyết Tử vi Đẩu số phương Đông
                     </div>
                     <p className="text-stone-300">
                       Căn cứ vào tác phẩm kinh điển "Tử Vi Đẩu Số Toàn Thư" (Trần Đoàn) và các nguyên tắc ngũ hành nạp âm Lục Thập Hoa Giáp, an 14 chính tinh theo ngày âm lịch và ngũ hành Cục.

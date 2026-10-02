@@ -25,7 +25,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
           <div className="flex items-center justify-between">
             <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
               <Compass className="w-4 h-4 text-amber-400" />
-              Biểu Đồ Ngày Sinh (3x3)
+              Biểu đồ ngày sinh (3x3)
             </h4>
             <span className="text-xs text-stone-400 font-mono">
               {report.input.day}/{report.input.month}/{report.input.year}
@@ -83,7 +83,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
             <div className="flex items-center justify-between">
               <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400" />
-                Sóng Rung Tên & Bổ Khuyết
+                Sóng rung tên & bổ khuyết
               </h4>
               <span className="text-xs text-stone-400 truncate max-w-[160px]">
                 {nameAnalysis.normalizedFullName}
@@ -93,19 +93,19 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
             <div className="mt-4 space-y-3">
               <div className="bg-stone-900/60 p-3 rounded-xl border border-stone-800 text-xs space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-stone-400">Số Linh Hồn (Nguyên âm):</span>
+                  <span className="text-stone-400">Số linh hồn (nguyên âm):</span>
                   <span className="font-bold text-amber-300 font-mono text-sm">
                     {nameAnalysis.soulNumber.formatted}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-stone-400">Số Nhân Cách (Phụ âm):</span>
+                  <span className="text-stone-400">Số nhân cách (phụ âm):</span>
                   <span className="font-bold text-amber-300 font-mono text-sm">
                     {nameAnalysis.personalityNumber.formatted}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-stone-400">Số Sứ Mệnh (Toàn bộ tên):</span>
+                  <span className="text-stone-400">Số sứ mệnh (toàn bộ tên):</span>
                   <span className="font-bold text-amber-300 font-mono text-sm">
                     {nameAnalysis.destinyNumber.formatted}
                   </span>
@@ -122,7 +122,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
               {/* Bài học nghiệp quả (số thiếu trong tên) */}
               <div className="p-3 rounded-xl bg-stone-900/40 border border-stone-800 text-xs">
                 <div className="font-semibold text-stone-300 mb-1">
-                  Bài học nghiệp quả (Các con số thiếu trong tên):
+                  Bài học nghiệp quả (các con số thiếu trong tên):
                 </div>
                 {nameAnalysis.karmicLessons.length === 0 ? (
                   <span className="text-emerald-400 font-medium">Tên có đầy đủ mọi con số từ 1 đến 9!</span>
@@ -152,7 +152,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
       <div className="bg-[#1c1917] p-5 sm:p-6 rounded-2xl border border-stone-800 shadow-xl space-y-4">
         <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
           <Award className="w-4 h-4 text-amber-400" />
-          Các Mũi Tên Chỉ Đặc Điểm (15 Mũi Tên Theo PDF)
+          Các mũi tên chỉ đặc điểm (15 mũi tên theo sách)
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -197,7 +197,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
           <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-400" />
-            Bốn Đỉnh Cao Kim Tự Tháp Của Đời Người (27 Năm Trưởng Thành)
+            Bốn đỉnh cao kim tự tháp của đời người (27 năm trưởng thành)
           </h4>
           <span className="text-xs text-stone-400">
             Công thức: Tuổi Đỉnh 1 = 36 - Số chủ đạo ({36 - (report.lifePath.finalNumber === 22 ? 4 : report.lifePath.finalNumber)} tuổi)
@@ -213,7 +213,7 @@ export const NumerologyChart: React.FC<NumerologyChartProps> = ({ report }) => {
             >
               <div className="flex items-center justify-between border-b border-stone-800 pb-2">
                 <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                  Đỉnh Cao {peak.peakNumber}
+                  Đỉnh cao {peak.peakNumber}
                 </span>
                 <span className="text-xs text-stone-400 font-mono">
                   {peak.age} tuổi ({peak.targetYear})

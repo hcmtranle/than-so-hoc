@@ -101,7 +101,7 @@ export const TuViChart: React.FC<TuViChartProps> = ({ chart, onShare }) => {
           <div className="col-span-2 row-span-2 bg-gradient-to-b from-[#292524] to-[#1c1917] border-2 border-amber-700/40 rounded-xl p-4 flex flex-col justify-between text-center shadow-inner relative overflow-hidden">
             <div className="space-y-1">
               <span className="text-[10px] uppercase tracking-widest text-amber-400/80 font-serif">
-                Lá Số Tử Vi Đẩu Số
+                Lá số Tử vi Đẩu số
               </span>
               <h3 className="text-lg font-bold text-amber-200 font-serif tracking-wide">
                 {info.fullName}
@@ -125,7 +125,7 @@ export const TuViChart: React.FC<TuViChartProps> = ({ chart, onShare }) => {
                 <span className="text-stone-200">{info.solarHour}</span>
               </div>
               <div>
-                <span className="text-stone-400">Bản Mệnh:</span>{' '}
+                <span className="text-stone-400">Bản mệnh:</span>{' '}
                 <span className="text-emerald-400 font-semibold">{info.banMenh}</span>
               </div>
               <div>

@@ -174,7 +174,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 BẢNG ĐIỀU KHIỂN QUẢN TRỊ VIÊN
               </div>
               <h2 className="text-xl font-bold font-serif text-amber-200">
-                Phê Duyệt & Quản Lý Tài Khoản Đăng Ký
+                Phê duyệt & quản lý tài khoản đăng ký
               </h2>
             </div>
           </div>

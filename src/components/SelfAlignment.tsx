@@ -136,9 +136,9 @@ ${dailyData.contributionGuidance.communityImpact}
         <div className="relative z-10 max-w-4xl space-y-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500 font-mono">
             <Compass className="w-4 h-4 text-amber-500" />
-            <span>Quy Luật Vận Hành Của Vũ Trụ & Đời Người</span>
+            <span>Quy luật vận hành của vũ trụ & đời người</span>
             <span aria-hidden="true">·</span>
-            <span>Tần Số Mỗi Ngày</span>
+            <span>Tần số mỗi ngày</span>
           </div>
 
           <h2
@@ -146,7 +146,7 @@ ${dailyData.contributionGuidance.communityImpact}
               theme === 'dark' ? 'text-stone-100' : 'text-stone-900'
             }`}
           >
-            Điều Chỉnh Bản Thân Theo Nhịp Điệu Vũ Trụ
+            Điều chỉnh bản thân theo nhịp điệu vũ trụ
           </h2>
 
           <p
@@ -154,7 +154,7 @@ ${dailyData.contributionGuidance.communityImpact}
               theme === 'dark' ? 'text-stone-300' : 'text-stone-600'
             }`}
           >
-            Mỗi cá nhân bước vào trần thế đều mang theo một tần số rung động riêng biệt (Số Chủ Đạo, Số Sứ Mệnh, Bản Mệnh nạp âm).
+            Mỗi cá nhân bước vào trần thế đều mang theo một tần số rung động riêng biệt (số chủ đạo, số sứ mệnh, bản mệnh nạp âm).
             Hằng ngày, vũ trụ luân chuyển tạo ra những luồng năng lượng tác động trực tiếp lên thân tâm bạn. Thấu hiểu quy luật này
             giúp bạn chủ động điều chỉnh cảm xúc, chuyển hóa chướng ngại và hướng trọn tâm huyết vào việc cống hiến những giá trị tích cực cho cuộc sống.
           </p>
@@ -233,7 +233,7 @@ ${dailyData.contributionGuidance.communityImpact}
                 title="Tổng hợp tất cả bản báo cáo thành 1 file PDF hoàn chỉnh và chia sẻ"
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>Tổng Hợp & Chia Sẻ PDF</span>
+                <span>Tổng hợp & chia sẻ PDF</span>
               </button>
             )}
           </div>
@@ -253,7 +253,7 @@ ${dailyData.contributionGuidance.communityImpact}
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b pb-2 border-stone-700/50">
               <span className="text-xs uppercase tracking-wider text-amber-500 font-semibold font-mono">
-                Số Học Pythagoras
+                Số học Pythagoras
               </span>
               <span className="text-xs font-mono text-stone-400">
                 {dailyData.dateString}
@@ -261,7 +261,7 @@ ${dailyData.contributionGuidance.communityImpact}
             </div>
 
             <div>
-              <div className="text-[11px] text-stone-400">Ngày Cá Nhân Của Bạn (Personal Day)</div>
+              <div className="text-[11px] text-stone-400">Ngày cá nhân của bạn (Personal Day)</div>
               <div className="flex items-baseline gap-3 my-1">
                 <span className="text-5xl font-extrabold text-amber-500 font-serif tabular-nums">
                   Số {dailyData.personalDay}
@@ -307,7 +307,7 @@ ${dailyData.contributionGuidance.communityImpact}
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b pb-2 border-stone-700/50">
               <span className="text-xs uppercase tracking-wider text-emerald-500 font-semibold font-mono">
-                Âm Dương Ngũ Hành
+                Âm dương ngũ hành
               </span>
               <span className="text-xs text-stone-400 font-sans">
                 {dailyData.lunarDateString}
@@ -316,13 +316,13 @@ ${dailyData.contributionGuidance.communityImpact}
 
             <div>
               <div className="text-[11px] text-stone-400">
-                Nhật Trụ & Nạp Âm Ngày Vũ Trụ:
+                Nhật trụ & nạp âm ngày vũ trụ:
               </div>
               <div className="text-xl font-bold text-emerald-400 font-serif my-1">
                 Ngày {dailyData.elemental.dayCanChi} · {dailyData.elemental.dayMenh}
               </div>
               <div className="text-xs text-stone-400">
-                Bản Mệnh đương số: <strong className="text-amber-400">{tuvi.info.banMenh}</strong> ({dailyData.elemental.userHanh})
+                Bản mệnh đương số: <strong className="text-amber-400">{tuvi.info.banMenh}</strong> ({dailyData.elemental.userHanh})
               </div>
             </div>
 
@@ -363,7 +363,7 @@ ${dailyData.contributionGuidance.communityImpact}
             <div className="flex items-center justify-between border-b pb-2 border-stone-700/50">
               <span className="text-xs uppercase tracking-wider text-purple-400 font-semibold font-mono flex items-center gap-1.5">
                 <Lightbulb className="w-3.5 h-3.5 text-purple-400" />
-                Khẳng Định Tích Cực
+                Khẳng định tích cực
               </span>
               <button
                 type="button"
@@ -383,7 +383,7 @@ ${dailyData.contributionGuidance.communityImpact}
 
             <div>
               <div className="text-[11px] text-stone-400 uppercase tracking-wide">
-                Tâm Niệm Định Hình Năng Lượng
+                Tâm niệm định hình năng lượng
               </div>
               <blockquote className="italic text-xs sm:text-sm text-stone-200 border-l-2 border-amber-500 pl-3 my-2 font-serif leading-relaxed">
                 "{dailyData.contributionGuidance.dailyAffirmation}"
@@ -409,7 +409,7 @@ ${dailyData.contributionGuidance.communityImpact}
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Sao Chép Bản Điều Chỉnh Hôm Nay</span>
+                  <span>Sao chép bản điều chỉnh hôm nay</span>
                 </>
               )}
             </button>
@@ -431,7 +431,7 @@ ${dailyData.contributionGuidance.communityImpact}
               }`}
             >
               <Activity className="w-4 h-4 text-amber-500" />
-              4 Trục Năng Lượng Tác Động Trong Ngày
+              4 trục năng lượng tác động trong ngày
             </h3>
             <p className="text-xs text-stone-400 mt-0.5">
               Đo lường mức độ ảnh hưởng của quy luật vũ trụ lên các chiều kích thân tâm của đương số
@@ -439,7 +439,7 @@ ${dailyData.contributionGuidance.communityImpact}
           </div>
 
           <div className="text-xs text-stone-400 font-mono">
-            Số Chủ Đạo {numerology.lifePath.formatted} × Ngày Cá Nhân {dailyData.personalDay}
+            Số chủ đạo {numerology.lifePath.formatted} × Ngày cá nhân {dailyData.personalDay}
           </div>
         </div>
 
@@ -497,7 +497,7 @@ ${dailyData.contributionGuidance.communityImpact}
                 theme === 'dark' ? 'text-emerald-300' : 'text-emerald-900'
               }`}
             >
-              Thuận Dòng Năng Lượng (Nên Ưu Tiên)
+              Thuận dòng năng lượng (nên ưu tiên)
             </h4>
           </div>
 
@@ -526,7 +526,7 @@ ${dailyData.contributionGuidance.communityImpact}
                 theme === 'dark' ? 'text-rose-300' : 'text-rose-900'
               }`}
             >
-              Chuyển Hóa Tâm Thức (Cần Lưu Tâm)
+              Chuyển hóa tâm thức (cần lưu tâm)
             </h4>
           </div>
 
@@ -558,7 +558,7 @@ ${dailyData.contributionGuidance.communityImpact}
                   theme === 'dark' ? 'text-amber-300' : 'text-amber-900'
                 }`}
               >
-                Nghi Thức Điều Chỉnh Bản Thân
+                Nghi thức điều chỉnh bản thân
               </h4>
             </div>
             <span className="text-[10px] text-amber-400 font-mono">
@@ -602,14 +602,14 @@ ${dailyData.contributionGuidance.communityImpact}
             </div>
             <div>
               <div className="text-xs uppercase tracking-wider text-amber-500 font-semibold font-mono">
-                Sứ Mạng & Đạo Sống
+                Sứ mạng & đạo sống
               </div>
               <h3
                 className={`text-xl font-bold font-serif ${
                   theme === 'dark' ? 'text-amber-200' : 'text-amber-950'
                 }`}
               >
-                Định Hướng Cống Hiến Cho Cuộc Sống
+                Định hướng cống hiến cho cuộc sống
               </h3>
             </div>
           </div>
@@ -636,7 +636,7 @@ ${dailyData.contributionGuidance.communityImpact}
             >
               <div className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Món Quà Bạn Trao Tặng Cho Đời Hôm Nay:
+                Món quà bạn trao tặng cho đời hôm nay:
               </div>
               <p className="text-xs text-stone-300 leading-relaxed">
                 {dailyData.contributionGuidance.coreMessage}
@@ -653,7 +653,7 @@ ${dailyData.contributionGuidance.communityImpact}
             >
               <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                Hành Động Phụng Sự Cụ Thể:
+                Hành động phụng sự cụ thể:
               </div>
               <p className="text-xs text-stone-300 leading-relaxed">
                 {dailyData.contributionGuidance.actionSuggestion}
@@ -689,7 +689,7 @@ ${dailyData.contributionGuidance.communityImpact}
               }`}
             >
               <TrendingUp className="w-4 h-4 text-amber-500" />
-              Dòng Chảy Năng Lượng 7 Ngày Tiếp Theo
+              Dòng chảy năng lượng 7 ngày tiếp theo
             </h3>
             <p className="text-xs text-stone-400 mt-0.5">
               Nhấp vào từng ngày để chuyển đổi ngay bảng phân tích chi tiết và định hướng cống hiến

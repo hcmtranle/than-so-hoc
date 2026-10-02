@@ -41,7 +41,7 @@ export const PyramidPeakChart: React.FC<PyramidPeakChartProps> = ({ report }) =>
             </div>
             <div>
               <h3 className="font-serif font-bold text-amber-200 text-lg">
-                Tổ Hợp Kim Tự Tháp - Bốn Đỉnh Cao Cuộc Đời
+                Tổ hợp kim tự tháp - Bốn đỉnh cao cuộc đời
               </h3>
               <p className="text-xs text-stone-400">
                 Nguồn: "Thay đổi cuộc sống với Nhân số học" - Phần 11 (Trang 284 - 309)
@@ -64,7 +64,7 @@ export const PyramidPeakChart: React.FC<PyramidPeakChartProps> = ({ report }) =>
         <div className="flex items-center justify-between">
           <h4 className="font-serif font-bold text-stone-200 text-base flex items-center gap-2">
             <Compass className="w-4 h-4 text-amber-400" />
-            Đồ Hình 4 Đỉnh Cao Chồng Lên Nhau (Mô Hình Kim Tự Tháp)
+            Đồ hình 4 đỉnh cao chồng lên nhau (mô hình kim tự tháp)
           </h4>
           <span className="text-[11px] text-stone-400 font-mono">
             {day}/{month}/{year}
@@ -213,7 +213,7 @@ export const PyramidPeakChart: React.FC<PyramidPeakChartProps> = ({ report }) =>
       <div className="space-y-4">
         <h4 className="font-serif font-bold text-amber-300 text-base flex items-center gap-2">
           <Calendar className="w-4 h-4 text-amber-400" />
-          Phân Tích Chi Tiết Từng Đỉnh Cao & Thử Thách (Kèm Mốc Tuổi & Năm)
+          Phân tích chi tiết từng đỉnh cao & thử thách (kèm mốc tuổi & năm)
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -233,7 +233,7 @@ export const PyramidPeakChart: React.FC<PyramidPeakChartProps> = ({ report }) =>
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs uppercase font-bold tracking-wider text-amber-400">
-                          Đỉnh Cao Thứ {peak.peakNumber}
+                          Đỉnh cao thứ {peak.peakNumber}
                         </span>
                         {isCurrent && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-stone-950">
@@ -248,7 +248,7 @@ export const PyramidPeakChart: React.FC<PyramidPeakChartProps> = ({ report }) =>
 
                     <div className="text-right">
                       <div className="text-sm font-bold text-amber-300 font-mono">
-                        {peak.age} Tuổi
+                        {peak.age} tuổi
                       </div>
                       <div className="text-xs text-stone-400 font-mono">
                         Năm {peak.targetYear}

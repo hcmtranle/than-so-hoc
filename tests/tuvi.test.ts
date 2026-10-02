@@ -110,7 +110,7 @@ describe('Module 2 - Lá số Tử Vi Phương Đông Tests', () => {
 
   // 11. Xử lý trường hợp không có giờ sinh
   it('11. Xử lý khi người dùng không biết giờ sinh', () => {
-    const chart = calculateTuViChart('Trần Thị Bình', 15, 8, 1990, undefined, 'Nữ');
+    const chart = calculateTuViChart('Lê Thị Mai', 15, 8, 1990, undefined, 'Nữ');
     expect(chart.info.hasBirthHour).toBe(false);
     expect(chart.warning).toBeDefined();
     expect(chart.warning).toContain('không rõ giờ sinh');

@@ -15,7 +15,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
   const [p1Year, setP1Year] = useState(1985);
 
   // Người 2 (Đối tác / Cặp đôi)
-  const [p2Name, setP2Name] = useState('Trần Thị Bình');
+  const [p2Name, setP2Name] = useState('Lê Thị Mai');
   const [p2Day, setP2Day] = useState(15);
   const [p2Month, setP2Month] = useState(8);
   const [p2Year, setP2Year] = useState(1988);
@@ -63,13 +63,13 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pink-500/20 text-pink-400 border border-pink-500/30">
             <Heart className="w-3.5 h-3.5 text-pink-400" />
-            Đánh Giá Tương Hợp Cặp Đôi & Đối Tác
+            Đánh giá tương hợp cặp đôi & đối tác
           </div>
           <h3 className={`font-serif font-bold text-xl sm:text-2xl ${theme === 'dark' ? 'text-pink-200' : 'text-pink-950'}`}>
-            Phân Tích Sự Phối Hợp Năng Lượng Đôi Bên
+            Phân tích sự phối hợp năng lượng đôi bên
           </h3>
           <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-stone-300' : 'text-stone-700'}`}>
-            Khám phá mức độ thấu hiểu, cộng hưởng giữa Số Chủ Đạo Pythagoras và Ngũ Hành Bản Mệnh Tử Vi giữa hai người.
+            Khám phá mức độ thấu hiểu, cộng hưởng giữa số chủ đạo Pythagoras và ngũ hành bản mệnh Tử vi giữa hai người.
           </p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
         >
           <h4 className={`font-serif font-bold text-base flex items-center gap-2 ${theme === 'dark' ? 'text-amber-300' : 'text-amber-900'}`}>
             <Users className="w-4 h-4 text-amber-500" />
-            Nhập Thông Tin Hai Người
+            Nhập thông tin hai người
           </h4>
 
           {/* Người thứ 1 */}
@@ -186,7 +186,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
             className="w-full py-2.5 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-pink-600 hover:from-amber-500 hover:to-pink-500 rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
-            Đánh Giá Độ Tương Hợp Ngay
+            Đánh giá độ tương hợp ngay
           </button>
         </form>
 
@@ -198,7 +198,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
         >
           <h4 className={`font-serif font-bold text-base flex items-center gap-2 ${theme === 'dark' ? 'text-amber-300' : 'text-amber-900'}`}>
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            Kết Quả Phân Tích Sự Cộng Hưởng
+            Kết quả phân tích sự cộng hưởng
           </h4>
 
           {matchResult ? (
@@ -232,7 +232,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
                   <div className="text-stone-300 space-y-1">
                     <div>• Số chủ đạo: <span className="font-bold text-amber-300">{matchResult.p1.lp}</span></div>
                     <div>• Số linh hồn: <span className="font-bold text-stone-200">{matchResult.p1.soul}</span></div>
-                    <div>• Bản mệnh Tử Vi: <span className="font-bold text-emerald-400">{matchResult.p1.banMenh}</span></div>
+                    <div>• Bản mệnh Tử vi: <span className="font-bold text-emerald-400">{matchResult.p1.banMenh}</span></div>
                   </div>
                 </div>
 
@@ -245,7 +245,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
                   <div className="text-stone-300 space-y-1">
                     <div>• Số chủ đạo: <span className="font-bold text-pink-300">{matchResult.p2.lp}</span></div>
                     <div>• Số linh hồn: <span className="font-bold text-stone-200">{matchResult.p2.soul}</span></div>
-                    <div>• Bản mệnh Tử Vi: <span className="font-bold text-emerald-400">{matchResult.p2.banMenh}</span></div>
+                    <div>• Bản mệnh Tử vi: <span className="font-bold text-emerald-400">{matchResult.p2.banMenh}</span></div>
                   </div>
                 </div>
               </div>
