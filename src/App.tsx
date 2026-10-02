@@ -10,6 +10,7 @@ import { CompatibilityMatch } from './components/CompatibilityMatch';
 import { NameEnhancer } from './components/NameEnhancer';
 import { TermTooltip } from './components/TermTooltip';
 import { ShareModal } from './components/ShareModal';
+import { SelfAlignment } from './components/SelfAlignment';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
   Sparkles,
@@ -60,7 +61,7 @@ export default function App() {
 
   // Trạng thái kết quả tính toán
   const [activeTab, setActiveTab] = useState<
-    'summary' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources' | 'compatibility' | 'enhancer'
+    'summary' | 'alignment' | 'overview' | 'numerology' | 'peaks' | 'karma' | 'timeline' | 'tuvi' | 'ai' | 'sources' | 'compatibility' | 'enhancer'
   >('summary');
 
   const [report, setReport] = useState<{
@@ -308,6 +309,25 @@ export default function App() {
             >
               <Layers className="w-3.5 h-3.5" />
               <span className="hidden xs:inline">Tổng Hợp</span>
+            </button>
+
+            {/* Nút Điều Chỉnh Bản Thân Nhanh */}
+            <button
+              onClick={() => {
+                setActiveTab('alignment');
+                const el = document.getElementById('results-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              type="button"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                theme === 'dark'
+                  ? 'text-amber-300 bg-stone-900 border-amber-600/40 hover:border-amber-500 hover:bg-stone-800'
+                  : 'text-amber-950 bg-amber-100 border-amber-300 hover:bg-amber-200'
+              }`}
+              title="Phân tích năng lượng tác động mỗi ngày & Định hướng cống hiến"
+            >
+              <Compass className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Điều Chỉnh Bản Thân</span>
             </button>
 
             {/* Nút Chuyển Giao Diện Sáng / Tối */}
@@ -700,6 +720,21 @@ export default function App() {
                 Tổng Hợp
               </button>
 
+              {/* Tab Điều Chỉnh Bản Thân */}
+              <button
+                onClick={() => setActiveTab('alignment')}
+                className={`px-3.5 py-2 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'alignment'
+                    ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm'
+                    : theme === 'dark'
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5 text-amber-500" />
+                Điều Chỉnh Bản Thân
+              </button>
+
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`px-3.5 py-2 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
@@ -842,9 +877,20 @@ export default function App() {
                 tuvi={report.tuvi}
                 onOpenAiTab={() => setActiveTab('ai')}
                 onRequestAi={handleRequestAi}
+                onOpenAlignmentTab={() => setActiveTab('alignment')}
                 onShare={handleShare}
                 isAiLoading={isAiLoading}
                 theme={theme}
+              />
+            )}
+
+            {/* TAB ĐIỀU CHỈNH BẢN THÂN THEO NHỊP ĐIỆU VŨ TRỤ */}
+            {activeTab === 'alignment' && (
+              <SelfAlignment
+                numerology={report.numerology}
+                tuvi={report.tuvi}
+                theme={theme}
+                onShare={handleShare}
               />
             )}
 

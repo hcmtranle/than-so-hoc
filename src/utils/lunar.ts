@@ -55,6 +55,7 @@ export const DIA_CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ
 
 export type CanType = typeof THIEN_CAN[number];
 export type ChiType = typeof DIA_CHI[number];
+export type ElementType = 'Kim' | 'Mộc' | 'Thủy' | 'Hỏa' | 'Thổ';
 
 /**
  * Tính Can Chi Năm (dựa trên năm Âm lịch)

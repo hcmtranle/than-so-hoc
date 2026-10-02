@@ -23,6 +23,7 @@ interface SummarySynthesisProps {
   tuvi: TuViChartReport;
   onOpenAiTab: () => void;
   onRequestAi: () => void;
+  onOpenAlignmentTab?: () => void;
   onShare?: () => void;
   isAiLoading: boolean;
   theme?: 'dark' | 'light';
@@ -33,6 +34,7 @@ export const SummarySynthesis: React.FC<SummarySynthesisProps> = ({
   tuvi,
   onOpenAiTab,
   onRequestAi,
+  onOpenAlignmentTab,
   onShare,
   isAiLoading,
   theme = 'dark',
@@ -565,6 +567,35 @@ Bảo mật thông tin & Quyền riêng tư tuyệt đối.
             </p>
           </div>
         </div>
+
+        {/* Nút hành động mở rộng Điều Chỉnh Bản Thân Theo Nhịp Điệu Vũ Trụ */}
+        {onOpenAlignmentTab && (
+          <div
+            className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+              theme === 'dark' ? 'bg-amber-950/20 border-amber-800/40' : 'bg-amber-50/80 border-amber-200'
+            }`}
+          >
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+                <Compass className="w-4 h-4" />
+                Khám phá năng lượng vũ trụ hôm nay & Định hướng cống hiến cho cuộc sống
+              </div>
+              <p className={`text-[11px] ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
+                Xem phân tích 4 trục năng lượng, tương sinh tương khắc Ngũ Hành của ngày với Bản Mệnh, và nhận lời khuyên điều chỉnh thân tâm tích cực.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenAlignmentTab}
+              className="px-3.5 py-2 text-xs font-bold text-stone-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Compass className="w-3.5 h-3.5 text-stone-950" />
+              Điều Chỉnh Bản Thân
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Nút hành động mở rộng Luận giải AI */}
         <div

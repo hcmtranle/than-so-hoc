@@ -61,7 +61,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     aliasName ? `&alias=${encodeURIComponent(aliasName)}` : ''
   }`;
 
-  // 2. Tạo nội dung tóm tắt để chia sẻ
+  // 2. Tạo nội dung tóm tắt để chia sẻ (Chỉ chứa kết quả hệ thống luận giải, không chứa link)
   const menhCung = report.tuvi.cungs.find((c) => c.isMenh);
   const chinhTinhStr =
     menhCung && menhCung.chinhTinh.length > 0
@@ -75,9 +75,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 ⭐ Số Chủ Đạo (Life Path): ${report.numerology.lifePath.formatted}
 🎯 Số Sứ Mệnh: ${report.numerology.nameAnalysis.destinyNumber.formatted}
 💫 Số Linh Hồn: ${report.numerology.nameAnalysis.soulNumber.formatted}
-🌿 Năm Cá Nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}
-
-Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
+🌿 Năm Cá Nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}`;
 
   // 3. Sao chép vào bộ nhớ tạm
   const handleCopyLink = async () => {
@@ -101,7 +99,7 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
   };
 
   const handleCopyText = async () => {
-    const fullText = `${shareText}\n${shareUrl}`;
+    const fullText = shareText;
     try {
       await navigator.clipboard.writeText(fullText);
       setCopiedText(true);
@@ -127,28 +125,30 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
     setPdfSuccess(false);
 
     const triggerPdfGeneration = () => {
-      const element = document.getElementById('pdf-report-root-area');
-      if (!element) {
+      const sourceElement = document.getElementById('pdf-report-root-area');
+      if (!sourceElement) {
         setIsGeneratingPdf(false);
         return;
       }
 
       const formattedName = fullName.replace(/\s+/g, '_');
       const opt = {
-        margin: [12, 12, 12, 12],
+        margin: [10, 10, 10, 10],
         filename: `Bao_Cao_Tu_Vi_Than_So_Hoc_${formattedName}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
+        image: { type: 'jpeg', quality: 0.95 },
         html2canvas: { 
-          scale: 2, 
-          useCORS: true, 
-          letterRendering: true,
-          logging: false 
+          scale: 1.5, // 1.5 is perfect for high sharpness while saving 50% CPU/Memory load on mobile devices
+          useCORS: true,
+          logging: false,
+          scrollY: 0,
+          scrollX: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'avoid-all'] }
       };
 
-      (window as any).html2pdf().set(opt).from(element).save()
+      // Captured directly from the offscreen rendered element to prevent sizing issues and freezes
+      (window as any).html2pdf().set(opt).from(sourceElement).save()
         .then(() => {
           setIsGeneratingPdf(false);
           setPdfSuccess(true);
@@ -170,17 +170,16 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
         triggerPdfGeneration();
       };
       script.onerror = () => {
-        alert('Không thể tải thư viện xuất PDF. Vui lòng kiểm tra lại kết nối mạng.');
+        console.error('Could not load html2pdf library');
         setIsGeneratingPdf(false);
       };
       document.body.appendChild(script);
     }
   };
 
-  // 5. Đường dẫn chia sẻ trực tiếp ứng dụng
-  const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-  const waShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + '\n' + shareUrl)}`;
-  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+  // 5. Đường dẫn chia sẻ trực tiếp ứng dụng (Chỉ chia sẻ kết quả luận giải, không chứa link)
+  const waShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+  const tgShareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(shareText)}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -266,21 +265,30 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
                 Chia Sẻ Nhanh Bản Mệnh
               </h3>
               <p className={`text-[11px] leading-relaxed mt-1 ${theme === 'dark' ? 'text-stone-400' : 'text-stone-500'}`}>
-                Gửi liên kết tóm tắt đầy đủ để mọi người có thể xem ngay lá số và báo cáo chuyên sâu của bạn trên các ứng dụng.
+                Sao chép nhanh kết quả hoặc chia sẻ trực tiếp kết quả luận giải Đông - Tây của hệ thống mà không có liên kết đính kèm.
               </p>
             </div>
           </div>
 
-          {/* Các nút mạng xã hội */}
+          {/* Các nút mạng xã hội (Chỉ chia sẻ kết quả, không kèm link) */}
           <div className="grid grid-cols-3 gap-2">
             <a
-              href={fbShareUrl}
+              href="https://www.facebook.com"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={async (e) => {
+                try {
+                  await navigator.clipboard.writeText(shareText);
+                  setCopiedText(true);
+                  setTimeout(() => setCopiedText(false), 2500);
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
               className="py-2.5 px-3 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-600/30 hover:border-blue-500 rounded-lg text-xs font-semibold flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer"
             >
               <Facebook className="w-5 h-5 text-blue-500" />
-              <span>Messenger</span>
+              <span className="truncate">FB (Sao chép)</span>
             </a>
             <a
               href={waShareUrl}
@@ -301,6 +309,26 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
               <span>Telegram</span>
             </a>
           </div>
+
+          {/* Thiết bị chia sẻ trực tiếp (Zalo, Messenger...) nếu có hỗ trợ Web Share API */}
+          {typeof navigator !== 'undefined' && navigator.share && (
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.share({
+                    title: `Kết quả luận giải - ${fullName}`,
+                    text: shareText
+                  });
+                } catch (e) {
+                  console.log('User cancelled share or share failed', e);
+                }
+              }}
+              className="w-full py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-purple-600/10 hover:bg-purple-600/20 border-purple-600/30 text-purple-400"
+            >
+              <Share2 className="w-3.5 h-3.5 text-purple-400" />
+              <span>Chia sẻ thiết bị (Zalo, Messenger...)</span>
+            </button>
+          )}
 
           {/* Instagram Note & Copy links */}
           <div className="space-y-2">
@@ -330,33 +358,23 @@ Xem chi tiết báo cáo và nhận luận giải chuyên sâu tại:`;
                 }`}
               >
                 {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedText ? 'Đã Sao Chép!' : 'Sao Chép Tóm Tắt'}
+                {copiedText ? 'Đã Sao Chép!' : 'Sao Chép Kết Quả'}
               </button>
             </div>
 
             <div className="p-2.5 rounded-lg bg-stone-900/30 border border-stone-800/80 text-[10px] text-stone-500 flex gap-2">
               <Instagram className="w-4 h-4 text-pink-500 shrink-0 mt-0.5" />
               <p className="leading-normal">
-                <span className="font-semibold text-stone-400">Gợi ý cho Instagram:</span> Hãy sao chép liên kết báo cáo để đính kèm vào tin nhắn riêng hoặc nhãn dán câu chuyện (Story Link).
+                <span className="font-semibold text-stone-400">Gợi ý cho Instagram:</span> Hãy sao chép kết quả luận giải ở trên để đính kèm vào tin nhắn riêng hoặc đăng lên bài viết của bạn.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Off-screen capture wrapper for PDF generation */}
-      {/* We keep it in the DOM but positioned far off-screen so html2pdf.js can render and capture it properly */}
-      <div 
-        style={{ 
-          position: 'absolute', 
-          left: '-9999px', 
-          top: '0', 
-          width: '800px', 
-          backgroundColor: '#ffffff',
-          zIndex: -100
-        }}
-      >
-        <div id="pdf-report-root-area">
+      {/* Offscreen template for PDF generation, fully layouted by browser so html2canvas computes correct dimensions instantly */}
+      <div style={{ position: 'absolute', left: '-9999px', top: '-9999px', width: '800px', overflow: 'hidden' }}>
+        <div id="pdf-report-root-area" style={{ backgroundColor: '#ffffff', color: '#1c1917' }}>
           <PrintableReport 
             numerology={report.numerology} 
             tuvi={report.tuvi} 
