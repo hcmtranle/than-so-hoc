@@ -1761,21 +1761,9 @@ export default function App() {
         )}
       </main>
 
-      {/* FOOTER */}
-      <footer
-        className={`border-t py-8 text-center text-xs space-y-2 no-print transition-colors ${
-          theme === 'dark'
-            ? 'border-stone-900 bg-[#0a0908] text-stone-500'
-            : 'border-stone-200 bg-white text-stone-500'
-        }`}
-      >
-        <p className="max-w-xl mx-auto px-4">
-          Ứng dụng Than-so-hoc · Tôn trọng tri thức nguyên bản · Thuật toán cố định chuẩn mực
-        </p>
-        <p className="text-[11px] text-stone-400">
-          Tuyên bố miễn trừ: Mọi thông tin cung cấp chỉ nhằm mục đích tham khảo, chiêm nghiệm và hoàn thiện bản thân, không thay thế các tư vấn y khoa, pháp luật hay tài chính chuyên nghiệp.
-        </p>
-      </footer>
+      {/* FOOTER — cố định dưới viewport (trước đây có footer tĩnh trùng lặp,
+          không dùng component FixedFooter đã xây sẵn; main đã có pb-32 chờ sẵn) */}
+      <FixedFooter theme={theme} />
 
       {/* Thông báo nổi khi chia sẻ / sao chép */}
       {shareFeedback && (

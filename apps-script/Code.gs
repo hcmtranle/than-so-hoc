@@ -12,7 +12,7 @@
  * 3. Dán URL /exec vào biến NAK_INTERPRET_URL trong than-so-hoc (src/App.tsx).
  */
 
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
 
 // ─── Trích nguyên văn từ numerologyKnowledge.json (nguồn: "Thay đổi cuộc
 // sống với Nhân số học" — Lê Đỗ Quỳnh Hương & David A. Phillips, Ph.D.) —
