@@ -13,9 +13,6 @@ import { ShareModal } from './components/ShareModal';
 import { SelfAlignment } from './components/SelfAlignment';
 import { analyzeDualBirth, DualBirthHarmonizationReport } from './utils/dualBirthHarmonization';
 import { DualBirthAnalysis } from './components/DualBirthAnalysis';
-import { UserProfileMenu, UserProfileData } from './components/UserProfileMenu';
-import { RegisterModal, LoginModal, AdminLoginModal } from './components/AuthModals';
-import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { FixedFooter } from './components/FixedFooter';
 import { LockedFeatureGate } from './components/LockedFeatureGate';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
@@ -41,8 +38,6 @@ import {
   Check,
   Scale,
   Lock,
-  Crown,
-  Key,
 } from 'lucide-react';
 
 export default function App() {
@@ -77,39 +72,10 @@ export default function App() {
   const [docBirthYear, setDocBirthYear] = useState<number>(1990);
   const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport | null>(null);
 
-  // Trạng thái tài khoản người dùng & Quyền Admin
-  const [currentUser, setCurrentUser] = useState<UserProfileData>(() => {
-    const saved = localStorage.getItem('tsh_user_profile');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.fullName && !parsed.fullName.includes('Hương')) {
-          return parsed;
-        }
-      } catch (e) {}
-    }
-    return {
-      fullName: 'Nguyễn Văn An',
-      aliasName: '',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
-      role: 'guest', // Khách mặc định chỉ xem 3-5 chỉ số cá nhân chính
-    };
-  });
-
-  useEffect(() => {
-    localStorage.setItem('tsh_user_profile', JSON.stringify(currentUser));
-  }, [currentUser]);
-
-  // Trạng thái các Modal xác thực
-  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isAdminLoginModalOpen, setIsAdminLoginModalOpen] = useState(false);
-  const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
-  const [adminToken, setAdminToken] = useState<string>(() => {
-    return localStorage.getItem('tsh_admin_token') || '';
-  });
-
-  const isVip = currentUser.role === 'vip' || currentUser.role === 'admin';
+  // Truy cập đầy đủ tính năng — không còn hệ thống đăng ký/mã kích hoạt riêng
+  // của than-so-hoc nữa; quyền truy cập do mật khẩu tổng của Yourfriend.ai
+  // (nơi module này được nhúng) quản lý.
+  const isVip = true;
 
   // Trạng thái kết quả tính toán (mặc định 'overview' hiển thị 5 chỉ số cá nhân chính)
   const [activeTab, setActiveTab] = useState<
@@ -429,45 +395,6 @@ export default function App() {
               <span className="sm:hidden">PDF</span>
             </button>
 
-            {/* Nút Đăng Ký Sử Dụng Full Tính Năng cho Khách Thường */}
-            {!isVip && (
-              <button
-                onClick={() => setIsRegisterModalOpen(true)}
-                type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-600/30 hover:from-amber-500/35 hover:to-amber-600/45 text-amber-300 border-amber-500/60 shadow-xs"
-                title="Đăng ký tài khoản thành viên để mở khóa 100% tính năng đầy đủ"
-              >
-                <Crown className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Đăng ký toàn bộ tính năng</span>
-                <span className="sm:hidden">Đăng ký</span>
-              </button>
-            )}
-
-            {/* Menu Điều Chỉnh Của Người Dùng Ở Góc Phải */}
-            <UserProfileMenu
-              user={currentUser}
-              onUpdateProfile={(updated) => {
-                setCurrentUser((prev) => ({ ...prev, ...updated }));
-                if (updated.fullName) setFullName(updated.fullName);
-                if (updated.aliasName !== undefined) setAliasName(updated.aliasName);
-              }}
-              onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
-              onOpenLoginModal={() => setIsLoginModalOpen(true)}
-              onOpenAdminLoginModal={() => setIsAdminLoginModalOpen(true)}
-              onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
-              onLogout={() => {
-                setCurrentUser({
-                  fullName: 'Nguyễn Văn An',
-                  aliasName: '',
-                  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
-                  role: 'guest',
-                });
-                setAdminToken('');
-                localStorage.removeItem('tsh_admin_token');
-                localStorage.removeItem('tsh_user_profile');
-              }}
-              theme={theme}
-            />
           </div>
         </div>
       </header>
@@ -1871,69 +1798,6 @@ export default function App() {
         />
       )}
 
-      {/* CÁC MODAL XÁC THỰC & QUẢN TRỊ VIÊN */}
-      <RegisterModal
-        isOpen={isRegisterModalOpen}
-        onClose={() => setIsRegisterModalOpen(false)}
-        onSuccess={(registeredEmail) => {
-          setShareFeedback(`Đã gửi đăng ký thành công cho ${registeredEmail}! Quản trị viên sẽ phê duyệt và cấp mã.`);
-          setTimeout(() => setShareFeedback(null), 5000);
-        }}
-        theme={theme}
-      />
-
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={() => setIsLoginModalOpen(false)}
-        onLoginSuccess={(userData) => {
-          setCurrentUser(userData);
-          if (userData.fullName) setFullName(userData.fullName);
-          setShareFeedback(`Xin chào ${userData.fullName}! Đã mở khóa 100% tính năng đầy đủ.`);
-          setTimeout(() => setShareFeedback(null), 4000);
-        }}
-        theme={theme}
-      />
-
-      <AdminLoginModal
-        isOpen={isAdminLoginModalOpen}
-        onClose={() => setIsAdminLoginModalOpen(false)}
-        onAdminLoginSuccess={(token) => {
-          setAdminToken(token);
-          localStorage.setItem('tsh_admin_token', token);
-          setCurrentUser({
-            fullName: 'Quản trị viên (Admin)',
-            aliasName: '',
-            avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80',
-            role: 'admin',
-            email: 'hcmtranle@gmail.com',
-          });
-          setIsAdminDashboardOpen(true);
-          setShareFeedback('Đăng nhập cổng quản trị viên thành công!');
-          setTimeout(() => setShareFeedback(null), 3000);
-        }}
-        theme={theme}
-      />
-
-      <AdminDashboardModal
-        isOpen={isAdminDashboardOpen}
-        onClose={() => setIsAdminDashboardOpen(false)}
-        adminToken={adminToken}
-        onActivateUser={(vipUser) => {
-          setCurrentUser({
-            fullName: vipUser.fullName,
-            email: vipUser.email,
-            role: 'vip',
-            accessCode: vipUser.accessCode,
-            expiresAt: vipUser.expiresAt,
-            avatar: vipUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-          });
-          if (vipUser.fullName) setFullName(vipUser.fullName);
-          setIsAdminDashboardOpen(false);
-          setShareFeedback(`Đã kích hoạt gói VIP cho ${vipUser.fullName}!`);
-          setTimeout(() => setShareFeedback(null), 4000);
-        }}
-        theme={theme}
-      />
     </div>
   );
 }
