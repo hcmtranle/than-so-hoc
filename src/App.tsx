@@ -181,9 +181,13 @@ export default function App() {
     setAiError(null);
 
     try {
-      const res = await fetch('/api/interpret', {
+      // Gọi Apps Script (không phải Vercel nữa) — Content-Type text/plain để
+      // trình duyệt không gửi CORS preflight (Apps Script Web App không trả
+      // lời OPTIONS), Apps Script vẫn đọc đúng JSON trong postData.contents.
+      const NAK_INTERPRET_URL = 'https://script.google.com/macros/s/AKfycbyDa7p37X1x59gVMMCUDJCtp7ZSA_y_aM3ifQNiQLr0fABNyKOWO0gpolOGgQ4G54_0/exec';
+      const res = await fetch(NAK_INTERPRET_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           numerologyData: report.numerology,
           tuviData: report.tuvi,
@@ -193,7 +197,7 @@ export default function App() {
       });
 
       const data = await res.json();
-      if (!res.ok) {
+      if (!res.ok || data.error || !data.interpretation) {
         throw new Error(data.error || 'Không thể kết nối với dịch vụ luận giải AI.');
       }
       setAiInterpretation(data.interpretation);
