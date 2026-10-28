@@ -1,5 +1,9 @@
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+// html2canvas-pro (không phải html2canvas gốc) — bản gốc không parse được
+// màu oklch() mà Tailwind v4 dùng mặc định, báo lỗi "unsupported color
+// function oklch" khi xuất PDF. html2canvas-pro là fork tương thích API,
+// hỗ trợ oklch()/lab()/lch() sẵn.
+import html2canvas from 'html2canvas-pro';
 
 export interface GeneratePdfOptions {
   elementId: string;
