@@ -251,7 +251,7 @@ const CungBox: React.FC<CungBoxProps> = ({ cung }) => {
 
       {/* Danh sách Phụ tinh */}
       <div className="flex-1 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-stone-400">
-        {cung.phuTinh.slice(0, 6).map((sao, idx) => {
+        {cung.phuTinh.slice(0, 12).map((sao, idx) => {
           const isCat = sao.type === 'cat-tinh';
           const isSat = sao.type === 'sat-tinh';
           const isHoa = sao.type === 'tu-hoa';

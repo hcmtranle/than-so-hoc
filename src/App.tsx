@@ -62,7 +62,7 @@ export default function App() {
   const [birthHour, setBirthHour] = useState<number>(8);
   const [unknownHour, setUnknownHour] = useState<boolean>(false);
   const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nam');
-  const [birthPlace, setBirthPlace] = useState('Hà Nội');
+  const [birthPlace, setBirthPlace] = useState('Thành phố Hồ Chí Minh');
   const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
 
   // Trạng thái 2 ngày sinh (Thực tế vs Giấy tờ)

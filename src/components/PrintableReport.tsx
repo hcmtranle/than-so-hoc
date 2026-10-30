@@ -547,8 +547,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
 
                     <div style={{ marginBottom: '3px', color: '#6b7280', fontSize: '8.5px' }}>
                       <span>Phụ tinh: </span>
-                      {c.phuTinh.slice(0, 5).map(s => s.name).join(', ') || 'Không có'}
-                      {c.phuTinh.length > 5 ? '...' : ''}
+                      {c.phuTinh.map(s => s.name).join(', ') || 'Không có'}
                     </div>
 
                     <div style={{ fontSize: '8.5px', color: '#374151', lineHeight: 1.3, fontStyle: 'normal' }}>
@@ -572,7 +571,7 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '10px', marginBottom: '12px' }}>
             <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9' }}>
               <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>🌿 Chu kỳ năm cá nhân {timeNumbers.personalYearNumber}:</div>
               <div style={{ color: '#374151', fontSize: '9px', lineHeight: 1.4 }}>
@@ -593,6 +592,43 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
                 "{dailyData.contributionGuidance.dailyAffirmation}"
               </div>
             </div>
+          </div>
+
+          {/* 4 Trục năng lượng (Tâm trí/Hành động/Cảm xúc/Tâm linh) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', fontSize: '9.5px', marginBottom: '12px' }}>
+            {Object.values(dailyData.vectors).map((v, idx) => (
+              <div key={idx} style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '8px', backgroundColor: '#ffffff', textAlign: 'center' }}>
+                <div style={{ fontWeight: 'bold', color: '#78350f' }}>{v.label}</div>
+                <div style={{ fontSize: '16px', fontWeight: 'bold', color: v.color || '#1c1917', margin: '2px 0' }}>{v.score}/100</div>
+                <div style={{ color: '#6b7280', fontSize: '8.5px', lineHeight: 1.3 }}>{v.description}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tích cực nên phát huy / Thận trọng cần lưu ý */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '9.5px', marginBottom: '12px' }}>
+            <div style={{ border: '1px solid #bbf7d0', borderRadius: '8px', padding: '10px', backgroundColor: '#f0fdf4' }}>
+              <div style={{ fontWeight: 'bold', color: '#15803d', marginBottom: '4px' }}>✔ Nên phát huy hôm nay</div>
+              <ul style={{ margin: 0, paddingLeft: '16px', color: '#374151', lineHeight: 1.5 }}>
+                {dailyData.positives.map((p, idx) => <li key={idx}>{p}</li>)}
+              </ul>
+            </div>
+            <div style={{ border: '1px solid #fed7aa', borderRadius: '8px', padding: '10px', backgroundColor: '#fff7ed' }}>
+              <div style={{ fontWeight: 'bold', color: '#c2410c', marginBottom: '4px' }}>⚠ Cần thận trọng</div>
+              <ul style={{ margin: 0, paddingLeft: '16px', color: '#374151', lineHeight: 1.5 }}>
+                {dailyData.cautions.map((c, idx) => <li key={idx}>{c}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          {/* Bài thực hành ngắn trong ngày */}
+          <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '10px', backgroundColor: '#fafaf9', fontSize: '9.5px' }}>
+            <div style={{ fontWeight: 'bold', color: '#78350f', marginBottom: '4px' }}>
+              🧘 Thực hành ngắn: {dailyData.microPractice.title} ({dailyData.microPractice.duration})
+            </div>
+            <ol style={{ margin: 0, paddingLeft: '16px', color: '#374151', lineHeight: 1.5 }}>
+              {dailyData.microPractice.steps.map((s, idx) => <li key={idx}>{s}</li>)}
+            </ol>
           </div>
         </div>
 
