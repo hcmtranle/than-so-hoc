@@ -15,7 +15,7 @@ export const FixedFooter: React.FC<FixedFooterProps> = ({ theme }) => {
       }`}
     >
       <div className="max-w-6xl mx-auto text-center text-[9.5px] sm:text-[10px] text-stone-500 mb-1 truncate">
-        © Hệ thống làm việc cá nhân {new Date().getFullYear()}. Thiết kế: Thầy Lê Thành Tạo và Cô Trần Thị Thu Hương — Hỗ trợ code: Claude.
+        © {new Date().getFullYear()} Than-so-hoc — một dự án của Tri Thức Lab. Hỗ trợ code: Claude.
       </div>
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-1.5 sm:gap-2 text-center md:text-left">
         {/* Phần 1: Tên ứng dụng & Tri thức */}
