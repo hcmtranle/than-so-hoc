@@ -14,6 +14,8 @@ import { buildAiPayload } from './utils/aiPayload';
 import { SelfAlignment } from './components/SelfAlignment';
 import { analyzeDualBirth, DualBirthHarmonizationReport } from './utils/dualBirthHarmonization';
 import { DualBirthAnalysis } from './components/DualBirthAnalysis';
+import { vietnamToday } from './utils/reportPeriods';
+import type { CompatibilityResult, NameTrial } from './utils/reportExtras';
 import { FixedFooter } from './components/FixedFooter';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
@@ -74,6 +76,9 @@ export default function App() {
   const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport>(sampleAnalysis);
   const [submittedProfile, setSubmittedProfile] = useState<BirthProfile>(sampleProfile);
   const [isSample, setIsSample] = useState(true);
+  const [alignmentDate, setAlignmentDate] = useState(vietnamToday);
+  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null);
+  const [nameTrial, setNameTrial] = useState<NameTrial>({ name: sampleProfile.fullName, alias: sampleProfile.aliasName });
 
 
   // Trạng thái kết quả tính toán (mặc định 'overview' hiển thị 5 chỉ số cá nhân chính)
@@ -127,6 +132,9 @@ export default function App() {
       setReport({ numerology: dual.realNumerology, tuvi: dual.tuvi });
       setDualBirthReport(dual);
       setSubmittedProfile(input);
+      setAlignmentDate(vietnamToday());
+      setCompatibilityResult(null);
+      setNameTrial({ name: input.fullName, alias: input.aliasName });
       setIsSample(false);
       setActiveTab(dual.hasDualBirth && targetTab === 'overview' ? 'dual' : targetTab);
       setAiInterpretation(null);
@@ -199,6 +207,9 @@ export default function App() {
     setReport({ numerology: dual.realNumerology, tuvi: dual.tuvi });
     setDualBirthReport(dual);
     setSubmittedProfile(input);
+      setAlignmentDate(vietnamToday());
+      setCompatibilityResult(null);
+      setNameTrial({ name: input.fullName, alias: input.aliasName });
     setIsSample(false);
     setActiveTab(dual.hasDualBirth ? 'dual' : 'overview');
     // Never retain personal details in the address bar after restoration.
@@ -981,6 +992,8 @@ export default function App() {
                   tuvi={report.tuvi}
                   theme={theme}
                   onShare={handleShare}
+                  selectedDate={alignmentDate}
+                  onDateChange={setAlignmentDate}
                 />
             )}
 
@@ -995,12 +1008,12 @@ export default function App() {
 
             {/* TAB HỢP TUỔI / CẶP ĐÔI */}
             {activeTab === 'compatibility' && (
-                <CompatibilityMatch theme={theme} />
+                <CompatibilityMatch theme={theme} result={compatibilityResult} onResult={setCompatibilityResult} profile={submittedProfile} />
             )}
 
             {/* TAB CẢI THIỆN TÊN GỌI */}
             {activeTab === 'enhancer' && (
-                <NameEnhancer theme={theme} />
+                <NameEnhancer theme={theme} trial={nameTrial} onTrialChange={setNameTrial} />
             )}
 
             {/* TAB 1: TỔNG QUAN */}
@@ -1560,6 +1573,10 @@ export default function App() {
           dualBirthReport={dualBirthReport}
           report={report}
           aiInterpretation={aiInterpretation}
+          alignmentDate={alignmentDate}
+          compatibilityResult={compatibilityResult}
+          nameTrial={nameTrial}
+          isSample={isSample}
           theme={theme}
         />
         </Suspense>

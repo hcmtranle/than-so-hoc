@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import type { CompatibilityResult, NameTrial } from '../utils/reportExtras';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
   Share2,
@@ -44,6 +45,10 @@ interface ShareModalProps {
   };
   aiInterpretation: string | null;
   dualBirthReport?: DualBirthHarmonizationReport | null;
+  alignmentDate: Date;
+  compatibilityResult?: CompatibilityResult | null;
+  nameTrial?: NameTrial;
+  isSample?: boolean;
   theme: 'dark' | 'light';
 }
 
@@ -60,8 +65,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   report,
   aiInterpretation,
   dualBirthReport,
+  alignmentDate,
+  compatibilityResult,
+  nameTrial,
+  isSample,
   theme,
 }) => {
+  const exportController = useRef<AbortController | null>(null);
+  useEffect(() => () => exportController.current?.abort(), []);
   // Trạng thái tổng hợp PDF
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [progressStep, setProgressStep] = useState<number>(0);
@@ -69,6 +80,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [pdfResult, setPdfResult] = useState<GeneratePdfResult | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [pdfSuccessMessage, setPdfSuccessMessage] = useState<string | null>(null);
+
+  // Invalidate a cached report if asynchronous AI output changes while the modal is open.
+  useEffect(() => {
+    exportController.current?.abort();
+    setIsGeneratingPdf(false);
+    setPdfResult(null);
+    setPdfError(null);
+    setPdfSuccessMessage(null);
+  }, [report, aiInterpretation, dualBirthReport, alignmentDate, compatibilityResult, nameTrial]);
 
   // Trạng thái sao chép
   const [copiedLink, setCopiedLink] = useState(false);
@@ -96,7 +116,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 💫 Số linh hồn: Số ${report.numerology.nameAnalysis.soulNumber.formatted}
 🌿 Năm cá nhân hiện tại: Số ${report.numerology.timeNumbers.personalYearNumber}
 ==================================================
-Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được biên soạn tự động theo thuật toán Pythagoras & Lịch Âm Hồ Ngọc Đức.`;
+Hồ sơ báo cáo PDF gồm 17 chương chuyên sâu, với các khoảng thời gian và nội dung đã có, được biên soạn tự động theo thuật toán Pythagoras & Lịch Âm Hồ Ngọc Đức.`;
 
   // Personal information stays in the URL fragment, not the HTTP query.
   const shareUrl = typeof window !== 'undefined' ? shareProfileUrl(window.location.href, profile) : '';
@@ -106,6 +126,8 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
   const handleSynthesizePdf = async (autoDownload: boolean = false) => {
     if (isGeneratingPdf) return;
 
+    const controller = new AbortController();
+    exportController.current = controller;
     setIsGeneratingPdf(true);
     setPdfError(null);
     setProgressStep(1);
@@ -122,9 +144,11 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
           setProgressStep(step);
           setProgressMsg(msg);
         },
-        timeoutMs: 15000,
+        timeoutMs: 180000,
+        signal: controller.signal,
       });
 
+      if (controller.signal.aborted) return;
       setPdfResult(result);
       setIsGeneratingPdf(false);
 
@@ -134,9 +158,12 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
         setTimeout(() => setPdfSuccessMessage(null), 4000);
       }
     } catch (err: any) {
+      if (controller.signal.aborted) return;
       console.error('Lỗi khi tạo PDF:', err);
       setIsGeneratingPdf(false);
       setPdfError(err.message || 'Không thể tạo file PDF tự động.');
+    } finally {
+      if (exportController.current === controller) exportController.current = null;
     }
   };
 
@@ -182,8 +209,8 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
   };
 
   // Nút: In hoặc Lưu PDF Vector (Không vỡ hạt)
-  const handlePrintVector = () => {
-    printVectorReport('pdf-report-root-area');
+  const handlePrintVector = async () => {
+    try { await printVectorReport('pdf-report-root-area'); } catch(e: any) {setPdfError(e.message || 'Không thể mở báo cáo in.');}
   };
 
   // Nút: Sao chép tóm tắt nội dung
@@ -273,7 +300,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             Chia sẻ tệp báo cáo PDF
           </h2>
           <p className={`text-xs mt-1 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
-            Hệ thống biên soạn tất cả các mục nội dung (Thông tin đương số, Luận giải Đông - Tây, Thần số học Pythagoras, Bản đồ 12 Cung Tử Vi, Năng lượng phong thủy và Luận giải chuyên sâu) thành <strong>1 file PDF hoàn chỉnh</strong> để bạn lưu trữ hoặc chia sẻ.
+            Xuất <strong>17 chương</strong> có mục lục, biểu đồ 3×3, kim tự tháp, 12 cung, các mốc ngày, tuần, tháng, năm, 3 năm, 6 năm và cuộc đời. Luận giải AI và tương hợp được đưa vào nếu đã thực hiện.
           </p>
         </div>
 
@@ -304,9 +331,9 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
                 </div>
                 <div className={`text-[11px] ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
                   {isGeneratingPdf
-                    ? progressMsg || 'Đang xử lý nội dung 5 mục chuyên sâu...'
+                    ? progressMsg || 'Đang xử lý toàn bộ nội dung...'
                     : pdfResult
-                    ? `Tệp tin: ${pdfFilename} (Bao gồm đầy đủ 5 mục)`
+                    ? `Tệp tin: ${pdfFilename} · ${pdfResult.pageCount} trang A4`
                     : 'Chọn tải xuống, hoặc tạo PDF rồi bấm chia sẻ khi tệp đã sẵn sàng.'}
                 </div>
               </div>
@@ -368,7 +395,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             {isGeneratingPdf ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-stone-950" />
-                <span>Đang xử lý PDF ({progressStep}/4)...</span>
+                <span>Đang xử lý PDF…</span>
               </>
             ) : (
               <>
@@ -501,6 +528,10 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             aiInterpretation={aiInterpretation}
             dualBirthReport={dualBirthReport}
             isForPdf={true}
+            alignmentDate={alignmentDate}
+            compatibilityResult={compatibilityResult}
+            nameTrial={nameTrial}
+            isSample={isSample}
           />
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { vietnamToday } from '../utils/reportPeriods';
 import React, { useState } from 'react';
 import { FullNumerologyReport } from '../utils/numerology';
 import { TuViChartReport } from '../utils/tuvi';
@@ -32,6 +33,8 @@ interface SelfAlignmentProps {
   tuvi: TuViChartReport;
   theme: 'dark' | 'light';
   onShare?: () => void;
+  selectedDate?: Date;
+  onDateChange?: (date: Date) => void;
 }
 
 export const SelfAlignment: React.FC<SelfAlignmentProps> = ({
@@ -39,9 +42,13 @@ export const SelfAlignment: React.FC<SelfAlignmentProps> = ({
   tuvi,
   theme,
   onShare,
+  selectedDate: controlledDate,
+  onDateChange,
 }) => {
   // Trạng thái ngày được chọn để phân tích năng lượng
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const [localDate, setLocalDate] = useState<Date>(vietnamToday);
+  const selectedDate = controlledDate ?? localDate;
+  const setSelectedDate = onDateChange ?? setLocalDate;
   const [copiedAffirmation, setCopiedAffirmation] = useState<boolean>(false);
   const [copiedFullAdvice, setCopiedFullAdvice] = useState<boolean>(false);
 
@@ -53,11 +60,11 @@ export const SelfAlignment: React.FC<SelfAlignmentProps> = ({
   );
 
   // Tính toán nhịp điệu 7 ngày tiếp theo (bắt đầu từ hôm nay)
-  const sevenDaysRhythm = getSevenDaysEnergyRhythm(numerology, tuvi, new Date());
+  const sevenDaysRhythm = getSevenDaysEnergyRhythm(numerology, tuvi, vietnamToday());
 
   // Xử lý chuyển đổi ngày nhanh
   const setQuickDate = (offsetDays: number) => {
-    const d = new Date();
+    const d = vietnamToday();
     d.setDate(d.getDate() + offsetDays);
     setSelectedDate(d);
   };
@@ -77,7 +84,7 @@ export const SelfAlignment: React.FC<SelfAlignmentProps> = ({
 
   // Kiểm tra ngày đang chọn có phải là hôm nay
   const isToday =
-    new Date().toDateString() === selectedDate.toDateString();
+    vietnamToday().toDateString() === selectedDate.toDateString();
 
   // Sao chép Lời khẳng định tích cực (không chứa link)
   const copyAffirmation = async () => {

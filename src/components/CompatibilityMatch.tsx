@@ -1,3 +1,5 @@
+import type { CompatibilityResult } from '../utils/reportExtras';
+import { isValidBirthDate, type BirthProfile } from '../utils/profile';
 import React, { useState } from 'react';
 import { generateFullNumerology } from '../utils/numerology';
 import { calculateTuViChart } from '../utils/tuvi';
@@ -5,25 +7,36 @@ import { Users, Heart, Sparkles, ShieldCheck, Compass, Flame } from 'lucide-reac
 
 interface CompatibilityMatchProps {
   theme?: 'dark' | 'light';
+  result?: CompatibilityResult | null;
+  onResult?: (result: CompatibilityResult) => void;
+  profile?: BirthProfile;
 }
 
-export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 'dark' }) => {
+export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 'dark', result, onResult, profile }) => {
   // Người 1 (Mặc định từ thông tin hiện tại hoặc mẫu)
-  const [p1Name, setP1Name] = useState('Nguyễn Văn An');
-  const [p1Day, setP1Day] = useState(10);
-  const [p1Month, setP1Month] = useState(3);
-  const [p1Year, setP1Year] = useState(1985);
+  const [p1Name, setP1Name] = useState(result?.p1.name ?? profile?.fullName ?? 'Nguyễn Văn An');
+  const [p1Day, setP1Day] = useState(result?.p1.day ?? profile?.day ?? 10);
+  const [p1Month, setP1Month] = useState(result?.p1.month ?? profile?.month ?? 3);
+  const [p1Year, setP1Year] = useState(result?.p1.year ?? profile?.year ?? 1985);
 
   // Người 2 (Đối tác / Cặp đôi)
-  const [p2Name, setP2Name] = useState('Lê Thị Mai');
-  const [p2Day, setP2Day] = useState(15);
-  const [p2Month, setP2Month] = useState(8);
-  const [p2Year, setP2Year] = useState(1988);
+  const [p2Name, setP2Name] = useState(result?.p2.name ?? (profile ? '' : 'Lê Thị Mai'));
+  const [p2Day, setP2Day] = useState(result?.p2.day ?? 15);
+  const [p2Month, setP2Month] = useState(result?.p2.month ?? 8);
+  const [p2Year, setP2Year] = useState(result?.p2.year ?? 1988);
 
-  const [matchResult, setMatchResult] = useState<any>(null);
+  const [localResult, setLocalResult] = useState<CompatibilityResult | null>(null);
+  const matchResult = result === undefined ? localResult : result;
+  const setMatchResult = onResult ?? setLocalResult;
 
+  const [matchError,setMatchError] = useState('');
   const handleMatch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!p1Name.trim() || !p2Name.trim() || p1Name.length > 120 || p2Name.length > 120 ||
+      !isValidBirthDate({day:p1Day,month:p1Month,year:p1Year}) || !isValidBirthDate({day:p2Day,month:p2Month,year:p2Year})) {
+      setMatchError('Vui lòng nhập tên và ngày sinh hợp lệ của cả hai người.'); return;
+    }
+    setMatchError('');
     const num1 = generateFullNumerology(p1Name, p1Day, p1Month, p1Year, '');
     const num2 = generateFullNumerology(p2Name, p2Day, p2Month, p2Year, '');
     const tv1 = calculateTuViChart(p1Name, p1Day, p1Month, p1Year, 8, 'Nam');
@@ -44,8 +57,8 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
     if (score > 98) score = 98;
 
     setMatchResult({
-      p1: { name: p1Name, lp: num1.lifePath.formatted, lpNum: lp1, banMenh: bm1, soul: num1.nameAnalysis.soulNumber.formatted },
-      p2: { name: p2Name, lp: num2.lifePath.formatted, lpNum: lp2, banMenh: bm2, soul: num2.nameAnalysis.soulNumber.formatted },
+      p1: { name: p1Name, day:p1Day, month:p1Month, year:p1Year, lp: num1.lifePath.formatted, lpNum: lp1, banMenh: bm1, soul: num1.nameAnalysis.soulNumber.formatted },
+      p2: { name: p2Name, day:p2Day, month:p2Month, year:p2Year, lp: num2.lifePath.formatted, lpNum: lp2, banMenh: bm2, soul: num2.nameAnalysis.soulNumber.formatted },
       score,
       summary: `Sự kết hợp giữa Số Chủ Đạo ${num1.lifePath.formatted} (${p1Name}) và ${num2.lifePath.formatted} (${p2Name}) tạo nên sự bù trừ tuyệt vời về trực giác, năng lực hành động và tổ chức cuộc sống. Bản mệnh ${bm1} và ${bm2} tương hỗ giúp gia đạo hoặc sự nghiệp vững vàng.`,
     });
@@ -181,6 +194,7 @@ export const CompatibilityMatch: React.FC<CompatibilityMatchProps> = ({ theme = 
             </div>
           </div>
 
+          {matchError && <p role="alert" className="text-red-400 text-xs">{matchError}</p>}
           <button
             type="submit"
             className="w-full py-2.5 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-pink-600 hover:from-amber-500 hover:to-pink-500 rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-2"
