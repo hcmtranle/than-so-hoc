@@ -1,6 +1,6 @@
 # Nhật ký tối ưu v0.1.0 (25/12/2026)
 
-Phiên bản tham chiếu: snapshot GitHub 2833b17, do thầy cung cấp. Tất cả thay đổi thực hiện trên bản sao, không push, không triển khai lên website hiện có.
+Phiên bản tham chiếu: snapshot GitHub 2833b17, do thầy cung cấp. Các thay đổi được thực hiện và kiểm thử trên bản sao, sau đó đưa lên nhánh riêng optimize/v0.1.0 để thầy duyệt. Không sửa nhánh main hoặc triển khai đè website hiện có.
 
 ## Kết quả tham chiếu
 
@@ -22,7 +22,7 @@ Phiên bản tham chiếu: snapshot GitHub 2833b17, do thầy cung cấp. Tất 
 
 - Đã kiểm thử giao diện desktop trên Chromium của bản trải nghiệm trực tuyến, tra cứu dữ liệu mẫu và tải PDF A4 (3 trang). Chưa kiểm thử đầy đủ trên điện thoại/Mac Safari.
 - Chưa có API key để xác minh Gemini trực tiếp. Kiểm thử provider sử dụng dữ liệu giả lập.
-- Chưa triển khai nhánh Preview lên Vercel hoặc thay đổi GitHub.
+- Chưa xác minh triển khai nhánh Preview trên Vercel; nhánh main chưa được thay đổi.
 - Chưa thẩm định độc lập toàn bộ thuật toán Tử Vi và trích dẫn nguồn sách; cần rà soát bản quyền.
 
 ## Kết quả cuối cùng đã xác minh
