@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { generateFullNumerology, FullNumerologyReport } from './utils/numerology';
-import { calculateTuViChart, TuViChartReport } from './utils/tuvi';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { FullNumerologyReport } from './utils/numerology';
+import { TuViChartReport } from './utils/tuvi';
 import { TuViChart } from './components/TuViChart';
 import { NumerologyChart } from './components/NumerologyChart';
 import { PyramidPeakChart } from './components/PyramidPeakChart';
@@ -9,12 +9,14 @@ import { ProgressBar } from './components/ProgressBar';
 import { CompatibilityMatch } from './components/CompatibilityMatch';
 import { NameEnhancer } from './components/NameEnhancer';
 import { TermTooltip } from './components/TermTooltip';
-import { ShareModal } from './components/ShareModal';
+import { daysInMonth, readSharedProfile, validateProfile, type BirthProfile } from './utils/profile';
+import { buildAiPayload } from './utils/aiPayload';
 import { SelfAlignment } from './components/SelfAlignment';
 import { analyzeDualBirth, DualBirthHarmonizationReport } from './utils/dualBirthHarmonization';
 import { DualBirthAnalysis } from './components/DualBirthAnalysis';
+import { vietnamToday } from './utils/reportPeriods';
+import type { CompatibilityResult, NameTrial } from './utils/reportExtras';
 import { FixedFooter } from './components/FixedFooter';
-import { LockedFeatureGate } from './components/LockedFeatureGate';
 import numerologyKnowledge from './data/numerologyKnowledge.json';
 import {
   Sparkles,
@@ -37,20 +39,22 @@ import {
   Copy,
   Check,
   Scale,
-  Lock,
 } from 'lucide-react';
+
+const ShareModal = lazy(() => import('./components/ShareModal').then(m => ({ default: m.ShareModal })));
+const sampleProfile: BirthProfile = { fullName: 'Nguyễn Văn An', aliasName: '', day: 15, month: 8, year: 1990, hour: 8, gender: 'Nam' };
+const sampleAnalysis = analyzeDualBirth(sampleProfile.fullName, sampleProfile, undefined, sampleProfile.aliasName, sampleProfile.gender);
 
 export default function App() {
   // Trạng thái Giao diện Sáng / Tối
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const saved = localStorage.getItem('than_so_hoc_theme');
-    return (saved as 'dark' | 'light') || 'dark';
+    try { return localStorage.getItem('than_so_hoc_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
   });
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
-    localStorage.setItem('than_so_hoc_theme', nextTheme);
+    try { localStorage.setItem('than_so_hoc_theme', nextTheme); } catch { /* storage may be unavailable */ }
   };
 
   // Trạng thái Form nhập liệu: Thông tin mẫu chung
@@ -62,7 +66,6 @@ export default function App() {
   const [birthHour, setBirthHour] = useState<number>(8);
   const [unknownHour, setUnknownHour] = useState<boolean>(false);
   const [gender, setGender] = useState<'Nam' | 'Nữ'>('Nam');
-  const [birthPlace, setBirthPlace] = useState('Thành phố Hồ Chí Minh');
   const [focusArea, setFocusArea] = useState('Toàn diện cuộc sống & Sự nghiệp');
 
   // Trạng thái 2 ngày sinh (Thực tế vs Giấy tờ)
@@ -70,12 +73,13 @@ export default function App() {
   const [docBirthDay, setDocBirthDay] = useState<number>(20);
   const [docBirthMonth, setDocBirthMonth] = useState<number>(8);
   const [docBirthYear, setDocBirthYear] = useState<number>(1990);
-  const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport | null>(null);
+  const [dualBirthReport, setDualBirthReport] = useState<DualBirthHarmonizationReport>(sampleAnalysis);
+  const [submittedProfile, setSubmittedProfile] = useState<BirthProfile>(sampleProfile);
+  const [isSample, setIsSample] = useState(true);
+  const [alignmentDate, setAlignmentDate] = useState(vietnamToday);
+  const [compatibilityResult, setCompatibilityResult] = useState<CompatibilityResult | null>(null);
+  const [nameTrial, setNameTrial] = useState<NameTrial>({ name: sampleProfile.fullName, alias: sampleProfile.aliasName });
 
-  // Truy cập đầy đủ tính năng — không còn hệ thống đăng ký/mã kích hoạt riêng
-  // của than-so-hoc nữa; quyền truy cập do mật khẩu tổng của Yourfriend.ai
-  // (nơi module này được nhúng) quản lý.
-  const isVip = true;
 
   // Trạng thái kết quả tính toán (mặc định 'overview' hiển thị 5 chỉ số cá nhân chính)
   const [activeTab, setActiveTab] = useState<
@@ -87,9 +91,7 @@ export default function App() {
     tuvi: TuViChartReport;
   } | null>(() => {
     // Khởi tạo mặc định với dữ liệu mẫu (15/08/1990, Nam)
-    const numReport = generateFullNumerology('Nguyễn Văn An', 15, 8, 1990, '');
-    const tvReport = calculateTuViChart('Nguyễn Văn An', 15, 8, 1990, 8, 'Nam');
-    return { numerology: numReport, tuvi: tvReport };
+    return { numerology: sampleAnalysis.realNumerology, tuvi: sampleAnalysis.tuvi };
   });
 
   // Trạng thái tiến trình tính toán & AI
@@ -104,145 +106,114 @@ export default function App() {
   // Trạng thái modal chia sẻ
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
-  // Xử lý kiểm tra ngày tồn tại thật
-  const validateInputs = (): boolean => {
-    if (!fullName.trim() || fullName.trim().length < 2) {
-      setFormError('Vui lòng nhập họ và tên khai sinh đầy đủ (ít nhất 2 ký tự).');
-      return false;
-    }
-
-    if (birthYear < 1900 || birthYear > 2030) {
-      setFormError('Năm sinh phải nằm trong khoảng từ 1900 đến 2030.');
-      return false;
-    }
-
-    if (birthMonth < 1 || birthMonth > 12) {
-      setFormError('Tháng sinh không hợp lệ.');
-      return false;
-    }
-
-    const daysInMonth = new Date(birthYear, birthMonth, 0).getDate();
-    if (birthDay < 1 || birthDay > daysInMonth) {
-      setFormError(`Tháng ${birthMonth} năm ${birthYear} chỉ có tối đa ${daysInMonth} ngày.`);
-      return false;
-    }
-
-    setFormError(null);
-    return true;
-  };
+  const requestRef = useRef<AbortController | null>(null);
+  const profileFromForm = (): BirthProfile => ({
+    fullName: fullName.trim(), aliasName: aliasName.trim(),
+    day: birthDay, month: birthMonth, year: birthYear,
+    hour: unknownHour ? undefined : birthHour, gender,
+    docBirth: hasDocBirth ? { day: docBirthDay, month: docBirthMonth, year: docBirthYear } : undefined,
+  });
+  const profileKey = (p: BirthProfile) => JSON.stringify([p.fullName, p.aliasName, p.day, p.month, p.year, p.gender, p.hour, p.docBirth?.day, p.docBirth?.month, p.docBirth?.year]);
+  const formChanged = profileKey(profileFromForm()) !== profileKey(submittedProfile);
 
   const handleCalculate = (e?: React.FormEvent, targetTab: 'summary' | 'overview' | 'dual' = 'overview') => {
-    if (e) e.preventDefault();
-    if (!validateInputs()) return;
-
+    e?.preventDefault();
+    const input = profileFromForm();
+    const validation = validateProfile(input);
+    if (validation) { setFormError(validation); return; }
+    setFormError(null);
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setIsAiLoading(false);
     setIsCalculating(true);
-    setTimeout(() => {
-      const numReport = generateFullNumerology(fullName, birthDay, birthMonth, birthYear, aliasName);
-      const tvReport = calculateTuViChart(
-        fullName,
-        birthDay,
-        birthMonth,
-        birthYear,
-        unknownHour ? undefined : birthHour,
-        gender
-      );
-
-      // Tính toán dung hòa 2 ngày sinh (Thực tế vs Giấy tờ)
-      const dual = analyzeDualBirth(
-        fullName,
-        { day: birthDay, month: birthMonth, year: birthYear, hour: unknownHour ? undefined : birthHour },
-        hasDocBirth ? { day: docBirthDay, month: docBirthMonth, year: docBirthYear } : undefined,
-        aliasName,
-        gender
-      );
-
-      setReport({ numerology: numReport, tuvi: tvReport });
+    try {
+      // Reuse the calculations performed by analyzeDualBirth instead of doing them twice.
+      const dual = analyzeDualBirth(input.fullName, input, input.docBirth, input.aliasName, input.gender);
+      setReport({ numerology: dual.realNumerology, tuvi: dual.tuvi });
       setDualBirthReport(dual);
-      setActiveTab(hasDocBirth && targetTab === 'overview' ? 'dual' : targetTab);
+      setSubmittedProfile(input);
+      setAlignmentDate(vietnamToday());
+      setCompatibilityResult(null);
+      setNameTrial({ name: input.fullName, alias: input.aliasName });
+      setIsSample(false);
+      setActiveTab(dual.hasDualBirth && targetTab === 'overview' ? 'dual' : targetTab);
       setAiInterpretation(null);
       setAiError(null);
+    } catch {
+      setFormError('Không thể tính toán với dữ liệu này. Vui lòng kiểm tra thông tin và thử lại.');
+    } finally {
       setIsCalculating(false);
-    }, 350);
+    }
   };
 
-  // Nút hành động: "Tổng Hợp"
   const handleQuickSummary = () => {
     handleCalculate(undefined, 'summary');
-    const resultsElement = document.getElementById('results-section');
-    if (resultsElement) {
-      resultsElement.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Gọi Gemini diễn giải qua server-side endpoint
   const handleRequestAi = async () => {
-    if (!report) return;
+    if (!report || requestRef.current) return;
+    if (formChanged) {
+      setActiveTab('ai');
+      setAiError('Thông tin đã thay đổi. Hãy bấm Tra cứu trước khi yêu cầu AI.');
+      return;
+    }
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 60000);
     setIsAiLoading(true);
     setAiError(null);
-
     try {
-      // Gọi Apps Script (không phải Vercel nữa) — Content-Type text/plain để
-      // trình duyệt không gửi CORS preflight (Apps Script Web App không trả
-      // lời OPTIONS), Apps Script vẫn đọc đúng JSON trong postData.contents.
-      const NAK_INTERPRET_URL = 'https://script.google.com/macros/s/AKfycbyDa7p37X1x59gVMMCUDJCtp7ZSA_y_aM3ifQNiQLr0fABNyKOWO0gpolOGgQ4G54_0/exec';
-      const res = await fetch(NAK_INTERPRET_URL, {
+      const res = await fetch('/api/interpret', {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          numerologyData: report.numerology,
-          tuviData: report.tuvi,
-          focusArea,
-          dualBirthData: dualBirthReport,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildAiPayload(report.numerology, report.tuvi, focusArea, dualBirthReport)),
+        signal: controller.signal,
       });
-
-      const data = await res.json();
-      if (!res.ok || data.error || !data.interpretation) {
-        throw new Error(data.error || 'Không thể kết nối với dịch vụ luận giải AI.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.interpretation !== 'string') {
+        throw new Error(data.error || 'Không thể kết nối với dịch vụ AI. Vui lòng kiểm tra cấu hình.');
       }
-      setAiInterpretation(data.interpretation);
-    } catch (err: any) {
-      setAiError(err.message || 'Lỗi không xác định.');
+      if (requestRef.current === controller) setAiInterpretation(data.interpretation);
+    } catch (error) {
+      if (requestRef.current === controller) setAiError(controller.signal.aborted ? 'Yêu cầu AI quá thời gian chờ. Vui lòng thử lại.' : error instanceof Error ? error.message : 'Không thể kết nối AI.');
     } finally {
-      setIsAiLoading(false);
+      window.clearTimeout(timeout);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setIsAiLoading(false);
+      }
     }
   };
+
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   // Trạng thái thông báo chia sẻ
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
-  // Tự động nạp thông tin nếu người dùng mở từ liên kết chia sẻ (URL search params)
+  // Restore only valid, complete profiles from a shared link.
   useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const urlName = params.get('name');
-      const urlD = params.get('d');
-      const urlM = params.get('m');
-      const urlY = params.get('y');
-      const urlG = params.get('g');
-      const urlAlias = params.get('alias');
-      if (urlName && urlD && urlM && urlY) {
-        const decodedName = decodeURIComponent(urlName);
-        const day = Number(urlD);
-        const month = Number(urlM);
-        const year = Number(urlY);
-        const genderVal = urlG === 'Nữ' ? 'Nữ' : 'Nam';
-        const aliasVal = urlAlias ? decodeURIComponent(urlAlias) : '';
-
-        setFullName(decodedName);
-        setAliasName(aliasVal);
-        setBirthDay(day);
-        setBirthMonth(month);
-        setBirthYear(year);
-        setGender(genderVal);
-
-        const numReport = generateFullNumerology(decodedName, day, month, year, aliasVal);
-        const tvReport = calculateTuViChart(decodedName, day, month, year, 8, genderVal);
-        setReport({ numerology: numReport, tuvi: tvReport });
-      }
-    } catch (e) {
-      console.error('Lỗi khi đọc liên kết chia sẻ:', e);
+    const input = readSharedProfile(window.location.search, window.location.hash);
+    if (!input) return;
+    const dual = analyzeDualBirth(input.fullName, input, input.docBirth, input.aliasName, input.gender);
+    setFullName(input.fullName); setAliasName(input.aliasName);
+    setBirthDay(input.day); setBirthMonth(input.month); setBirthYear(input.year);
+    setGender(input.gender); setUnknownHour(input.hour === undefined);
+    if (input.hour !== undefined) setBirthHour(input.hour);
+    setHasDocBirth(Boolean(input.docBirth));
+    if (input.docBirth) {
+      setDocBirthDay(input.docBirth.day); setDocBirthMonth(input.docBirth.month); setDocBirthYear(input.docBirth.year);
     }
+    setReport({ numerology: dual.realNumerology, tuvi: dual.tuvi });
+    setDualBirthReport(dual);
+    setSubmittedProfile(input);
+      setAlignmentDate(vietnamToday());
+      setCompatibilityResult(null);
+      setNameTrial({ name: input.fullName, alias: input.aliasName });
+    setIsSample(false);
+    setActiveTab(dual.hasDualBirth ? 'dual' : 'overview');
+    // Never retain personal details in the address bar after restoration.
+    window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   const copyToClipboard = async (text: string) => {
@@ -326,7 +297,7 @@ export default function App() {
                   theme === 'dark' ? 'text-stone-400' : 'text-stone-500'
                 }`}
               >
-                Hệ thống tính toán chuẩn xác theo TS. David A. Phillips & TS. Hồ Ngọc Đức
+                Tham khảo hệ thống Pythagoras và thuật toán âm lịch Việt Nam
               </p>
             </div>
           </div>
@@ -415,7 +386,7 @@ export default function App() {
         >
           <div className="relative z-10 max-w-3xl space-y-2">
             <div className="text-xs uppercase tracking-widest text-amber-500 font-semibold font-mono">
-              Khoa học khám phá bản thân · Thuật toán cố định 100%
+              Chiêm nghiệm bản thân · Thuật toán cố định
             </div>
             <h2
               className={`text-xl sm:text-2xl font-bold font-serif leading-snug ${
@@ -429,7 +400,7 @@ export default function App() {
                 theme === 'dark' ? 'text-stone-400' : 'text-stone-600'
               }`}
             >
-              Mọi phép tính (rút gọn số, số chủ đạo, 15 mũi tên, 4 đỉnh cao kim tự tháp, âm lịch, Can Chi, an sao) đều do code tính toán cố định. Trích xuất tri thức nguyên bản từ sách, minh bạch và bảo mật dữ liệu tuyệt đối.
+              Mọi phép tính (rút gọn số, số chủ đạo, 15 mũi tên, 4 đỉnh cao kim tự tháp, âm lịch, Can Chi, an sao) đều do code tính toán cố định. Trích xuất tri thức nguyên bản từ sách, minh bạch. Nội dung chỉ mang tính tham khảo, không phải kết luận khoa học.
             </p>
           </div>
         </section>
@@ -450,7 +421,7 @@ export default function App() {
               Thông tin tra cứu
             </h3>
             <span className="text-xs text-stone-400">
-              * Dữ liệu chỉ xử lý tại chỗ, không lưu vào máy chủ
+              Tính toán tại thiết bị. Khi yêu cầu AI, chỉ gửi các chỉ số đã tính tới dịch vụ diễn giải.
             </span>
           </div>
 
@@ -569,7 +540,7 @@ export default function App() {
                       : 'bg-stone-50 border-stone-300 text-stone-900'
                   }`}
                 >
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  {Array.from({ length: daysInMonth(birthMonth, birthYear) || 31 }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>
                       Ngày {d}
                     </option>
@@ -578,7 +549,7 @@ export default function App() {
 
                 <select
                   value={birthMonth}
-                  onChange={(e) => setBirthMonth(Number(e.target.value))}
+                  onChange={(e) => { const m = Number(e.target.value); setBirthMonth(m); setBirthDay(d => Math.min(d, daysInMonth(m, birthYear) || 31)); }}
                   className={`px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
                     theme === 'dark'
                       ? 'bg-stone-900 border-stone-700 text-stone-100'
@@ -595,7 +566,7 @@ export default function App() {
                 <input
                   type="number"
                   value={birthYear}
-                  onChange={(e) => setBirthYear(Number(e.target.value))}
+                  onChange={(e) => { const y = Number(e.target.value); setBirthYear(y); setBirthDay(d => Math.min(d, daysInMonth(birthMonth, y) || 31)); }}
                   min={1900}
                   max={2030}
                   placeholder="Năm"
@@ -624,7 +595,7 @@ export default function App() {
                   </span>
                 </label>
                 <span className="text-[10px] text-stone-400 hidden sm:inline">
-                  Dung hòa 70% Thực tế & 30% Giấy tờ qua AI
+                  So sánh theo quy ước tham khảo 70/30
                 </span>
               </div>
 
@@ -648,7 +619,7 @@ export default function App() {
                           : 'bg-stone-50 border-stone-300 text-stone-900'
                       }`}
                     >
-                      {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                      {Array.from({ length: daysInMonth(docBirthMonth, docBirthYear) || 31 }, (_, i) => i + 1).map((d) => (
                         <option key={d} value={d}>
                           Ngày {d}
                         </option>
@@ -660,7 +631,7 @@ export default function App() {
                     <label className="block text-[11px] text-stone-400 mb-1">Tháng (Giấy tờ):</label>
                     <select
                       value={docBirthMonth}
-                      onChange={(e) => setDocBirthMonth(Number(e.target.value))}
+                      onChange={(e) => { const m = Number(e.target.value); setDocBirthMonth(m); setDocBirthDay(d => Math.min(d, daysInMonth(m, docBirthYear) || 31)); }}
                       className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:outline-none focus:border-amber-500 ${
                         theme === 'dark'
                           ? 'bg-stone-900 border-stone-700 text-stone-100'
@@ -680,7 +651,7 @@ export default function App() {
                     <input
                       type="number"
                       value={docBirthYear}
-                      onChange={(e) => setDocBirthYear(Number(e.target.value))}
+                      onChange={(e) => { const y = Number(e.target.value); setDocBirthYear(y); setDocBirthDay(d => Math.min(d, daysInMonth(docBirthMonth, y) || 31)); }}
                       min={1900}
                       max={2030}
                       className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:outline-none focus:border-amber-500 ${
@@ -740,28 +711,6 @@ export default function App() {
                 <option value={22}>Giờ Hợi (21:00 - 22:59)</option>
               </select>
               <span className="text-[10px] text-stone-500">Dùng an cung Mệnh, Thân và 14 chính tinh</span>
-            </div>
-
-            {/* Nơi sinh */}
-            <div className="space-y-1.5">
-              <label
-                className={`text-xs font-semibold ${
-                  theme === 'dark' ? 'text-stone-300' : 'text-stone-700'
-                }`}
-              >
-                Nơi sinh (Tỉnh / Thành phố)
-              </label>
-              <input
-                type="text"
-                value={birthPlace}
-                onChange={(e) => setBirthPlace(e.target.value)}
-                placeholder="VD: Hà Nội, TP.HCM..."
-                className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-amber-500 ${
-                  theme === 'dark'
-                    ? 'bg-stone-900 border-stone-700 text-stone-100 placeholder:text-stone-600'
-                    : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
-                }`}
-              />
             </div>
 
             {/* Trọng tâm quan tâm */}
@@ -852,11 +801,10 @@ export default function App() {
                     ? 'text-stone-400 hover:text-stone-200'
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
-                title="Dung hòa và phân tích 2 ngày sinh (Thực tế vs Giấy tờ) bằng AI"
+                title="So sánh hai ngày sinh theo quy ước thần số học"
               >
                 <Scale className="w-3.5 h-3.5 text-amber-400" />
                 <span>2 ngày sinh (dung hòa)</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Tổng Hợp */}
@@ -872,7 +820,6 @@ export default function App() {
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>Tổng hợp</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Điều Chỉnh Bản Thân */}
@@ -888,7 +835,6 @@ export default function App() {
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Điều chỉnh bản thân</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Thần Số Học Chi Tiết */}
@@ -903,7 +849,6 @@ export default function App() {
                 }`}
               >
                 <span>Thần số học Pythagoras</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Đỉnh Cao Cuộc Đời */}
@@ -918,7 +863,6 @@ export default function App() {
                 }`}
               >
                 <span>Đỉnh cao cuộc đời</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Nợ Nghiệp */}
@@ -933,7 +877,6 @@ export default function App() {
                 }`}
               >
                 <span>Nợ nghiệp & cải thiện</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Chỉ Số Thời Gian */}
@@ -948,7 +891,6 @@ export default function App() {
                 }`}
               >
                 <span>Chỉ số thời gian</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Lá Số Tử Vi */}
@@ -963,7 +905,6 @@ export default function App() {
                 }`}
               >
                 <span>Lá số Tử vi</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Diễn Giải AI */}
@@ -979,7 +920,6 @@ export default function App() {
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 <span>Diễn giải AI</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Hợp Tuổi */}
@@ -995,7 +935,6 @@ export default function App() {
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Hợp tuổi / Cặp đôi</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Cải Thiện Tên */}
@@ -1011,7 +950,6 @@ export default function App() {
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 <span>Cải thiện tên gọi</span>
-                {!isVip && <Lock className="w-2.5 h-2.5 text-amber-400" />}
               </button>
 
               {/* Tab Nguồn Tri Thức */}
@@ -1030,17 +968,11 @@ export default function App() {
               </button>
             </div>
 
+            {(isSample || formChanged) && <p role="status" className="text-xs text-amber-500 py-2">
+              {formChanged ? 'Thông tin đã thay đổi; các kết quả bên dưới vẫn thuộc lần tra cứu trước. Hãy bấm Tra cứu.' : 'Kết quả minh họa — nhập thông tin của bạn để tra cứu.'}
+            </p>}
             {/* TAB 0: TỔNG HỢP ĐÔNG - TÂY */}
             {activeTab === 'summary' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Báo Cáo Tổng Hợp Đa Chiều Đông - Tây"
-                  featureDescription="Bản tổng hợp tích hợp toàn diện 4 tầng tri thức: Bản Mệnh & Số Chủ Đạo, Kim Tự Tháp 4 Đỉnh Cao, Lá số Tử Vi 12 Cung và Chu kỳ thời gian. Dành riêng cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <SummarySynthesis
                   numerology={report.numerology}
                   tuvi={report.tuvi}
@@ -1051,85 +983,37 @@ export default function App() {
                   isAiLoading={isAiLoading}
                   theme={theme}
                 />
-              )
             )}
 
             {/* TAB ĐIỀU CHỈNH BẢN THÂN THEO NHỊP ĐIỆU VŨ TRỤ */}
             {activeTab === 'alignment' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Điều chỉnh bản thân theo nhịp điệu vũ trụ"
-                  featureDescription="La bàn cá nhân: Năng lượng ngày cá nhân, Giờ hoàng đạo tương hợp, Màu sắc & Phương hướng phong thủy trợ mệnh. Dành riêng cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <SelfAlignment
                   numerology={report.numerology}
                   tuvi={report.tuvi}
                   theme={theme}
                   onShare={handleShare}
+                  selectedDate={alignmentDate}
+                  onDateChange={setAlignmentDate}
                 />
-              )
             )}
 
             {/* TAB DUNG HÒA 2 NGÀY SINH (THỰC TẾ VS GIẤY TỜ) */}
             {activeTab === 'dual' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Phân tích & dung hòa 2 ngày sinh (AI Lưỡng Nguyên Nhật)"
-                  featureDescription="Thuật toán AI phân tầng Lưỡng Nguyên Nhật: 70% Ngày sinh thực tế (Bản nguyên linh hồn) & 30% Ngày sinh giấy tờ (Trường sóng xã hội/pháp lý), phân tích xung đột và giải pháp chuyển hóa dung hòa."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <DualBirthAnalysis
-                  report={
-                    dualBirthReport ||
-                    analyzeDualBirth(
-                      fullName,
-                      { day: birthDay, month: birthMonth, year: birthYear, hour: unknownHour ? undefined : birthHour },
-                      hasDocBirth ? { day: docBirthDay, month: docBirthMonth, year: docBirthYear } : undefined,
-                      aliasName,
-                      gender
-                    )
-                  }
+                  report={dualBirthReport}
                   theme={theme}
                   onShare={handleShare}
                 />
-              )
             )}
 
             {/* TAB HỢP TUỔI / CẶP ĐÔI */}
             {activeTab === 'compatibility' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Phân tích tương hợp tuổi & Cặp đôi"
-                  featureDescription="Đánh giá mức độ hòa hợp giữa 2 người qua Thần số học và Can Chi ngũ hành Bản mệnh. Dành cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
-                <CompatibilityMatch theme={theme} />
-              )
+                <CompatibilityMatch theme={theme} result={compatibilityResult} onResult={setCompatibilityResult} profile={submittedProfile} />
             )}
 
             {/* TAB CẢI THIỆN TÊN GỌI */}
             {activeTab === 'enhancer' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Bộ công cụ cải thiện tên gọi & Bổ khuyết mũi tên"
-                  featureDescription="Khám phá tên đệm, tên thường gọi hoặc biệt danh giúp bổ sung các con số ảo phá thế mũi tên trống. Dành cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
-                <NameEnhancer theme={theme} />
-              )
+                <NameEnhancer theme={theme} trial={nameTrial} onTrialChange={setNameTrial} />
             )}
 
             {/* TAB 1: TỔNG QUAN */}
@@ -1320,90 +1204,21 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Thông báo mời đăng ký mở khóa full nếu là khách */}
-                {!isVip && (
-                  <div
-                    className={`p-5 rounded-2xl border shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors ${
-                      theme === 'dark'
-                        ? 'bg-gradient-to-r from-amber-950/40 via-stone-900 to-amber-950/40 border-amber-500/40 text-stone-200'
-                        : 'bg-gradient-to-r from-amber-100/80 via-white to-amber-100/80 border-amber-300 text-stone-800'
-                    }`}
-                  >
-                    <div className="space-y-1 text-center sm:text-left">
-                      <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold text-amber-500 uppercase tracking-wide">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Chế độ khách: 5 chỉ số cá nhân cốt lõi
-                      </div>
-                      <p className={`text-xs max-w-xl ${theme === 'dark' ? 'text-stone-300' : 'text-stone-600'}`}>
-                        Bạn đang xem 5 chỉ số cá nhân cốt lõi. Để mở khóa toàn diện Lá số Tử Vi 12 cung, 4 đỉnh cao Kim tự tháp, phân tích 2 ngày sinh dung hòa AI và luận giải chi tiết, quý bạn vui lòng đăng ký thành viên để Admin cấp mã sử dụng.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setIsRegisterModalOpen(true)}
-                        className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 text-stone-950 font-bold rounded-xl text-xs hover:from-amber-500 hover:to-amber-400 shadow-md cursor-pointer whitespace-nowrap"
-                      >
-                        Đăng ký toàn bộ tính năng
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsLoginModalOpen(true)}
-                        className={`px-3.5 py-2 border rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                          theme === 'dark'
-                            ? 'border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-300'
-                            : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-700'
-                        }`}
-                      >
-                        Đăng nhập mã
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
 
             {/* TAB 2: THẦN SỐ HỌC PYTHAGORAS CHI TIẾT */}
             {activeTab === 'numerology' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Thần số học Pythagoras chi tiết toàn diện"
-                  featureDescription="Khám phá Biểu đồ Ngày sinh, Biểu đồ Tên, 8 Mũi tên cá tính, Chỉ số thiếu, Chỉ số lặp và Bài học linh hồn. Dành cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <NumerologyChart report={report.numerology} />
-              )
             )}
 
             {/* TAB 3: ĐỈNH CAO CUỘC ĐỜI (KIM TỰ THÁP PYTHAGORAS) */}
             {activeTab === 'peaks' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Kim tự tháp 4 đỉnh cao cuộc đời"
-                  featureDescription="4 mốc niên đại trưởng thành, con số thử thách và sứ mệnh từng đỉnh cao cuộc đời 27 năm. Dành cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <PyramidPeakChart report={report.numerology} />
-              )
             )}
 
             {/* TAB 4: NỢ NGHIỆP & CẢI THIỆN */}
             {activeTab === 'karma' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Nợ nghiệp & con đường chuyển hóa (13/4, 14/5, 16/7, 19/1)"
-                  featureDescription="Nhận diện các con số nợ nghiệp ẩn sâu qua các bước tính toán trung gian và cẩm nang hành động chuyển hóa nghiệp quả. Dành cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
               <div className="space-y-6">
                 <div
                   className={`p-6 rounded-2xl border shadow-xl space-y-4 ${
@@ -1500,20 +1315,10 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              )
             )}
 
             {/* TAB 5: CHỈ SỐ THỜI GIAN */}
             {activeTab === 'timeline' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Chu kỳ thời gian & dự báo vận hạn"
-                  featureDescription="Chu kỳ 9 năm biến đổi, Năm cá nhân, Tháng cá nhân, Ngày cá nhân và Tuần cá nhân theo múi giờ Việt Nam. Dành riêng cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <div
                   className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
                     theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
@@ -1570,35 +1375,15 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-              )
             )}
 
             {/* TAB 6: LÁ SỐ TỬ VI */}
             {activeTab === 'tuvi' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Bản đồ lá số Tử vi Đẩu số 12 cung phương Đông"
-                  featureDescription="Bản đồ 4x4 truyền thống: 14 Chính tinh, Phụ tinh cát hung, Vòng Thái Tuế, Vòng Tràng Sinh, Cung Mệnh/Thân và Đại Hạn 10 năm. Dành riêng cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <TuViChart chart={report.tuvi} onShare={handleShare} />
-              )
             )}
 
             {/* TAB 7: DIỄN GIẢI GEMINI AI */}
             {activeTab === 'ai' && (
-              !isVip ? (
-                <LockedFeatureGate
-                  featureTitle="Luận giải chuyên sâu tích hợp bằng Google Gemini AI"
-                  featureDescription="Hệ thống AI xử lý 4 tầng nguyên lý kết nối nhịp nhàng Thần số học và Tử Vi, tổng hợp cẩm nang phát triển bản thân. Dành riêng cho thành viên đã đăng ký."
-                  onOpenRegister={() => setIsRegisterModalOpen(true)}
-                  onOpenLogin={() => setIsLoginModalOpen(true)}
-                  theme={theme}
-                />
-              ) : (
                 <div
                   className={`p-6 rounded-2xl border shadow-xl space-y-6 ${
                     theme === 'dark' ? 'bg-[#1c1917] border-stone-800' : 'bg-white border-stone-200'
@@ -1671,7 +1456,6 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              )
             )}
 
             {/* TAB 8: KHO NGUỒN TRI THỨC */}
@@ -1774,20 +1558,28 @@ export default function App() {
       )}
 
       {/* Modal Chia Sẻ & Xuất PDF Chuyên Nghiệp */}
-      {report && (
+      {report && isShareOpen && (
+        <Suspense fallback={<div role="status" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 text-white">Đang mở công cụ xuất PDF…</div>}>
         <ShareModal
           isOpen={isShareOpen}
           onClose={() => setIsShareOpen(false)}
-          fullName={fullName}
-          birthDay={birthDay}
-          birthMonth={birthMonth}
-          birthYear={birthYear}
-          gender={gender}
-          aliasName={aliasName}
+          fullName={submittedProfile.fullName}
+          birthDay={submittedProfile.day}
+          birthMonth={submittedProfile.month}
+          birthYear={submittedProfile.year}
+          gender={submittedProfile.gender}
+          aliasName={submittedProfile.aliasName}
+          profile={submittedProfile}
+          dualBirthReport={dualBirthReport}
           report={report}
           aiInterpretation={aiInterpretation}
+          alignmentDate={alignmentDate}
+          compatibilityResult={compatibilityResult}
+          nameTrial={nameTrial}
+          isSample={isSample}
           theme={theme}
         />
+        </Suspense>
       )}
 
     </div>

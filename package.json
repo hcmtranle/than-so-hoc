@@ -1,12 +1,12 @@
 {
-  "name": "react-example",
+  "name": "than-so-hoc",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
-    "build": "vite build",
-    "start": "tsx server.ts",
+    "dev": "node --import tsx server.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --import tsx server.ts --production",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "test": "vitest run",
@@ -34,10 +34,12 @@
     "@types/react-dom": "^19.3.0",
     "@vercel/node": "^16.0.1",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

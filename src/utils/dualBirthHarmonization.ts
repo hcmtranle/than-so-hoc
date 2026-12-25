@@ -71,7 +71,7 @@ export function analyzeDualBirth(
     realBirth.day,
     realBirth.month,
     realBirth.year,
-    realBirth.hour !== undefined ? realBirth.hour : 8,
+    realBirth.hour,
     gender
   );
 

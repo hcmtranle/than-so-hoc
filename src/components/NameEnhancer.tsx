@@ -1,14 +1,20 @@
+import type { NameTrial } from '../utils/reportExtras';
 import React, { useState } from 'react';
 import { generateFullNumerology } from '../utils/numerology';
 import { Sparkles, BookOpen, Compass, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface NameEnhancerProps {
   theme?: 'dark' | 'light';
+  trial?: NameTrial;
+  onTrialChange?: (trial: NameTrial) => void;
 }
 
-export const NameEnhancer: React.FC<NameEnhancerProps> = ({ theme = 'dark' }) => {
-  const [testName, setTestName] = useState('Nguyễn Văn An');
-  const [testAlias, setTestAlias] = useState('Minh');
+export const NameEnhancer: React.FC<NameEnhancerProps> = ({ theme = 'dark', trial, onTrialChange }) => {
+  const [localTrial, setLocalTrial] = useState<NameTrial>({name:'Nguyễn Văn An', alias:'Minh'});
+  const {name:testName, alias:testAlias} = trial ?? localTrial;
+  const update = onTrialChange ?? setLocalTrial;
+  const setTestName = (name: string) => update({ name, alias: testAlias });
+  const setTestAlias = (alias: string) => update({ name: testName, alias });
 
   const report = generateFullNumerology(testName, 10, 3, 1985, testAlias);
   const { nameAnalysis } = report;
