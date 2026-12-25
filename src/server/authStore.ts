@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { randomInt, randomUUID } from 'node:crypto';
 
 export interface UserAccount {
   id: string;
@@ -15,24 +16,24 @@ export interface UserAccount {
   avatar?: string;
 }
 
-const DATA_FILE = path.join(process.cwd(), 'data', 'users.json');
+const dataFile = () => process.env.AUTH_DATA_FILE || path.join(process.cwd(), 'data', 'users.json');
 
 // Khởi tạo file data nếu chưa có
 function ensureDataFile() {
-  const dir = path.dirname(DATA_FILE);
+  const dir = path.dirname(dataFile());
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  if (!fs.existsSync(DATA_FILE)) {
+  if (!fs.existsSync(dataFile())) {
     // Tài khoản mẫu thử nghiệm nếu cần
-    fs.writeFileSync(DATA_FILE, JSON.stringify([], null, 2), 'utf-8');
+    fs.writeFileSync(dataFile(), JSON.stringify([], null, 2), 'utf-8');
   }
 }
 
 export function getAllUsers(): UserAccount[] {
   ensureDataFile();
   try {
-    const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+    const raw = fs.readFileSync(dataFile(), 'utf-8');
     const users: UserAccount[] = JSON.parse(raw);
     
     // Kiểm tra hết hạn tự động
@@ -53,7 +54,9 @@ export function getAllUsers(): UserAccount[] {
 
 export function saveAllUsers(users: UserAccount[]) {
   ensureDataFile();
-  fs.writeFileSync(DATA_FILE, JSON.stringify(users, null, 2), 'utf-8');
+  const temp = dataFile() + '.' + randomUUID();
+  fs.writeFileSync(temp, JSON.stringify(users, null, 2), {encoding: 'utf-8', mode: 0o600});
+  fs.renameSync(temp, dataFile());
 }
 
 // Sinh mã sử dụng ngẫu nhiên định dạng TSH-XXXX-YYYY
@@ -62,8 +65,8 @@ export function generateAccessCode(): string {
   let part1 = '';
   let part2 = '';
   for (let i = 0; i < 4; i++) {
-    part1 += chars.charAt(Math.floor(Math.random() * chars.length));
-    part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+    part1 += chars.charAt(randomInt(chars.length));
+    part2 += chars.charAt(randomInt(chars.length));
   }
   return `TSH-${part1}-${part2}`;
 }
@@ -73,8 +76,8 @@ export function generateAccessCode(): string {
  * Mỗi email chỉ được đăng ký 1 lần
  */
 export function registerUser(email: string, fullName: string, note?: string): { success: boolean; message: string; user?: UserAccount } {
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = fullName.trim();
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
 
   if (!cleanEmail || !cleanEmail.includes('@')) {
     return { success: false, message: 'Địa chỉ email không hợp lệ.' };
@@ -96,7 +99,7 @@ export function registerUser(email: string, fullName: string, note?: string): { 
     if (existing.status === 'active') {
       return {
         success: false,
-        message: `Email này đã được cấp quyền sử dụng với Mã kích hoạt: ${existing.accessCode}. Hãy dùng email và mã này để đăng nhập.`,
+        message: 'Email này đã được cấp quyền sử dụng. Hãy dùng mã đã nhận hoặc liên hệ quản trị viên.',
       };
     }
     return {
@@ -106,7 +109,7 @@ export function registerUser(email: string, fullName: string, note?: string): { 
   }
 
   const newUser: UserAccount = {
-    id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    id: `usr_${randomUUID()}`,
     email: cleanEmail,
     fullName: cleanName,
     status: 'pending',
@@ -130,8 +133,8 @@ export function registerUser(email: string, fullName: string, note?: string): { 
  * Đăng nhập bằng Email + Mã sử dụng
  */
 export function loginWithAccessCode(email: string, accessCode: string): { success: boolean; message: string; user?: UserAccount } {
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanCode = accessCode.trim().toUpperCase();
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanCode = typeof accessCode === 'string' ? accessCode.trim().toUpperCase() : '';
 
   const users = getAllUsers();
   const user = users.find((u) => u.email.toLowerCase() === cleanEmail);
@@ -258,8 +261,8 @@ export function createDirectUser(
   days: number = 365,
   note?: string
 ): { success: boolean; message: string; accessCode?: string; user?: UserAccount } {
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = fullName.trim();
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
 
   if (!cleanEmail || !cleanEmail.includes('@')) {
     return { success: false, message: 'Địa chỉ email không hợp lệ.' };
@@ -296,7 +299,7 @@ export function createDirectUser(
   }
 
   const newUser: UserAccount = {
-    id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    id: `usr_${randomUUID()}`,
     email: cleanEmail,
     fullName: cleanName,
     status: 'active',
