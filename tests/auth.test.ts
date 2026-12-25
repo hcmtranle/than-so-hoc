@@ -1,4 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   registerUser,
   loginWithAccessCode,
@@ -11,9 +14,25 @@ import {
 } from '../src/server/authStore';
 
 describe('Auth & Admin Portal Store System', () => {
+  let testDir: string;
+  const oldPath = process.env.AUTH_DATA_FILE;
   beforeEach(() => {
-    // Reset test data
+    testDir = mkdtempSync(join(tmpdir(), 'tsh-test-'));
+    process.env.AUTH_DATA_FILE = join(testDir, 'users.json');
     saveAllUsers([]);
+  });
+  afterEach(() => {
+    if (oldPath === undefined) delete process.env.AUTH_DATA_FILE;
+    else process.env.AUTH_DATA_FILE = oldPath;
+    rmSync(testDir, {recursive: true, force: true});
+  });
+
+  it('never discloses an active user access code in a duplicate registration response', () => {
+    const account = createDirectUser('example@example.test', 'Người Dùng Kiểm Thử');
+    expect(account.accessCode).toBeTruthy();
+    const duplicate = registerUser('example@example.test', 'Người Dùng Kiểm Thử');
+    expect(duplicate.success).toBe(false);
+    expect(JSON.stringify(duplicate)).not.toContain(account.accessCode!);
   });
 
   it('1. Đăng ký tài khoản người dùng mới thành công và chuyển trạng thái pending', () => {

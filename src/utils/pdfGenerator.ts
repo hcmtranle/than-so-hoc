@@ -1,9 +1,7 @@
-import jsPDF from 'jspdf';
 // html2canvas-pro (không phải html2canvas gốc) — bản gốc không parse được
 // màu oklch() mà Tailwind v4 dùng mặc định, báo lỗi "unsupported color
 // function oklch" khi xuất PDF. html2canvas-pro là fork tương thích API,
 // hỗ trợ oklch()/lab()/lch() sẵn.
-import html2canvas from 'html2canvas-pro';
 
 export interface GeneratePdfOptions {
   elementId: string;
@@ -46,6 +44,8 @@ export async function generatePdfFromElement(
 
     onProgress?.(2, 'Đang xử lý hình ảnh và bố cục các trang...');
 
+    // Defer the heavy PDF libraries until the user explicitly exports.
+    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
     // html2canvas cấu hình chuẩn, không kích hoạt logging, dùng background trắng
     const canvas = await html2canvas(element, {
       scale: 1.5, // 1.5 vừa đủ sắc nét chữ tiếng Việt, vừa tiết kiệm RAM tránh đơ máy
@@ -76,7 +76,8 @@ export async function generatePdfFromElement(
     const canvasHeight = canvas.height;
 
     // Chiều cao tương ứng của một trang PDF tính theo pixel trên canvas
-    const sliceHeightPx = Math.floor((canvasWidth * contentHeightMm) / contentWidthMm);
+    if (!canvasWidth || !canvasHeight) throw new Error('Báo cáo trống, không thể xuất PDF.');
+    const sliceHeightPx = Math.max(1, Math.floor((canvasWidth * contentHeightMm) / contentWidthMm));
 
     let currentYPx = 0;
     let pageIndex = 0;
@@ -94,7 +95,8 @@ export async function generatePdfFromElement(
       pageCanvas.height = currentSlicePx;
 
       const pCtx = pageCanvas.getContext('2d');
-      if (pCtx) {
+      if (!pCtx) throw new Error('Trình duyệt không hỗ trợ tạo ảnh báo cáo.');
+      {
         pCtx.fillStyle = '#ffffff';
         pCtx.fillRect(0, 0, canvasWidth, currentSlicePx);
         pCtx.drawImage(
@@ -134,12 +136,15 @@ export async function generatePdfFromElement(
         { align: 'center' }
       );
 
+      // Release the per-page canvas before rendering another page.
+      pageCanvas.width = 0; pageCanvas.height = 0;
       currentYPx += currentSlicePx;
       pageIndex++;
     }
 
     onProgress?.(4, 'Đang xuất tệp tin PDF...');
 
+    canvas.width = 0; canvas.height = 0;
     const blob = pdf.output('blob');
     const file = new File([blob], filename, { type: 'application/pdf' });
 
@@ -160,13 +165,14 @@ export async function generatePdfFromElement(
   };
 
   // Bảo vệ bằng Timeout: Nếu quá timeoutMs thì chủ động báo lỗi, KHÔNG BAO GIỜ bị treo mãi mãi
+  let timer: ReturnType<typeof setTimeout>;
   const timeoutPromise = new Promise<never>((_, reject) => {
-    setTimeout(() => {
-      reject(new Error('Thời gian tạo PDF vượt quá giới hạn. Hệ thống chuyển sang chế độ in ấn trực tiếp.'));
+    timer = setTimeout(() => {
+      reject(new Error('Thời gian tạo PDF vượt quá giới hạn. Bạn có thể chọn In / Lưu PDF.'));
     }, timeoutMs);
   });
-
-  return Promise.race([coreGeneration(), timeoutPromise]);
+  try { return await Promise.race([coreGeneration(), timeoutPromise]); }
+  finally { clearTimeout(timer!); }
 }
 
 /**

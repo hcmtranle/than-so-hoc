@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Share2,
@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   ExternalLink,
 } from 'lucide-react';
+import { shareProfileUrl, type BirthProfile } from '../utils/profile';
 import { FullNumerologyReport } from '../utils/numerology';
 import { TuViChartReport } from '../utils/tuvi';
 import { PrintableReport } from './PrintableReport';
@@ -28,6 +29,7 @@ import {
 import { DualBirthHarmonizationReport } from '../utils/dualBirthHarmonization';
 
 interface ShareModalProps {
+  profile: BirthProfile;
   isOpen: boolean;
   onClose: () => void;
   fullName: string;
@@ -46,6 +48,7 @@ interface ShareModalProps {
 }
 
 export const ShareModal: React.FC<ShareModalProps> = ({
+  profile,
   isOpen,
   onClose,
   fullName,
@@ -72,7 +75,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   // Chuẩn bị tên file PDF chuẩn SEO & thân thiện
-  const cleanName = fullName.trim().replace(/\s+/g, '_');
+  const cleanName = fullName.trim().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, '_');
   const pdfFilename = `Bao_Cao_Tu_Vi_Than_So_Hoc_${cleanName}.pdf`;
 
   // 1. Tạo tóm tắt nội dung báo cáo trích lục để gửi tin nhắn kèm file
@@ -95,22 +98,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 ==================================================
 Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được biên soạn tự động theo thuật toán Pythagoras & Lịch Âm Hồ Ngọc Đức.`;
 
-  // 2. Link chia sẻ ứng dụng nếu cần
-  const shareUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(
-        fullName
-      )}&d=${birthDay}&m=${birthMonth}&y=${birthYear}&g=${encodeURIComponent(gender)}${
-        aliasName ? `&alias=${encodeURIComponent(aliasName)}` : ''
-      }`
-    : '';
+  // Personal information stays in the URL fragment, not the HTTP query.
+  const shareUrl = typeof window !== 'undefined' ? shareProfileUrl(window.location.href, profile) : '';
 
-  // Tự động tổng hợp PDF khi mở Modal nếu chưa có kết quả
-  useEffect(() => {
-    if (isOpen && !pdfResult && !isGeneratingPdf) {
-      handleSynthesizePdf(false); // Biên soạn trước trong nền để người dùng bấm là có ngay
-    }
-  }, [isOpen]);
-
+  // PDF is created on request, not automatically on every modal opening.
   // Hàm điều phối tổng hợp PDF
   const handleSynthesizePdf = async (autoDownload: boolean = false) => {
     if (isGeneratingPdf) return;
@@ -151,30 +142,11 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
 
   // Nút hành động chính: Chia sẻ sản phẩm file PDF
   const handleShareProduct = async () => {
-    // Nếu chưa tạo xong PDF thì tạo ngay
-    let currentResult = pdfResult;
-    if (!currentResult) {
-      setIsGeneratingPdf(true);
-      try {
-        currentResult = await generatePdfFromElement({
-          elementId: 'pdf-report-root-area',
-          filename: pdfFilename,
-          onProgress: (step, msg) => {
-            setProgressStep(step);
-            setProgressMsg(msg);
-          },
-          timeoutMs: 15000,
-        });
-        setPdfResult(currentResult);
-        setIsGeneratingPdf(false);
-      } catch (err: any) {
-        setIsGeneratingPdf(false);
-        setPdfError('Không thể tạo file PDF để chia sẻ. Hãy dùng chế độ xem/in ấn.');
-        return;
-      }
+    if (!pdfResult) {
+      await handleSynthesizePdf(false);
+      return; // User can click again once the file is ready.
     }
-
-    if (!currentResult) return;
+    const currentResult = pdfResult;
 
     const shareOutcome = await sharePdfFile(
       currentResult.file,
@@ -266,6 +238,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
 
       {/* Modal Container */}
       <div
+        role="dialog" aria-modal="true" aria-labelledby="share-modal-title"
         className={`relative w-full max-w-2xl rounded-2xl border shadow-2xl p-5 sm:p-7 flex flex-col gap-6 animate-in zoom-in-95 duration-200 transition-colors z-10 my-auto ${
           theme === 'dark'
             ? 'bg-[#141211] border-stone-800 text-stone-200'
@@ -296,7 +269,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
               TỔNG HỢP & XUẤT BẢN BÁO CÁO TOÀN DIỆN
             </span>
           </div>
-          <h2 className="text-xl font-bold font-serif mt-1 text-amber-200 tracking-wide">
+          <h2 id="share-modal-title" className="text-xl font-bold font-serif mt-1 text-amber-200 tracking-wide">
             Chia sẻ tệp báo cáo PDF
           </h2>
           <p className={`text-xs mt-1 leading-relaxed ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
@@ -327,14 +300,14 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
                     ? 'Đang tổng hợp toàn bộ báo cáo vào file PDF...'
                     : pdfResult
                     ? 'Đã tổng hợp thành công 1 file PDF hoàn chỉnh!'
-                    : 'Báo cáo PDF đã sẵn sàng để tổng hợp'}
+                    : 'Sẵn sàng tạo báo cáo PDF'}
                 </div>
                 <div className={`text-[11px] ${theme === 'dark' ? 'text-stone-400' : 'text-stone-600'}`}>
                   {isGeneratingPdf
                     ? progressMsg || 'Đang xử lý nội dung 5 mục chuyên sâu...'
                     : pdfResult
                     ? `Tệp tin: ${pdfFilename} (Bao gồm đầy đủ 5 mục)`
-                    : 'Nhấn nút bên dưới để tải xuống hoặc chia sẻ tệp PDF.'}
+                    : 'Chọn tải xuống, hoặc tạo PDF rồi bấm chia sẻ khi tệp đã sẵn sàng.'}
                 </div>
               </div>
             </div>
@@ -400,7 +373,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
             ) : (
               <>
                 <Share2 className="w-4 h-4 text-stone-950" />
-                <span>Chia sẻ tệp PDF báo cáo</span>
+                <span>{pdfResult ? 'Chia sẻ tệp PDF báo cáo' : 'Tạo PDF để chia sẻ'}</span>
               </>
             )}
           </button>
@@ -470,7 +443,7 @@ Hồ sơ báo cáo PDF hoàn chỉnh gồm 5 mục chuyên sâu đã được bi
         {/* Chia Sẻ Nhanh Qua Các Kênh Mạng Xã Hội */}
         <div className="space-y-2 pt-1 border-t border-stone-800/80">
           <div className="text-[11px] text-stone-400 font-medium">
-            Chia sẻ nhanh tóm tắt hồ sơ đính kèm:
+            Lưu ý: tóm tắt và liên kết chứa họ tên, ngày sinh. Chỉ gửi cho người bạn tin tưởng và khi được đồng ý.
           </div>
           <div className="grid grid-cols-3 gap-2">
             <a

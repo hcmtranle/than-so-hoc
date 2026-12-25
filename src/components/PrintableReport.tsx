@@ -649,10 +649,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
             ) : (
               <div>
                 <p style={{ marginTop: 0 }}>
-                  <strong>Lời đúc kết từ Hội đồng Chuyên môn:</strong> Bản mệnh và những con số Pythagoras không sinh ra để định đoạt bất biến cuộc đời con người, mà là tấm bản đồ định vị giúp đương số thấu tỏ căn nguyên tính cách, nhận biết thời vận thăng trầm và phát huy tối đa tiềm năng tiềm ẩn.
+                  <strong>Lời kết tham khảo:</strong> Bản mệnh và những con số Pythagoras không sinh ra để định đoạt bất biến cuộc đời con người, mà là tấm bản đồ định vị giúp đương số thấu tỏ căn nguyên tính cách, nhận biết thời vận thăng trầm và phát huy tối đa tiềm năng tiềm ẩn.
                 </p>
                 <p>
-                  Bằng việc kết hợp tinh hoa chiêm tinh Đông phương (Tử Vi Đẩu Số) với khoa học nhân số Tây phương (Pythagoras), đương số nắm trong tay chiếc chìa khóa để "Tri Mệnh - Thuận Mệnh - Lập Mệnh". Đức năng thắng số, tu tâm dưỡng tính chính là cội nguồn của mọi phước lành lâu dài.
+                  Bằng việc kết hợp tinh hoa chiêm tinh Đông phương (Tử Vi Đẩu Số) với quy ước nhân số Tây phương (Pythagoras), đương số nắm trong tay chiếc chìa khóa để "Tri Mệnh - Thuận Mệnh - Lập Mệnh". Đức năng thắng số, tu tâm dưỡng tính chính là cội nguồn của mọi phước lành lâu dài.
                 </p>
               </div>
             )}
@@ -666,10 +666,10 @@ export const PrintableReport: React.FC<PrintableReportProps> = ({
           <div>
             <strong>Hồ sơ Thần số học Pythagoras & lá số Tử vi Đẩu số phương Đông</strong>
             <br />
-            Bản quyền thuật toán & dữ liệu © Than-so-hoc. Hệ thống tự động biên soạn chuẩn xác.
+            Bản quyền thuật toán & dữ liệu © Than-so-hoc. Báo cáo tự động theo quy ước, không phải kết luận khoa học hoặc tư vấn y tế, pháp lý, tài chính.
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div>Bảo mật thông tin cá nhân 100%</div>
+            <div>Nội dung tham khảo · Tôn trọng quyền riêng tư</div>
             <div>Trang xuất bản độc quyền</div>
           </div>
         </div>
